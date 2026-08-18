@@ -1,23 +1,24 @@
 // Interactive Mock Storage for Live GitHub Pages Demo Mode
 
 const STORAGE_KEYS = {
-  USERS: 'spm_demo_users_v4',
-  STUDENTS: 'spm_demo_students_v4',
-  COMPANIES: 'spm_demo_companies_v4',
-  JOBS: 'spm_demo_jobs_v4',
-  APPLICATIONS: 'spm_demo_applications_v4',
+  USERS: 'spm_demo_users_v6',
+  STUDENTS: 'spm_demo_students_v6',
+  COMPANIES: 'spm_demo_companies_v6',
+  JOBS: 'spm_demo_jobs_v6',
+  APPLICATIONS: 'spm_demo_applications_v6',
 }
 
 const DEFAULT_USERS = [
-  { id: 1, name: 'Chakri (Admin)', email: 'chakri@gmail.com', role: 'ADMIN', token: 'demo-admin-jwt-token' },
-  { id: 2, name: 'Rohan (Google Recruiter)', email: 'rohan@example.com', role: 'COMPANY', token: 'demo-rohan-jwt-token' },
-  { id: 3, name: 'Vikram (Microsoft Recruiter)', email: 'vikram@example.com', role: 'COMPANY', token: 'demo-vikram-jwt-token' },
-  { id: 4, name: 'Leela (Amazon Recruiter)', email: 'leela@example.com', role: 'COMPANY', token: 'demo-leela-jwt-token' },
-  { id: 5, name: 'Diya (Student)', email: 'diya@example.com', role: 'STUDENT', token: 'demo-diya-jwt-token' },
-  { id: 6, name: 'Tara (Student)', email: 'tara@example.com', role: 'STUDENT', token: 'demo-tara-jwt-token' },
-  { id: 7, name: 'Ishan (Student)', email: 'ishan@example.com', role: 'STUDENT', token: 'demo-ishan-jwt-token' },
-  { id: 8, name: 'Kabir (Student)', email: 'kabir@example.com', role: 'STUDENT', token: 'demo-kabir-jwt-token' },
-  { id: 9, name: 'Meera (Student)', email: 'meera@example.com', role: 'STUDENT', token: 'demo-meera-jwt-token' },
+  { id: 1, name: 'Chakri (Admin)', email: 'kcr1606137@gmail.com', role: 'ADMIN', token: 'demo-admin-jwt-token' },
+  { id: 101, name: 'Chakri', email: 'chakri@gmail.com', role: 'ADMIN', token: 'demo-admin-token-2' },
+  { id: 2, name: 'Vikram (Perficient)', email: 'vikram@example.com', role: 'COMPANY', token: 'demo-vikram-jwt-token' },
+  { id: 3, name: 'Rohan (Microsoft)', email: 'rohan@example.com', role: 'COMPANY', token: 'demo-rohan-jwt-token' },
+  { id: 4, name: 'Ishan (Student)', email: 'ishan@example.com', role: 'STUDENT', token: 'demo-ishan-jwt-token' },
+  { id: 5, name: 'Meera (Student)', email: 'meera@example.com', role: 'STUDENT', token: 'demo-meera-jwt-token' },
+  { id: 6, name: 'Kabir (Student)', email: 'kabir@example.com', role: 'STUDENT', token: 'demo-kabir-jwt-token' },
+  { id: 7, name: 'Leela (Accenture)', email: 'leela@example.com', role: 'COMPANY', token: 'demo-leela-jwt-token' },
+  { id: 9, name: 'Diya (Student)', email: 'diya@example.com', role: 'STUDENT', token: 'demo-diya-jwt-token' },
+  { id: 10, name: 'Tara (Student)', email: 'tara@example.com', role: 'STUDENT', token: 'demo-tara-jwt-token' },
 ]
 
 const DEFAULT_STUDENTS = [
@@ -376,8 +377,8 @@ const DEFAULT_APPLICATIONS = [
     id: 6,
     studentId: 5,
     student: DEFAULT_STUDENTS[4],
-    jobId: 1,
-    job: DEFAULT_JOBS[0],
+    jobId: 2,
+    job: DEFAULT_JOBS[1],
     status: 'PENDING',
     appliedAt: '2026-08-16T12:30:00',
   },
