@@ -50,61 +50,51 @@ public class DataSeeder implements CommandLineRunner {
         admin.setRole("ADMIN");
         userRepository.save(admin);
 
-        // Backup admin
-        if (!userRepository.findByEmail("admin@example.com").isPresent()) {
-            User adminBackup = new User();
-            adminBackup.setName("Placement Admin");
-            adminBackup.setEmail("admin@example.com");
-            adminBackup.setPassword(passwordEncoder.encode("password123"));
-            adminBackup.setRole("ADMIN");
-            userRepository.save(adminBackup);
-        }
-
         // 2. COMPANY RECRUITERS (Rohan, Vikram, Leela)
         User rohanUser = new User();
-        rohanUser.setName("Rohan (Google Recruiter)");
+        rohanUser.setName("Rohan (Microsoft Recruiter)");
         rohanUser.setEmail("rohan@example.com");
         rohanUser.setPassword(passwordEncoder.encode("rohan123"));
         rohanUser.setRole("COMPANY");
         userRepository.save(rohanUser);
 
-        Company googleCompany = new Company();
-        googleCompany.setUser(rohanUser);
-        googleCompany.setCompanyName("Google Cloud");
-        googleCompany.setDescription("Global tech leader in cloud computing and distributed microservices.");
-        googleCompany.setLocation("Bengaluru / Hyderabad");
-        googleCompany.setWebsite("https://careers.google.com");
-        companyRepository.save(googleCompany);
+        Company microsoftCompany = new Company();
+        microsoftCompany.setUser(rohanUser);
+        microsoftCompany.setCompanyName("Microsoft");
+        microsoftCompany.setDescription("Software development company");
+        microsoftCompany.setLocation("Hyderabad");
+        microsoftCompany.setWebsite("https://www.microsoft.com/en-in/");
+        companyRepository.save(microsoftCompany);
 
         User vikramUser = new User();
-        vikramUser.setName("Vikram (Microsoft Recruiter)");
+        vikramUser.setName("Vikram (Perficient Recruiter)");
         vikramUser.setEmail("vikram@example.com");
         vikramUser.setPassword(passwordEncoder.encode("vikram123"));
         vikramUser.setRole("COMPANY");
         userRepository.save(vikramUser);
 
-        Company microsoftCompany = new Company();
-        microsoftCompany.setUser(vikramUser);
-        microsoftCompany.setCompanyName("Microsoft");
-        microsoftCompany.setDescription("Empowering every person and organization on the planet to achieve more.");
-        microsoftCompany.setLocation("Hyderabad, India");
-        microsoftCompany.setWebsite("https://careers.microsoft.com");
-        companyRepository.save(microsoftCompany);
+        Company perficientCompany = new Company();
+        perficientCompany.setUser(vikramUser);
+        perficientCompany.setCompanyName("Perficient");
+        perficientCompany.setDescription("Associate Technical Consultant");
+        perficientCompany.setLocation("Nagpur");
+        perficientCompany.setWebsite("https://www.perficient.com/");
+        companyRepository.save(perficientCompany);
 
         User leelaUser = new User();
-        leelaUser.setName("Leela (Amazon Recruiter)");
+        leelaUser.setName("Leela (Accenture Recruiter)");
         leelaUser.setEmail("leela@example.com");
         leelaUser.setPassword(passwordEncoder.encode("leela123"));
         leelaUser.setRole("COMPANY");
         userRepository.save(leelaUser);
 
-        Company amazonCompany = new Company();
-        amazonCompany.setUser(leelaUser);
-        amazonCompany.setCompanyName("Amazon AWS");
-        amazonCompany.setDescription("World-leading cloud infrastructure, distributed data systems, and e-commerce.");
-        amazonCompany.setLocation("Bengaluru, India");
-        amazonCompany.setWebsite("https://amazon.jobs");
-        companyRepository.save(amazonCompany);
+        Company accentureCompany = new Company();
+        accentureCompany.setUser(leelaUser);
+        accentureCompany.setCompanyName("Accenture");
+        accentureCompany.setDescription("AI Engineer");
+        accentureCompany.setLocation("Bangalore");
+        accentureCompany.setWebsite("https://www.accenture.com/in-en");
+        companyRepository.save(accentureCompany);
 
         // 3. STUDENTS (Exact records from MySQL Workbench)
         createStudent("Tara", "tara@example.com", "tara123", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "8.50", "9000000001", "https://example.com/resume");
