@@ -106,12 +106,12 @@ public class DataSeeder implements CommandLineRunner {
         amazonCompany.setWebsite("https://amazon.jobs");
         companyRepository.save(amazonCompany);
 
-        // 3. STUDENTS (Diya, Tara, Ishan, Kabir, Meera)
-        createStudent("Diya", "diya@example.com", "diya123", "B.Tech", "Computer Science & Engineering", "9.40", "+91 98765 43210");
-        createStudent("Tara", "tara@example.com", "tara123", "B.Tech", "Computer Science & Engineering", "9.10", "+91 98765 43211");
-        createStudent("Ishan", "ishan@example.com", "ishan123", "B.Tech", "Computer Science & Engineering", "8.80", "+91 98765 43212");
-        createStudent("Kabir", "kabir@example.com", "kabir123", "B.Tech", "Information Technology", "8.70", "+91 98765 43213");
-        createStudent("Meera", "meera@example.com", "meera123", "B.Tech", "Electronics & Communication", "8.90", "+91 98765 43214");
+        // 3. STUDENTS (Exact records from MySQL Workbench)
+        createStudent("Tara", "tara@example.com", "tara123", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "8.50", "9000000001", "https://example.com/resume");
+        createStudent("Kabir", "kabir@example.com", "kabir123", "Sample Engineering College", "B.Tech", "ECE", 2026, "7.15", "9000000002", "https://example.com/resume");
+        createStudent("Ishan", "ishan@example.com", "ishan123", "Sample College of Engineering", "B.Tech", "ECE", 2026, "8.29", "9000000003", "https://example.com/resume");
+        createStudent("Meera", "meera@example.com", "meera123", "Sample Technical University", "BTech", "CSE", 2026, "7.50", "9000000004", "https://example.com/resume");
+        createStudent("Diya", "diya@example.com", "diya123", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "9.00", "9000000005", "https://example.com/resume");
 
         // 4. JOBS
         Job job1 = new Job();
@@ -188,7 +188,7 @@ public class DataSeeder implements CommandLineRunner {
         System.out.println("[DataSeeder] Successfully initialized database with Chakri, Rohan, Vikram, Leela, Diya, Tara, Ishan, Kabir, and Meera!");
     }
 
-    private void createStudent(String name, String email, String password, String degree, String branch, String cgpa, String phone) {
+    private void createStudent(String name, String email, String password, String college, String degree, String branch, int graduationYear, String cgpa, String phone, String resumeUrl) {
         User user = new User();
         user.setName(name);
         user.setEmail(email);
@@ -198,13 +198,13 @@ public class DataSeeder implements CommandLineRunner {
 
         Student student = new Student();
         student.setUser(user);
-        student.setCollege("National Institute of Technology");
+        student.setCollege(college);
         student.setDegree(degree);
         student.setBranch(branch);
-        student.setGraduationYear(2026);
+        student.setGraduationYear(graduationYear);
         student.setCgpa(new BigDecimal(cgpa));
         student.setPhone(phone);
-        student.setResumeUrl("https://example.com/" + name.toLowerCase() + "_resume.pdf");
+        student.setResumeUrl(resumeUrl);
         studentRepository.save(student);
     }
 }
