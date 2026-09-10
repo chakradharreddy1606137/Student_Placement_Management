@@ -1,25 +1,44 @@
 // Interactive Mock Storage for Live GitHub Pages Demo Mode
 
 const STORAGE_KEYS = {
-  USERS: 'spm_demo_users_v6',
-  STUDENTS: 'spm_demo_students_v6',
-  COMPANIES: 'spm_demo_companies_v6',
-  JOBS: 'spm_demo_jobs_v6',
-  APPLICATIONS: 'spm_demo_applications_v6',
+  USERS: 'spm_auth_v2_users',
+  STUDENTS: 'spm_auth_v2_students',
+  COMPANIES: 'spm_auth_v2_companies',
+  JOBS: 'spm_clean_production_v1_jobs',
+  APPLICATIONS: 'spm_clean_production_v1_applications',
 }
 
 const DEFAULT_USERS = [
-  { id: 1, name: 'Chakri (Admin)', email: 'kcr1606137@gmail.com', role: 'ADMIN', token: 'demo-admin-jwt-token' },
-  { id: 101, name: 'Chakri', email: 'chakri@gmail.com', role: 'ADMIN', token: 'demo-admin-token-2' },
-  { id: 2, name: 'Vikram (Perficient)', email: 'vikram@example.com', role: 'COMPANY', token: 'demo-vikram-jwt-token' },
-  { id: 3, name: 'Rohan (Microsoft)', email: 'rohan@example.com', role: 'COMPANY', token: 'demo-rohan-jwt-token' },
-  { id: 4, name: 'Ishan (Student)', email: 'ishan@example.com', role: 'STUDENT', token: 'demo-ishan-jwt-token' },
-  { id: 5, name: 'Meera (Student)', email: 'meera@example.com', role: 'STUDENT', token: 'demo-meera-jwt-token' },
-  { id: 6, name: 'Kabir (Student)', email: 'kabir@example.com', role: 'STUDENT', token: 'demo-kabir-jwt-token' },
-  { id: 7, name: 'Leela (Accenture)', email: 'leela@example.com', role: 'COMPANY', token: 'demo-leela-jwt-token' },
-  { id: 9, name: 'Diya (Student)', email: 'diya@example.com', role: 'STUDENT', token: 'demo-diya-jwt-token' },
-  { id: 10, name: 'Tara (Student)', email: 'tara@example.com', role: 'STUDENT', token: 'demo-tara-jwt-token' },
+  { id: 1, name: 'Chakri (Admin)', email: 'chakri@gmail.com', password: 'chakri123', role: 'ADMIN', token: 'demo-admin-jwt-token' },
+  { id: 2, name: 'Rohan (Microsoft)', email: 'rohan@example.com', password: 'rohan123', role: 'COMPANY', token: 'demo-rohan-jwt-token' },
+  { id: 3, name: 'Vikram (Perficient)', email: 'vikram@example.com', password: 'vikram123', role: 'COMPANY', token: 'demo-vikram-jwt-token' },
+  { id: 4, name: 'Leela (Accenture)', email: 'leela@example.com', password: 'leela123', role: 'COMPANY', token: 'demo-leela-jwt-token' },
+  { id: 5, name: 'Diya (Student)', email: 'diya@example.com', password: 'diya123', role: 'STUDENT', token: 'demo-diya-jwt-token' },
+  { id: 6, name: 'Tara (Student)', email: 'tara@example.com', password: 'tara123', role: 'STUDENT', token: 'demo-tara-jwt-token' },
+  { id: 7, name: 'Ishan (Student)', email: 'ishan@example.com', password: 'ishan123', role: 'STUDENT', token: 'demo-ishan-jwt-token' },
+  { id: 8, name: 'Kabir (Student)', email: 'kabir@example.com', password: 'kabir123', role: 'STUDENT', token: 'demo-kabir-jwt-token' },
+  { id: 9, name: 'Meera (Student)', email: 'meera@example.com', password: 'meera123', role: 'STUDENT', token: 'demo-meera-jwt-token' },
+  { id: 10, name: 'Chakri (Admin)', email: 'kcr1606137@gmail.com', password: 'chakri123', role: 'ADMIN', token: 'demo-admin-token-2' },
 ]
+
+export const PORTAL_CREDENTIALS = {
+  ADMIN: [
+    { name: 'Chakri (Admin)', email: 'chakri@gmail.com', password: 'chakri123', role: 'ADMIN' },
+    { name: 'Chakri (Admin)', email: 'kcr1606137@gmail.com', password: 'chakri123', role: 'ADMIN' },
+  ],
+  COMPANY: [
+    { name: 'Rohan (Microsoft)', email: 'rohan@example.com', password: 'rohan123', company: 'Microsoft', role: 'COMPANY' },
+    { name: 'Vikram (Perficient)', email: 'vikram@example.com', password: 'vikram123', company: 'Perficient', role: 'COMPANY' },
+    { name: 'Leela (Accenture)', email: 'leela@example.com', password: 'leela123', company: 'Accenture', role: 'COMPANY' },
+  ],
+  STUDENT: [
+    { name: 'Tara', email: 'tara@example.com', password: 'tara123', college: 'Sample Institute of Technology', branch: 'CSE', role: 'STUDENT' },
+    { name: 'Kabir', email: 'kabir@example.com', password: 'kabir123', college: 'Sample Engineering College', branch: 'ECE', role: 'STUDENT' },
+    { name: 'Ishan', email: 'ishan@example.com', password: 'ishan123', college: 'Sample College of Engineering', branch: 'ECE', role: 'STUDENT' },
+    { name: 'Meera', email: 'meera@example.com', password: 'meera123', college: 'Sample Technical University', branch: 'CSE', role: 'STUDENT' },
+    { name: 'Diya', email: 'diya@example.com', password: 'diya123', college: 'Sample Institute of Technology', branch: 'CSE', role: 'STUDENT' },
+  ],
+}
 
 const DEFAULT_STUDENTS = [
   {
@@ -88,8 +107,8 @@ const DEFAULT_COMPANIES = [
   {
     id: 1,
     userId: 2,
-    companyName: 'Microsoft',
     user: { id: 2, name: 'Rohan', email: 'rohan@example.com' },
+    companyName: 'Microsoft',
     location: 'Hyderabad',
     website: 'https://www.microsoft.com/en-in/',
     description: 'Software development company',
@@ -97,8 +116,8 @@ const DEFAULT_COMPANIES = [
   {
     id: 2,
     userId: 3,
-    companyName: 'Perficient',
     user: { id: 3, name: 'Vikram', email: 'vikram@example.com' },
+    companyName: 'Perficient',
     location: 'Nagpur',
     website: 'https://www.perficient.com/',
     description: 'Associate Technical Consultant',
@@ -106,8 +125,8 @@ const DEFAULT_COMPANIES = [
   {
     id: 3,
     userId: 4,
-    companyName: 'Accenture',
     user: { id: 4, name: 'Leela', email: 'leela@example.com' },
+    companyName: 'Accenture',
     location: 'Bangalore',
     website: 'https://www.accenture.com/in-en',
     description: 'AI Engineer',
@@ -120,14 +139,14 @@ const DEFAULT_JOBS = [
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
     title: 'Java Backend Developer',
-    description: 'Design and develop scalable microservices, REST APIs, and distributed architectures in Java and Spring Boot.',
+    description: 'Design and develop scalable microservices, REST APIs, and distributed architectures.',
     location: 'Hyderabad',
     salary: 1450000,
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0-2 years',
     deadline: '2026-09-30',
-    createdAt: '2026-08-15T10:00:00',
+    createdAt: '2026-08-01T10:00:00',
   },
   {
     id: 2,
@@ -140,8 +159,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0-2 years',
-    deadline: '2026-08-30',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-10-15',
+    createdAt: '2026-08-02T11:00:00',
   },
   {
     id: 3,
@@ -154,8 +173,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0-2 years',
-    deadline: '2026-08-30',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-10-20',
+    createdAt: '2026-08-03T09:30:00',
   },
   {
     id: 4,
@@ -168,8 +187,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0-2 years',
-    deadline: '2026-08-10',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-09-25',
+    createdAt: '2026-08-05T14:00:00',
   },
   {
     id: 5,
@@ -182,8 +201,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0-2 years',
-    deadline: '2026-08-30',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-10-31',
+    createdAt: '2026-08-06T10:15:00',
   },
   {
     id: 6,
@@ -196,8 +215,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0-2 years',
-    deadline: '2026-08-10',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-09-28',
+    createdAt: '2026-08-07T12:00:00',
   },
   {
     id: 7,
@@ -210,8 +229,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.50,
     experienceRequired: '0-2 years',
-    deadline: '2026-08-30',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-11-15',
+    createdAt: '2026-08-08T16:30:00',
   },
   {
     id: 8,
@@ -224,8 +243,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0-2 years',
-    deadline: '2026-08-10',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-10-10',
+    createdAt: '2026-08-10T10:00:00',
   },
   {
     id: 9,
@@ -238,8 +257,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0-2 years',
-    deadline: '2026-08-30',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-11-30',
+    createdAt: '2026-08-11T15:00:00',
   },
   {
     id: 10,
@@ -252,8 +271,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0',
-    deadline: '2026-09-05',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-10-05',
+    createdAt: '2026-08-12T09:00:00',
   },
   {
     id: 11,
@@ -266,8 +285,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 6.50,
     experienceRequired: '0',
-    deadline: '2026-09-05',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-10-12',
+    createdAt: '2026-08-12T11:30:00',
   },
   {
     id: 12,
@@ -280,8 +299,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0',
-    deadline: '2026-08-14',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-11-05',
+    createdAt: '2026-08-13T14:00:00',
   },
   {
     id: 13,
@@ -294,8 +313,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0',
-    deadline: '2026-09-05',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-10-25',
+    createdAt: '2026-08-14T10:00:00',
   },
   {
     id: 14,
@@ -308,8 +327,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 6.50,
     experienceRequired: '0',
-    deadline: '2026-09-05',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-10-18',
+    createdAt: '2026-08-15T13:00:00',
   },
   {
     id: 15,
@@ -322,8 +341,8 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0',
-    deadline: '2026-09-05',
-    createdAt: '2026-08-15T10:00:00',
+    deadline: '2026-11-20',
+    createdAt: '2026-08-16T16:00:00',
   },
 ]
 
@@ -406,7 +425,43 @@ function saveToStorage(key, data) {
 }
 
 export const MockStore = {
-  getUsers: () => getFromStorage(STORAGE_KEYS.USERS, DEFAULT_USERS),
+  getUsers: () => {
+    const stored = getFromStorage(STORAGE_KEYS.USERS, DEFAULT_USERS)
+    let modified = false
+
+    // Guarantee that every user in DEFAULT_USERS has exact password and role in storage
+    const merged = DEFAULT_USERS.map((defUser) => {
+      const found = Array.isArray(stored)
+        ? stored.find((s) => s.email?.toLowerCase() === defUser.email.toLowerCase())
+        : null
+
+      if (!found) {
+        modified = true
+        return { ...defUser }
+      }
+
+      if (
+        found.password !== defUser.password ||
+        found.role !== defUser.role ||
+        found.id !== defUser.id
+      ) {
+        modified = true
+        return {
+          ...found,
+          id: defUser.id,
+          role: defUser.role,
+          password: defUser.password,
+          name: defUser.name,
+        }
+      }
+      return found
+    })
+
+    if (modified || !Array.isArray(stored) || stored.length !== DEFAULT_USERS.length) {
+      saveToStorage(STORAGE_KEYS.USERS, merged)
+    }
+    return merged
+  },
   getStudents: () => getFromStorage(STORAGE_KEYS.STUDENTS, DEFAULT_STUDENTS),
   saveStudents: (data) => saveToStorage(STORAGE_KEYS.STUDENTS, data),
   getCompanies: () => getFromStorage(STORAGE_KEYS.COMPANIES, DEFAULT_COMPANIES),

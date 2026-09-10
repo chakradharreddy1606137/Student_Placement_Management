@@ -129,13 +129,22 @@ Authentication is handled via **JWT (JSON Web Tokens)**, with every API endpoint
 
 ---
 
-## User Roles
+## User Roles & Authorized Credentials (10 Accounts)
 
-| Role | Description | Login Path |
-|------|-------------|------------|
-| `STUDENT` | Can apply for jobs, view own profile and applications | `/login/student` |
-| `COMPANY` | Can post jobs, manage own applicants | `/login/company` |
-| `ADMIN` | Full system access and management | `/login/admin` |
+| Role | Name | Email | Password | Login Portal | Affiliation / Details |
+|------|------|-------|----------|--------------|-----------------------|
+| `ADMIN` | Chakri (Admin) | `chakri@gmail.com` | `chakri123` | `/login/admin` | System Administrator |
+| `ADMIN` | Chakri (Admin) | `kcr1606137@gmail.com` | `chakri123` | `/login/admin` | System Administrator |
+| `COMPANY` | Rohan | `rohan@example.com` | `rohan123` | `/login/company` | Microsoft (Hyderabad) |
+| `COMPANY` | Vikram | `vikram@example.com` | `vikram123` | `/login/company` | Perficient (Nagpur) |
+| `COMPANY` | Leela | `leela@example.com` | `leela123` | `/login/company` | Accenture (Bangalore) |
+| `STUDENT` | Tara | `tara@example.com` | `tara123` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
+| `STUDENT` | Kabir | `kabir@example.com` | `kabir123` | `/login/student` | Sample Engineering College (B.Tech ECE) |
+| `STUDENT` | Ishan | `ishan@example.com` | `ishan123` | `/login/student` | Sample College of Engineering (B.Tech ECE) |
+| `STUDENT` | Meera | `meera@example.com` | `meera123` | `/login/student` | Sample Technical University (B.Tech CSE) |
+| `STUDENT` | Diya | `diya@example.com` | `diya123` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
+
+> 🛡️ **Access Restriction**: Only these 10 registered accounts can log in with their respective original passwords. All other emails or cross-portal login attempts are strictly blocked.
 
 ---
 
