@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -29,6 +30,17 @@ public class CompanyService {
             throw new IllegalArgumentException("Company name is required");
         }
         return companyRepository.save(company);
+    }
+
+    /** Updates only the editable profile fields; the id and the linked user never change. */
+    public Company updateProfile(String email, Company details) {
+        Company existing = companyRepository.findByUserEmail(email)
+                .orElseThrow(() -> new NoSuchElementException("Company profile not found"));
+        existing.setCompanyName(details.getCompanyName());
+        existing.setDescription(details.getDescription());
+        existing.setLocation(details.getLocation());
+        existing.setWebsite(details.getWebsite());
+        return saveCompany(existing);
     }
 
     public List<Company> getAllCompanies() {

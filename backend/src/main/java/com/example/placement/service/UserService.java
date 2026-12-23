@@ -52,9 +52,18 @@ public class UserService {
         if (user.getPassword() == null || user.getPassword().trim().isEmpty()) {
             throw new IllegalArgumentException("Password is required");
         }
+        if (user.getName() == null || user.getName().trim().isEmpty()) {
+            throw new IllegalArgumentException("Name is required");
+        }
+        String role = user.getRole() == null ? "" : user.getRole().trim().toUpperCase();
+        if (!java.util.Set.of("STUDENT", "COMPANY", "ADMIN").contains(role)) {
+            throw new IllegalArgumentException("Role must be STUDENT, COMPANY or ADMIN");
+        }
+        user.setRole(role);
         if (!user.getPassword().startsWith("$2a$")) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
+        user.setEmail(email);
         return userRepository.save(user);
     }
 

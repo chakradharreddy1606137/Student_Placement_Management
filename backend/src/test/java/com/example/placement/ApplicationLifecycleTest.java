@@ -427,7 +427,7 @@ public class ApplicationLifecycleTest {
     @Test
     @DisplayName("80. Nonexistent application ID -> Returns 404 Not Found")
     void test80_NonexistentApplicationId_Returns404() {
-        ResponseEntity<Application> response = applicationController.getApplicationById(99999L);
+        ResponseEntity<Application> response = applicationController.getApplicationById(99999L, companyMicrosoftAuth);
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
 }

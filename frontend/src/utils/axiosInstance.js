@@ -176,6 +176,24 @@ function handleMockRequest(config) {
     return { data: company, status: 200 }
   }
 
+  if (cleanUrl === '/api/companies/me' && method === 'put') {
+    const companies = MockStore.getCompanies()
+    const company = companies.find(
+      (c) => c.user?.email?.toLowerCase() === currentUser?.email?.toLowerCase()
+    )
+    if (!company) {
+      const err = new Error('Company profile not found.')
+      err.response = { status: 404, data: { message: 'Company profile not found.' } }
+      throw err
+    }
+    company.companyName = data.companyName
+    company.description = data.description
+    company.location = data.location
+    company.website = data.website
+    MockStore.saveCompanies(companies)
+    return { data: company, status: 200 }
+  }
+
   if ((cleanUrl === '/api/companies' || cleanUrl === '/api/companies/') && method === 'get') {
     return { data: MockStore.getCompanies(), status: 200 }
   }
@@ -220,6 +238,13 @@ function handleMockRequest(config) {
 
   if ((cleanUrl === '/api/jobs' || cleanUrl === '/api/jobs/') && method === 'post') {
     const jobs = MockStore.getJobs()
+    const companyId = data.company?.id ?? data.companyId
+    const company = MockStore.getCompanies().find((c) => c.id === companyId)
+    if (!company) {
+      const err = new Error('Company not found')
+      err.response = { status: 400, data: { error: 'Company not found' } }
+      throw err
+    }
     const newJob = {
       id: Date.now(),
       title: data.title,
@@ -227,11 +252,11 @@ function handleMockRequest(config) {
       location: data.location,
       salary: data.salary,
       jobType: data.jobType || 'FULL_TIME',
-      minimumCgpa: data.minimumCgpa || 6.0,
+      minimumCgpa: data.minimumCgpa ?? null,
       experienceRequired: data.experienceRequired || 'Fresher',
       deadline: data.deadline,
-      companyId: data.companyId || 1,
-      company: MockStore.getCompanies().find((c) => c.id === data.companyId) || MockStore.getCompanies()[0],
+      companyId: company.id,
+      company,
       createdAt: new Date().toISOString(),
     }
     jobs.unshift(newJob)
@@ -270,7 +295,13 @@ function handleMockRequest(config) {
   }
 
   if ((cleanUrl === '/api/applications' || cleanUrl === '/api/applications/') && method === 'get') {
-    return { data: MockStore.getApplications(), status: 200 }
+    const apps = MockStore.getApplications()
+    if (currentUser?.role?.toUpperCase() === 'COMPANY') {
+      // Same rule as the backend: companies only see applications for their own jobs
+      const email = currentUser.email?.toLowerCase()
+      return { data: apps.filter((a) => a.job?.company?.user?.email?.toLowerCase() === email), status: 200 }
+    }
+    return { data: apps, status: 200 }
   }
 
   if ((cleanUrl === '/api/applications' || cleanUrl === '/api/applications/') && method === 'post') {
@@ -413,8 +444,7 @@ axiosInstance.interceptors.response.use(
       error.code === 'ERR_NETWORK' ||
       error.code === 'ECONNABORTED' ||
       !error.response ||
-      error.response.status === 404 ||
-      error.response.status >= 500
+      [502, 503, 504].includes(error.response.status)
     ) {
       backendState.isAvailable = false
       backendState.lastChecked = Date.now()

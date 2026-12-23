@@ -33,7 +33,7 @@ public class AuthAndJwtTest {
     private JwtService jwtService;
     private AuthService authService;
 
-    private static final String SECRET_KEY_STRING = "StudentPlacementManagementJwtSecretKey2026SecureKey";
+    private static final String SECRET_KEY_STRING = "unit-test-only-key-unit-test-only-key-unit-test";
     private SecretKey secretKey;
 
     @BeforeEach
@@ -71,16 +71,16 @@ public class AuthAndJwtTest {
         authService = new AuthService(userRepository, passwordEncoder, jwtService);
 
         // Seed all 10 authoritative users
-        seedUser(1L, "Chakri", "chakri@gmail.com", "chakri123", "ADMIN");
-        seedUser(10L, "Chakri (Admin)", "kcr1606137@gmail.com", "chakri123", "ADMIN");
-        seedUser(2L, "Rohan", "rohan@example.com", "rohan123", "COMPANY");
-        seedUser(3L, "Vikram", "vikram@example.com", "vikram123", "COMPANY");
-        seedUser(4L, "Leela", "leela@example.com", "leela123", "COMPANY");
-        seedUser(5L, "Diya", "diya@example.com", "diya123", "STUDENT");
-        seedUser(6L, "Tara", "tara@example.com", "tara123", "STUDENT");
-        seedUser(7L, "Ishan", "ishan@example.com", "ishan123", "STUDENT");
-        seedUser(8L, "Kabir", "kabir@example.com", "kabir123", "STUDENT");
-        seedUser(9L, "Meera", "meera@example.com", "meera123", "STUDENT");
+        seedUser(1L, "Chakri", "chakri@gmail.com", "chakri-test-password", "ADMIN");
+        seedUser(10L, "Chakri (Admin)", "kcr1606137@gmail.com", "chakri-test-password", "ADMIN");
+        seedUser(2L, "Rohan", "rohan@example.com", "rohan-test-password", "COMPANY");
+        seedUser(3L, "Vikram", "vikram@example.com", "vikram-test-password", "COMPANY");
+        seedUser(4L, "Leela", "leela@example.com", "leela-test-password", "COMPANY");
+        seedUser(5L, "Diya", "diya@example.com", "diya-test-password", "STUDENT");
+        seedUser(6L, "Tara", "tara@example.com", "tara-test-password", "STUDENT");
+        seedUser(7L, "Ishan", "ishan@example.com", "ishan-test-password", "STUDENT");
+        seedUser(8L, "Kabir", "kabir@example.com", "kabir-test-password", "STUDENT");
+        seedUser(9L, "Meera", "meera@example.com", "meera-test-password", "STUDENT");
     }
 
     private void seedUser(Long id, String name, String email, String rawPwd, String role) {
@@ -99,7 +99,7 @@ public class AuthAndJwtTest {
 
         LoginRequest req = new LoginRequest();
         req.setEmail("tara@example.com");
-        req.setPassword("tara123");
+        req.setPassword("tara-test-password");
 
         LoginResponse response = authService.login(req);
 
@@ -118,7 +118,7 @@ public class AuthAndJwtTest {
     void test2_LoginWithCorrectCompanyCredentials() {
         LoginRequest req = new LoginRequest();
         req.setEmail("rohan@example.com");
-        req.setPassword("rohan123");
+        req.setPassword("rohan-test-password");
 
         LoginResponse response = authService.login(req);
 
@@ -137,7 +137,7 @@ public class AuthAndJwtTest {
     void test3_LoginWithCorrectAdminCredentials() {
         LoginRequest req = new LoginRequest();
         req.setEmail("chakri@gmail.com");
-        req.setPassword("chakri123");
+        req.setPassword("chakri-test-password");
 
         LoginResponse response = authService.login(req);
 
@@ -156,7 +156,7 @@ public class AuthAndJwtTest {
     void test3b_LoginWithSecondAdminCredentials() {
         LoginRequest req = new LoginRequest();
         req.setEmail("kcr1606137@gmail.com");
-        req.setPassword("chakri123");
+        req.setPassword("chakri-test-password");
 
         LoginResponse response = authService.login(req);
 
@@ -197,7 +197,7 @@ public class AuthAndJwtTest {
     void test6_LoginWithEmptyEmail() {
         LoginRequest req = new LoginRequest();
         req.setEmail("   ");
-        req.setPassword("tara123");
+        req.setPassword("tara-test-password");
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> authService.login(req));
         assertEquals("Email is required", ex.getMessage());

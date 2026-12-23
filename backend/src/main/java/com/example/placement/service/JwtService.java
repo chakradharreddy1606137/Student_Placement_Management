@@ -4,6 +4,8 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +18,9 @@ import jakarta.annotation.PostConstruct;
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret:StudentPlacementManagementJwtSecretKey2026SecureKey}")
+    private static final Logger logger = LoggerFactory.getLogger(JwtService.class);
+
+    @Value("${jwt.secret:}")
     private String secretKeyString;
 
     @Value("${jwt.expiration:3600000}")
@@ -26,6 +30,11 @@ public class JwtService {
 
     @PostConstruct
     public void init() {
+        if (secretKeyString == null || secretKeyString.isBlank()) {
+            logger.warn("JWT_SECRET is not set: using a random key, so logins end when the app restarts");
+            this.key = Jwts.SIG.HS256.key().build();
+            return;
+        }
         this.key = Keys.hmacShaKeyFor(
                 secretKeyString.getBytes(StandardCharsets.UTF_8)
         );

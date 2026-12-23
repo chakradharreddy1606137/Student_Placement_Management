@@ -32,6 +32,9 @@ services:
       DB_USERNAME: root
       DB_PASSWORD: root
       PORT: 8083
+      JWT_SECRET: ${JWT_SECRET:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       CORS_ORIGINS: "http://localhost:5173,http://localhost:5174,http://localhost:5175,https://chakradharreddy1606137.github.io"
     ports:
       - "8083:8083"
