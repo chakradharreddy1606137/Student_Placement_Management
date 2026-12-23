@@ -34,7 +34,7 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Login limits, email verification, password reset and 2-step verification. */
+/** Login limits, email verification, password reset and 2-step verification, which every account must use. */
 @Service
 public class AccountService {
 
@@ -91,23 +91,33 @@ public class AccountService {
 
     // ---- login ----
 
-    /** Returns the login, or {"twoStepRequired": true} when the code from the authenticator app is still needed. */
+    /**
+     * Returns the login only when the second step is done too. Otherwise {"twoStepRequired": true} when the code is
+     * still needed, or a pass that can only set up the second step.
+     */
     public Object login(LoginRequest request, String ip) {
         String email = normalize(request.getEmail());
         countLoginAttempt(email, ip);
 
         LoginResponse response = authService.login(request);
         AccountSecurity security = securityRepository.findById(response.getUserId()).orElse(null);
-        if (security != null && security.getTotpSecret() != null) {
-            if (request.getCode() == null || request.getCode().isBlank()) {
-                limiter.undo(perDevice(email, ip));
-                limiter.undo(perAccount(email));
-                return Map.of("twoStepRequired", true);
-            }
-            useSecondStep(security, request.getCode());
+        if (security == null || security.getTotpSecret() == null) {
+            loginSucceeded(email, ip);
+            return setupPass(response);
         }
+        if (request.getCode() == null || request.getCode().isBlank()) {
+            limiter.undo(perDevice(email, ip));
+            limiter.undo(perAccount(email));
+            return Map.of("twoStepRequired", true);
+        }
+        useSecondStep(security, request.getCode());
         loginSucceeded(email, ip);
         return response;
+    }
+
+    private Map<String, Object> setupPass(LoginResponse account) {
+        return Map.of("twoStepSetup", true, "email", account.getEmail(), "role", account.getRole(),
+                "token", jwtService.generateSetupToken(account.getUserId(), account.getEmail()));
     }
 
     /** Strict per device, looser per account: a stranger's guesses should not easily lock the owner out. */
@@ -132,10 +142,10 @@ public class AccountService {
     // ---- sign-up ----
 
     /** Creates the account at once, or only after the email is confirmed when an email server is set up. */
-    public Object register(RegisterRequest request, String ip) {
+    public Map<String, Object> register(RegisterRequest request, String ip) {
         limiter.attempt("signup|" + ip, signUpsPerNetwork, HOUR);
         if (!emailService.isEnabled()) {
-            return studentAccountService.register(request);
+            return setupPass(studentAccountService.register(request));
         }
         StudentAccountService.NewStudent student = studentAccountService.prepare(request);
         try {
@@ -147,13 +157,13 @@ public class AccountService {
         }
     }
 
-    public LoginResponse confirmSignUp(String requestId, String code) {
+    public Map<String, Object> confirmSignUp(String requestId, String code) {
         EmailCode confirmed = useCode(requestId, EmailCode.SIGN_UP, code);
         try {
             LoginResponse response = studentAccountService.create(
                     json.readValue(confirmed.getPayload(), StudentAccountService.NewStudent.class));
             codeRepository.deleteAllFor(confirmed.getEmail(), EmailCode.SIGN_UP);
-            return response;
+            return setupPass(response);
         } catch (JsonProcessingException e) {
             throw new IllegalStateException(e);
         }
@@ -241,8 +251,9 @@ public class AccountService {
                 "canChangePassword", !PasswordAutoEncoderRunner.isBuiltIn(normalize(email)));
     }
 
-    public Map<String, String> startTwoStep(String email, String password, String ip) {
-        User user = checkPasswordOf(email, password, ip);
+    /** {@code hasSetupPass}: the password was checked a moment ago, so it is not asked again. */
+    public Map<String, String> startTwoStep(String email, String password, String ip, boolean hasSetupPass) {
+        User user = hasSetupPass ? userRepository.findByEmail(email).orElseThrow() : checkPasswordOf(email, password, ip);
         AccountSecurity security = securityOf(user.getId());
         if (security.getTotpSecret() != null) {
             throw new IllegalArgumentException("2-step verification is already on");
@@ -255,8 +266,11 @@ public class AccountService {
         return Map.of("secret", secret, "uri", uri);
     }
 
-    /** Turns it on once the app shows the right code. Returns recovery codes, which are shown only this once. */
-    public List<String> finishTwoStep(String email, String code) {
+    public record TwoStepReady(List<String> recoveryCodes, LoginResponse login) {
+    }
+
+    /** Turns it on once the app shows the right code. The recovery codes are shown only this once. */
+    public TwoStepReady finishTwoStep(String email, String code) {
         User user = userRepository.findByEmail(email).orElseThrow();
         limiter.attempt("setup|" + user.getId(), 10, LOGIN_WINDOW);
         AccountSecurity security = securityOf(user.getId());
@@ -281,9 +295,11 @@ public class AccountService {
         securityRepository.save(security);
         emailService.send(user.getEmail(), "2-step verification is on",
                 "Your Student Placement account now asks for a code from your authenticator app at login.");
-        return codes;
+        return new TwoStepReady(codes, new LoginResponse("Login successful", user.getRole(), user.getEmail(), user.getId(),
+                jwtService.generateToken(user.getId(), user.getEmail(), user.getRole())));
     }
 
+    /** For moving to another phone: the next login sets it up again. */
     public void stopTwoStep(String email, String password, String code, String ip) {
         User user = checkPasswordOf(email, password, ip);
         AccountSecurity security = securityOf(user.getId());
@@ -306,8 +322,8 @@ public class AccountService {
             security.setPendingTotpSecret(null);
             security.setRecoveryCodes(null);
             securityRepository.save(security);
-            emailService.send(user.getEmail(), "2-step verification is off",
-                    "Your Student Placement account no longer asks for a code at login. "
+            emailService.send(user.getEmail(), "2-step verification was reset",
+                    "Your next login to Student Placement will ask you to set up your authenticator app again. "
                             + "If this was not you, change your password now.");
         });
     }

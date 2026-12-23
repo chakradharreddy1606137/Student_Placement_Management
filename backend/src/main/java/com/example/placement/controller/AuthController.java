@@ -1,7 +1,6 @@
 package com.example.placement.controller;
 
 import com.example.placement.dto.LoginRequest;
-import com.example.placement.dto.LoginResponse;
 import com.example.placement.dto.RegisterRequest;
 import com.example.placement.service.AccountService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,12 +32,12 @@ public class AuthController {
     /** Students sign up themselves; company and admin accounts are created by an admin. */
     @PostMapping("/register")
     public ResponseEntity<Object> register(@RequestBody RegisterRequest request, HttpServletRequest http) {
-        Object result = accountService.register(request, http.getRemoteAddr());
-        return ResponseEntity.status(result instanceof LoginResponse ? HttpStatus.CREATED : HttpStatus.ACCEPTED).body(result);
+        Map<String, Object> result = accountService.register(request, http.getRemoteAddr());
+        return ResponseEntity.status(result.containsKey("requestId") ? HttpStatus.ACCEPTED : HttpStatus.CREATED).body(result);
     }
 
     @PostMapping("/register/confirm")
-    public ResponseEntity<LoginResponse> confirmSignUp(@RequestBody CodeRequest request) {
+    public ResponseEntity<Map<String, Object>> confirmSignUp(@RequestBody CodeRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(accountService.confirmSignUp(request.requestId(), request.code()));
     }
 

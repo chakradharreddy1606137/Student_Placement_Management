@@ -28,6 +28,10 @@ public class JwtService {
 
     private SecretKey key;
 
+    /** Role of a pass that only allows setting up 2-step verification. */
+    public static final String SETUP_ROLE = "SETUP";
+    private static final long SETUP_MILLIS = 15 * 60_000;
+
     @PostConstruct
     public void init() {
         if (secretKeyString == null || secretKeyString.isBlank()) {
@@ -41,6 +45,15 @@ public class JwtService {
     }
 
     public String generateToken(Long userId, String email, String role) {
+        return generateToken(userId, email, role, expirationTime);
+    }
+
+    /** For someone whose password is right but who has no second step yet. */
+    public String generateSetupToken(Long userId, String email) {
+        return generateToken(userId, email, SETUP_ROLE, SETUP_MILLIS);
+    }
+
+    private String generateToken(Long userId, String email, String role, long lifetime) {
 
         return Jwts.builder()
                 .subject(email)
@@ -48,7 +61,7 @@ public class JwtService {
                 .claim("role", role)
                 .issuedAt(new Date())
                 .expiration(
-                        new Date(System.currentTimeMillis() + expirationTime)
+                        new Date(System.currentTimeMillis() + lifetime)
                 )
                 .signWith(key)
                 .compact();

@@ -87,7 +87,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private boolean accountStillExists(String token, String email, String role) {
         Long userId = jwtService.extractUserId(token);
         return userId != null && userRepository.findById(userId)
-                .filter(user -> user.getEmail().equalsIgnoreCase(email) && role.equalsIgnoreCase(user.getRole()))
+                .filter(user -> user.getEmail().equalsIgnoreCase(email) 
+                        && (role.equals(JwtService.SETUP_ROLE) || role.equalsIgnoreCase(user.getRole())))
                 .isPresent()
                 && securityRepository.findLoginsValidFrom(userId).orElse(0L)
                         <= jwtService.extractClaims(token).getIssuedAt().toInstant().getEpochSecond();
