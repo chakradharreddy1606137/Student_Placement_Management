@@ -9,42 +9,43 @@ const wantsMotion = () => {
   return choice ? choice === 'on' : !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 const TALK_TIME = 6000
+/** What the friends say to each other: who, and the words. */
+const CHAT = [
+  [0, 'Big day today! How do I look?'],
+  [1, 'Very smart! My resume is ready too.'],
+  [3, 'Look, my ticket is confirmed!'],
+  [2, 'Wow! Which coach is yours?'],
+  [4, 'Come on, let us all board together!'],
+  [1, 'So many companies on one train!'],
+  [0, 'All the best, my friend!'],
+  [2, 'We practised well. We can do this!'],
+]
+const CHAT_TIME = 3400
+const CHAT_PAUSE = 1800
 const ALL_VACANCIES = COACHES.reduce((sum, c) => sum + c.vacancies, 0)
-const plural = (n) => `${n} ${n === 1 ? 'job' : 'jobs'}`
 
 /**
- * The opening scene in 3D: the bags on the platform are skills, and packing one changes the ticket in a student's hand.
- * `advice` is the best skill to learn next. The skill buttons below the scene do the same without a mouse. The 3D code
- * is loaded after the page, and browsers without 3D keep the flat drawing.
+ * The opening scene in 3D: five friends talk on the platform while a train of companies arrives. The 3D code is loaded
+ * after the page, and browsers without 3D keep the flat drawing.
  */
-export default function Station3D({ jobs, skills, packed, onToggle, advice }) {
+export default function Station3D() {
   const canvas = useRef(null)
   const bubble = useRef(null)
   const station = useRef(null)
-  const before = useRef(jobs)
   const [playing, setPlaying] = useState(wantsMotion)
   const [state, setState] = useState('loading')
-  const [talk, setTalk] = useState({ who: 0, text: 'Interview day! Pick up a bag. Each one is a skill.', short: true })
+  const [talk, setTalk] = useState({ who: 0, text: '' })
 
-  const say = (who, text) => setTalk({ who, text, short: true })
-  const onSkill = useEffectEvent((id) => onToggle(id))
-  const onStudent = useEffectEvent((who) => {
-    if (who === 0) say(0, jobs > 0 ? `My ticket is good for ${plural(jobs)} today.` : 'I am still on the waiting list.')
-    else if (who === 1) say(1, advice ? `Next stop: ${advice.skill.name}. It opens ${advice.jobs.length} more ${advice.jobs.length === 1 ? 'job' : 'jobs'}.` : 'I am ready to board!')
-    else say(2, `${COACHES.length} companies are on this train, with ${ALL_VACANCIES} vacancies. One can be yours!`)
-  })
-  const onCoach = useEffectEvent((coach) => say(coach % 3, `${COACHES[coach].name} has ${COACHES[coach].vacancies} vacancies in coach ${coach + 1}.`))
+  const say = (who, text) => setTalk({ who, text, answer: true })
+  const onStudent = useEffectEvent((who) => say(who, `${COACHES.length} companies are on this train, with ${ALL_VACANCIES} vacancies!`))
+  const onCoach = useEffectEvent((coach) => say(coach % 5, `${COACHES[coach].name} has ${COACHES[coach].vacancies} vacancies in coach ${coach + 1}.`))
   const start = useEffectEvent((startStation) => {
     station.current = startStation(canvas.current, {
-      skills,
       bubble: bubble.current,
       playing,
-      onSkill,
       onStudent,
       onCoach,
     })
-    station.current.setPacked(packed)
-    station.current.setJobs(jobs)
   })
 
   useEffect(() => {
@@ -67,21 +68,19 @@ export default function Station3D({ jobs, skills, packed, onToggle, advice }) {
     }
   }, [])
 
+  // The friends chat by themselves; an answer to a click stays a little longer
   useEffect(() => {
-    station.current?.setPacked(packed)
-    station.current?.setJobs(jobs)
-    const gained = jobs - before.current
-    before.current = jobs
-    if (gained > 0) say(0, `${gained} more! Now I can board ${plural(jobs)}.`)
-    if (gained < 0) say(0, `Oh no, only ${plural(jobs)} left.`)
-  }, [jobs, packed])
-
-  useEffect(() => {
-    station.current?.speak(talk.who)
-    if (!talk.short) return undefined
-    const timer = setTimeout(() => setTalk((t) => ({ who: t.who, text: '' })), TALK_TIME)
+    station.current?.speak(talk.who, Boolean(talk.text))
+    if (state !== 'ready' || (!playing && !talk.answer)) return undefined
+    const next = Number.isInteger(talk.line) ? talk.line + 1 : 0
+    const timer = setTimeout(
+      () => setTalk(talk.text
+        ? { who: talk.who, text: '', line: talk.line }
+        : { who: CHAT[next % CHAT.length][0], text: CHAT[next % CHAT.length][1], line: next }),
+      talk.answer ? TALK_TIME : talk.text ? CHAT_TIME : CHAT_PAUSE,
+    )
     return () => clearTimeout(timer)
-  }, [talk])
+  }, [talk, state, playing])
 
   const switchMotion = () => {
     localStorage.setItem(MOTION_KEY, playing ? 'off' : 'on')
@@ -96,9 +95,9 @@ export default function Station3D({ jobs, skills, packed, onToggle, advice }) {
         ref={canvas}
         className={`station-3d is-${state}`}
         role="img"
-        aria-label={`Three students wait on a platform at night while a train with recruiters arrives: ${COACHES.map((c) => `${c.name}, ${c.vacancies} vacancies`).join('; ')}. These are examples. One holds a ticket: ${jobs} jobs to board.`}
+        aria-label={`Five students in white shirts and black trousers talk and laugh on a platform at night while a train with recruiters arrives: ${COACHES.map((c) => `${c.name}, ${c.vacancies} vacancies`).join('; ')}. These are examples.`}
       />
-      <p ref={bubble} className={`speech${state === 'ready' && talk.text ? '' : ' is-quiet'}`} aria-live="polite">
+      <p ref={bubble} className={`speech${state === 'ready' && talk.text ? '' : ' is-quiet'}`} aria-live={talk.answer ? 'polite' : 'off'}>
         {talk.text || '\u00a0'}
       </p>
       {state === 'ready' && (

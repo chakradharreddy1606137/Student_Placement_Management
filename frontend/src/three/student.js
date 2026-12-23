@@ -104,7 +104,7 @@ export const hairStyles = {
   },
 }
 
-/** A small toy-like student in interview clothes. `pose` is 'ticket', 'wave' or 'folder'. */
+/** A small toy-like student in interview clothes. `pose` is 'ticket', 'talk' or 'folder'. */
 export function makeStudent({ skin, hair, iris, style, pose, glasses, tie, ticket, resume }) {
   const root = new THREE.Group()
   const body = group(root, 0, 0, 0)
@@ -207,6 +207,7 @@ export function makeStudent({ skin, hair, iris, style, pose, glasses, tie, ticke
   const target = new THREE.Vector3()
   const seed = Math.random() * 5
   let cheer = 0
+  let voice = 0
 
   return {
     root,
@@ -214,8 +215,8 @@ export function makeStudent({ skin, hair, iris, style, pose, glasses, tie, ticke
     flipTicket: () => { flip = 1 },
     /** Where a speech bubble belongs. */
     crown: (out) => out.set(0, style === 'bun' ? 2.34 : 2.2, 0).add(root.position),
-    /** Breathes, blinks, and turns head and eyes to the point the visitor looks at. */
-    update(time, delta, focus) {
+    /** Breathes, blinks, and turns head and eyes to `focus`. The one who is `talking` moves mouth and hands. */
+    update(time, delta, focus, talking) {
       const t = time + seed
       cheer = Math.max(0, cheer - delta / 1.6)
       if (paper) {
@@ -223,19 +224,23 @@ export function makeStudent({ skin, hair, iris, style, pose, glasses, tie, ticke
         paper.rotation.set(2.3, 0, 0)
         paper.rotateY(flip * flip * Math.PI * 4)
       }
+      voice += ((talking ? 1 : 0) - voice) * Math.min(1, delta * 6)
+      const word = Math.abs(Math.sin(t * 9) * Math.sin(t * 3.7 + 1))
+      smile.scale.set(1 - voice * word * 0.2, 1 + voice * (word * 0.9 - 0.25), 1)
+
       const hop = Math.abs(Math.sin(cheer * Math.PI * 3)) * cheer
       body.position.y = hop * 0.28
       body.scale.y = 1 + Math.sin(t * 1.9) * 0.008 - hop * 0.02
-      body.rotation.z = Math.sin(t * 0.8) * 0.012
+      body.rotation.z = Math.sin(t * 0.8) * (0.012 + voice * 0.02)
 
       target.copy(focus)
       root.worldToLocal(target)
-      const yaw = THREE.MathUtils.clamp(Math.atan2(target.x, target.z), -0.75, 0.75)
+      const yaw = THREE.MathUtils.clamp(Math.atan2(target.x, target.z), -0.8, 0.8)
       const pitch = THREE.MathUtils.clamp(-Math.atan2(target.y - 1.6, Math.hypot(target.x, target.z)), -0.35, 0.3)
       const ease = Math.min(1, delta * 5)
-      head.rotation.y += (yaw * 0.6 - head.rotation.y) * ease
+      head.rotation.y += (yaw * 0.5 - head.rotation.y) * ease
       head.rotation.x += (pitch * 0.6 - head.rotation.x) * ease
-      head.rotation.z = Math.sin(t * 0.7) * 0.03
+      head.rotation.z = Math.sin(t * 0.7) * 0.03 + voice * Math.sin(t * 2.3) * 0.05
       const closed = Math.max(0, 1 - Math.abs((t % 3.7) - 0.12) / 0.1)
       for (const { look, lid } of eyes) {
         look.position.x += (THREE.MathUtils.clamp(yaw - head.rotation.y, -0.5, 0.5) * 0.06 - look.position.x) * ease
@@ -244,14 +249,13 @@ export function makeStudent({ skin, hair, iris, style, pose, glasses, tie, ticke
       }
       for (const b of brows) b.position.y = 0.185 + cheer * 0.03 + Math.sin(t * 0.6) * 0.004
 
-      if (pose === 'wave' || cheer > 0) {
-        const up = pose === 'wave' ? 1 : Math.min(1, cheer * 3)
-        raised.shoulder.rotation.z = raisedSide * (0.16 + up * 1.75)
-        raised.elbow.rotation.z = raisedSide * up * (0.75 + Math.sin(t * 7) * 0.3)
-      } else {
-        raised.shoulder.rotation.z = raisedSide * 0.16
-        raised.elbow.rotation.z = 0
-      }
+      // Hands go up to cheer and move along with the words
+      const up = Math.min(1, cheer * 3)
+      const chat = pose === 'talk' ? 0.35 + voice * 0.65 : voice * 0.7
+      raised.shoulder.rotation.x = -(1 - up) * chat * (0.5 + Math.sin(t * 2.6) * 0.14)
+      raised.shoulder.rotation.z = raisedSide * (0.16 + up * 1.75)
+      raised.elbow.rotation.x = -(1 - up) * chat * (1.35 + Math.sin(t * 3.4) * 0.3)
+      raised.elbow.rotation.z = raisedSide * (up * (0.75 + Math.sin(t * 7) * 0.3) - (1 - up) * chat * 0.25)
     },
   }
 }
