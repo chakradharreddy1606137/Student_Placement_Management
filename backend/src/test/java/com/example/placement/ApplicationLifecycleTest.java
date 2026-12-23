@@ -37,11 +37,11 @@ public class ApplicationLifecycleTest {
     private StudentRepository studentRepository;
     private JobRepository jobRepository;
 
-    private Authentication studentTaraAuth;
+    private Authentication studentSwatiAuth;
     private Authentication companyMicrosoftAuth;
     private Authentication companyPerficientAuth;
 
-    private Student taraStudent;
+    private Student swatiStudent;
     private Company microsoftCompany;
     private Company perficientCompany;
     private Job activeMicrosoftJob;
@@ -59,23 +59,23 @@ public class ApplicationLifecycleTest {
         studentStore.clear();
         jobStore.clear();
 
-        // 1. Authenticated Student: Tara
-        studentTaraAuth = new UsernamePasswordAuthenticationToken(
-                "tara@example.com",
+        // 1. Authenticated Student: Swati
+        studentSwatiAuth = new UsernamePasswordAuthenticationToken(
+                "swati@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );
 
-        // 2. Authenticated Company: Rohan (Microsoft)
+        // 2. Authenticated Company: Ram (Microsoft)
         companyMicrosoftAuth = new UsernamePasswordAuthenticationToken(
-                "rohan@example.com",
+                "ram@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
 
-        // 3. Authenticated Company: Vikram (Perficient)
+        // 3. Authenticated Company: Venki (Perficient)
         companyPerficientAuth = new UsernamePasswordAuthenticationToken(
-                "vikram@example.com",
+                "venki@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
@@ -83,22 +83,22 @@ public class ApplicationLifecycleTest {
         // Student (CGPA = 8.00)
         User studentUser = new User();
         studentUser.setId(10L);
-        studentUser.setName("Tara");
-        studentUser.setEmail("tara@example.com");
+        studentUser.setName("Swati");
+        studentUser.setEmail("swati@example.com");
         studentUser.setRole("STUDENT");
 
-        taraStudent = new Student();
-        taraStudent.setId(1L);
-        taraStudent.setUser(studentUser);
-        taraStudent.setCollege("Sample Institute of Technology");
-        taraStudent.setCgpa(new BigDecimal("8.00"));
-        studentStore.put(1L, taraStudent);
+        swatiStudent = new Student();
+        swatiStudent.setId(1L);
+        swatiStudent.setUser(studentUser);
+        swatiStudent.setCollege("Sample Institute of Technology");
+        swatiStudent.setCgpa(new BigDecimal("8.00"));
+        studentStore.put(1L, swatiStudent);
 
         // Microsoft Company & Recruiter
         User microsoftUser = new User();
         microsoftUser.setId(3L);
-        microsoftUser.setName("Rohan");
-        microsoftUser.setEmail("rohan@example.com");
+        microsoftUser.setName("Ram");
+        microsoftUser.setEmail("ram@example.com");
         microsoftUser.setRole("COMPANY");
 
         microsoftCompany = new Company();
@@ -109,8 +109,8 @@ public class ApplicationLifecycleTest {
         // Perficient Company & Recruiter
         User perficientUser = new User();
         perficientUser.setId(2L);
-        perficientUser.setName("Vikram");
-        perficientUser.setEmail("vikram@example.com");
+        perficientUser.setName("Venki");
+        perficientUser.setEmail("venki@example.com");
         perficientUser.setRole("COMPANY");
 
         perficientCompany = new Company();
@@ -165,8 +165,8 @@ public class ApplicationLifecycleTest {
                     }
                     if ("findByUserEmail".equals(method.getName())) {
                         String email = (String) args[0];
-                        if ("tara@example.com".equalsIgnoreCase(email)) {
-                            return Optional.of(taraStudent);
+                        if ("swati@example.com".equalsIgnoreCase(email)) {
+                            return Optional.of(swatiStudent);
                         }
                         return Optional.empty();
                     }
@@ -243,7 +243,7 @@ public class ApplicationLifecycleTest {
         Application appReq = new Application();
         appReq.setJob(activeMicrosoftJob);
 
-        ResponseEntity<Application> response = applicationController.createApplication(appReq, studentTaraAuth);
+        ResponseEntity<Application> response = applicationController.createApplication(appReq, studentSwatiAuth);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("PENDING", response.getBody().getStatus());
@@ -255,13 +255,13 @@ public class ApplicationLifecycleTest {
     void test68_StudentAppliesTwice_Rejected() {
         Application app1 = new Application();
         app1.setJob(activeMicrosoftJob);
-        applicationController.createApplication(app1, studentTaraAuth);
+        applicationController.createApplication(app1, studentSwatiAuth);
 
         Application app2 = new Application();
         app2.setJob(activeMicrosoftJob);
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
-            applicationController.createApplication(app2, studentTaraAuth);
+            applicationController.createApplication(app2, studentSwatiAuth);
         });
         assertEquals("Student has already applied for this job", ex.getMessage());
     }
@@ -273,7 +273,7 @@ public class ApplicationLifecycleTest {
         app.setJob(expiredJob);
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
-            applicationController.createApplication(app, studentTaraAuth);
+            applicationController.createApplication(app, studentSwatiAuth);
         });
         assertEquals("Application deadline has passed", ex.getMessage());
     }
@@ -285,7 +285,7 @@ public class ApplicationLifecycleTest {
         app.setJob(highCgpaJob); // Requires 9.00, student has 8.00
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
-            applicationController.createApplication(app, studentTaraAuth);
+            applicationController.createApplication(app, studentSwatiAuth);
         });
         assertEquals("Student does not meet the minimum CGPA requirement", ex.getMessage());
     }
@@ -304,7 +304,7 @@ public class ApplicationLifecycleTest {
         Application app = new Application();
         app.setJob(exactCgpaJob);
 
-        ResponseEntity<Application> response = applicationController.createApplication(app, studentTaraAuth);
+        ResponseEntity<Application> response = applicationController.createApplication(app, studentSwatiAuth);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(response.getBody());
     }
@@ -314,9 +314,9 @@ public class ApplicationLifecycleTest {
     void test72_StudentViewsOwnApplications_Allowed() {
         Application app = new Application();
         app.setJob(activeMicrosoftJob);
-        applicationController.createApplication(app, studentTaraAuth);
+        applicationController.createApplication(app, studentSwatiAuth);
 
-        ResponseEntity<List<Application>> response = applicationController.getMyApplications(studentTaraAuth);
+        ResponseEntity<List<Application>> response = applicationController.getMyApplications(studentSwatiAuth);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals(1, response.getBody().size());
@@ -326,7 +326,7 @@ public class ApplicationLifecycleTest {
     @DisplayName("73. Student views all applications -> Throws AccessDeniedException (403 Forbidden)")
     void test73_StudentViewsAllApplications_Forbidden() {
         assertThrows(AccessDeniedException.class, () -> {
-            applicationController.getAllApplications(studentTaraAuth);
+            applicationController.getAllApplications(studentSwatiAuth);
         });
     }
 
@@ -335,12 +335,12 @@ public class ApplicationLifecycleTest {
     void test74_StudentChangesStatus_Forbidden() {
         Application app = new Application();
         app.setJob(activeMicrosoftJob);
-        applicationController.createApplication(app, studentTaraAuth);
+        applicationController.createApplication(app, studentSwatiAuth);
 
         ResponseEntity<?> response = applicationController.updateApplicationStatus(
                 1L,
                 Map.of("status", "ACCEPTED"),
-                studentTaraAuth
+                studentSwatiAuth
         );
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
     }
@@ -350,9 +350,9 @@ public class ApplicationLifecycleTest {
     void test75_StudentDeletesApplication_Forbidden() {
         Application app = new Application();
         app.setJob(activeMicrosoftJob);
-        applicationController.createApplication(app, studentTaraAuth);
+        applicationController.createApplication(app, studentSwatiAuth);
 
-        ResponseEntity<Void> response = applicationController.deleteApplication(1L, studentTaraAuth);
+        ResponseEntity<Void> response = applicationController.deleteApplication(1L, studentSwatiAuth);
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
     }
 
@@ -361,7 +361,7 @@ public class ApplicationLifecycleTest {
     void test76_CompanyChangesOwnApplicantStatus_Allowed() {
         Application app = new Application();
         app.setJob(activeMicrosoftJob);
-        applicationController.createApplication(app, studentTaraAuth);
+        applicationController.createApplication(app, studentSwatiAuth);
 
         ResponseEntity<?> response = applicationController.updateApplicationStatus(
                 1L,
@@ -377,10 +377,10 @@ public class ApplicationLifecycleTest {
     @DisplayName("77. Company changes another company's application -> Returns 403 Forbidden")
     void test77_CompanyChangesAnotherCompanyApplication_Forbidden() {
         Application app = new Application();
-        app.setJob(perficientJob); // Belongs to Perficient (Vikram)
-        applicationController.createApplication(app, studentTaraAuth);
+        app.setJob(perficientJob); // Belongs to Perficient (Venki)
+        applicationController.createApplication(app, studentSwatiAuth);
 
-        // Microsoft (Rohan) tries to update Perficient's application
+        // Microsoft (Ram) tries to update Perficient's application
         ResponseEntity<?> response = applicationController.updateApplicationStatus(
                 1L,
                 Map.of("status", "REJECTED"),
@@ -394,9 +394,9 @@ public class ApplicationLifecycleTest {
     void test78_CompanyDeletesAnotherCompanyApplication_Forbidden() {
         Application app = new Application();
         app.setJob(perficientJob); // Belongs to Perficient
-        applicationController.createApplication(app, studentTaraAuth);
+        applicationController.createApplication(app, studentSwatiAuth);
 
-        // Microsoft (Rohan) tries to delete Perficient's application
+        // Microsoft (Ram) tries to delete Perficient's application
         ResponseEntity<Void> response = applicationController.deleteApplication(1L, companyMicrosoftAuth);
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
         assertNotNull(appStore.get(1L)); // Still in store
@@ -408,12 +408,12 @@ public class ApplicationLifecycleTest {
         // Microsoft job application
         Application app1 = new Application();
         app1.setJob(activeMicrosoftJob);
-        applicationController.createApplication(app1, studentTaraAuth);
+        applicationController.createApplication(app1, studentSwatiAuth);
 
         // Perficient job application
         Application app2 = new Application();
         app2.setJob(perficientJob);
-        applicationController.createApplication(app2, studentTaraAuth);
+        applicationController.createApplication(app2, studentSwatiAuth);
 
         List<Application> microsoftApps = applicationController.getAllApplications(companyMicrosoftAuth);
         assertEquals(1, microsoftApps.size());

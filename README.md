@@ -157,14 +157,14 @@ Authentication is handled via **JWT (JSON Web Tokens)**, with every API endpoint
 |------|------|-------|--------------|-----------------------|
 | `ADMIN` | Chakri (Admin) | `chakri@gmail.com` | `/login/admin` | System Administrator |
 | `ADMIN` | Chakri (Admin) | `kcr1606137@gmail.com` | `/login/admin` | System Administrator |
-| `COMPANY` | Rohan | `rohan@example.com` | `/login/company` | Quillbanyan (Hyderabad) |
-| `COMPANY` | Vikram | `vikram@example.com` | `/login/company` | Tamarind Orbit (Nagpur) |
-| `COMPANY` | Leela | `leela@example.com` | `/login/company` | Monsoonbyte (Bangalore) |
-| `STUDENT` | Tara | `tara@example.com` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
-| `STUDENT` | Kabir | `kabir@example.com` | `/login/student` | Sample Engineering College (B.Tech ECE) |
-| `STUDENT` | Ishan | `ishan@example.com` | `/login/student` | Sample College of Engineering (B.Tech ECE) |
-| `STUDENT` | Meera | `meera@example.com` | `/login/student` | Sample Technical University (B.Tech CSE) |
-| `STUDENT` | Diya | `diya@example.com` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
+| `COMPANY` | Ram | `ram@example.com` | `/login/company` | Quillbanyan (Hyderabad) |
+| `COMPANY` | Venki | `venki@example.com` | `/login/company` | Tamarind Orbit (Nagpur) |
+| `COMPANY` | Prasanna | `prasanna@example.com` | `/login/company` | Monsoonbyte (Bangalore) |
+| `STUDENT` | Swati | `swati@example.com` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
+| `STUDENT` | Praval | `praval@example.com` | `/login/student` | Sample Engineering College (B.Tech ECE) |
+| `STUDENT` | Abhinav | `abhinav@example.com` | `/login/student` | Sample College of Engineering (B.Tech ECE) |
+| `STUDENT` | Srita | `srita@example.com` | `/login/student` | Sample Technical University (B.Tech CSE) |
+| `STUDENT` | Nitya | `nitya@example.com` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
 
 > 🛡️ **Passwords are not stored in this repository.** The backend reads them from `ADMIN_PASSWORD` (admin accounts) and `DEMO_PASSWORD` (company and student accounts). Accounts stay locked until these are set.
 

@@ -39,14 +39,14 @@ public class SampleAccountCleanup implements CommandLineRunner {
 
     /** By the SHA-256 of the old email, so that the old names are not repeated here. */
     private static final Map<String, Sample> REPLACEMENTS = Map.of(
-            "36d1d7f0ecc979b24a4e8cca8697d1e9a041b9df6eda90c8c42e01edc8e1006b", new Sample("Rohan", "Quillbanyan"),
-            "7a6460a0b7fc0596097cebf3d4faee28d5e54cd649892934bc8b7b68c0e42491", new Sample("Vikram", "Tamarind Orbit"),
-            "7bd55e1a46b2610fcb9d044504ae37357b9c1f92b6a08a303648a58f788bd6d9", new Sample("Leela", "Monsoonbyte"),
-            "c5c476312dd61105b1eaf759c437794f457430f92bf7a20dc83be8b03dbe3073", new Sample("Tara", "Sample Institute of Technology"),
-            "d36252b985f0161c2b05e4f678c768fc161c64ef536dc5cd8cd60efd9e038e10", new Sample("Kabir", "Sample Engineering College"),
-            "f2b7fd35cf34d857bf8da227592b45a1b2a4db86e8b96bbd6ac7e58fd898632a", new Sample("Ishan", "Sample College of Engineering"),
-            "fc5d249a6e5fadcfd701306905ab290650bb6644d1a77b162bafc7d31641ec65", new Sample("Meera", "Sample Technical University"),
-            "b585b80506ac5a1deb96f7f726937dc122da6afcb3beb70f22c333444e71f40f", new Sample("Diya", "Sample Institute of Technology")
+            "36d1d7f0ecc979b24a4e8cca8697d1e9a041b9df6eda90c8c42e01edc8e1006b", new Sample("Ram", "Quillbanyan"),
+            "7a6460a0b7fc0596097cebf3d4faee28d5e54cd649892934bc8b7b68c0e42491", new Sample("Venki", "Tamarind Orbit"),
+            "7bd55e1a46b2610fcb9d044504ae37357b9c1f92b6a08a303648a58f788bd6d9", new Sample("Prasanna", "Monsoonbyte"),
+            "c5c476312dd61105b1eaf759c437794f457430f92bf7a20dc83be8b03dbe3073", new Sample("Swati", "Sample Institute of Technology"),
+            "d36252b985f0161c2b05e4f678c768fc161c64ef536dc5cd8cd60efd9e038e10", new Sample("Praval", "Sample Engineering College"),
+            "f2b7fd35cf34d857bf8da227592b45a1b2a4db86e8b96bbd6ac7e58fd898632a", new Sample("Abhinav", "Sample College of Engineering"),
+            "fc5d249a6e5fadcfd701306905ab290650bb6644d1a77b162bafc7d31641ec65", new Sample("Srita", "Sample Technical University"),
+            "b585b80506ac5a1deb96f7f726937dc122da6afcb3beb70f22c333444e71f40f", new Sample("Nitya", "Sample Institute of Technology")
     );
 
     private final UserRepository userRepository;

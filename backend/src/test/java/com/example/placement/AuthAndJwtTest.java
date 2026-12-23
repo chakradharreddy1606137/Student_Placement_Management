@@ -73,14 +73,14 @@ public class AuthAndJwtTest {
         // Seed all 10 authoritative users
         seedUser(1L, "Chakri", "chakri@gmail.com", "chakri-test-password", "ADMIN");
         seedUser(10L, "Chakri (Admin)", "kcr1606137@gmail.com", "chakri-test-password", "ADMIN");
-        seedUser(2L, "Rohan", "rohan@example.com", "rohan-test-password", "COMPANY");
-        seedUser(3L, "Vikram", "vikram@example.com", "vikram-test-password", "COMPANY");
-        seedUser(4L, "Leela", "leela@example.com", "leela-test-password", "COMPANY");
-        seedUser(5L, "Diya", "diya@example.com", "diya-test-password", "STUDENT");
-        seedUser(6L, "Tara", "tara@example.com", "tara-test-password", "STUDENT");
-        seedUser(7L, "Ishan", "ishan@example.com", "ishan-test-password", "STUDENT");
-        seedUser(8L, "Kabir", "kabir@example.com", "kabir-test-password", "STUDENT");
-        seedUser(9L, "Meera", "meera@example.com", "meera-test-password", "STUDENT");
+        seedUser(2L, "Ram", "ram@example.com", "ram-test-password", "COMPANY");
+        seedUser(3L, "Venki", "venki@example.com", "venki-test-password", "COMPANY");
+        seedUser(4L, "Prasanna", "prasanna@example.com", "prasanna-test-password", "COMPANY");
+        seedUser(5L, "Nitya", "nitya@example.com", "nitya-test-password", "STUDENT");
+        seedUser(6L, "Swati", "swati@example.com", "swati-test-password", "STUDENT");
+        seedUser(7L, "Abhinav", "abhinav@example.com", "abhinav-test-password", "STUDENT");
+        seedUser(8L, "Praval", "praval@example.com", "praval-test-password", "STUDENT");
+        seedUser(9L, "Srita", "srita@example.com", "srita-test-password", "STUDENT");
     }
 
     private void seedUser(Long id, String name, String email, String rawPwd, String role) {
@@ -98,18 +98,18 @@ public class AuthAndJwtTest {
     void test1_LoginWithCorrectStudentEmailPassword() {
 
         LoginRequest req = new LoginRequest();
-        req.setEmail("tara@example.com");
-        req.setPassword("tara-test-password");
+        req.setEmail("swati@example.com");
+        req.setPassword("swati-test-password");
 
         LoginResponse response = authService.login(req);
 
         assertNotNull(response);
         assertEquals("Login successful", response.getMessage());
         assertEquals("STUDENT", response.getRole());
-        assertEquals("tara@example.com", response.getEmail());
+        assertEquals("swati@example.com", response.getEmail());
         assertNotNull(response.getToken());
         assertTrue(jwtService.isTokenValid(response.getToken()));
-        assertEquals("tara@example.com", jwtService.extractEmail(response.getToken()));
+        assertEquals("swati@example.com", jwtService.extractEmail(response.getToken()));
         assertEquals("STUDENT", jwtService.extractRole(response.getToken()));
     }
 
@@ -117,18 +117,18 @@ public class AuthAndJwtTest {
     @DisplayName("2. Login with correct company credentials -> 200 + JWT")
     void test2_LoginWithCorrectCompanyCredentials() {
         LoginRequest req = new LoginRequest();
-        req.setEmail("rohan@example.com");
-        req.setPassword("rohan-test-password");
+        req.setEmail("ram@example.com");
+        req.setPassword("ram-test-password");
 
         LoginResponse response = authService.login(req);
 
         assertNotNull(response);
         assertEquals("Login successful", response.getMessage());
         assertEquals("COMPANY", response.getRole());
-        assertEquals("rohan@example.com", response.getEmail());
+        assertEquals("ram@example.com", response.getEmail());
         assertNotNull(response.getToken());
         assertTrue(jwtService.isTokenValid(response.getToken()));
-        assertEquals("rohan@example.com", jwtService.extractEmail(response.getToken()));
+        assertEquals("ram@example.com", jwtService.extractEmail(response.getToken()));
         assertEquals("COMPANY", jwtService.extractRole(response.getToken()));
     }
 
@@ -174,7 +174,7 @@ public class AuthAndJwtTest {
     @DisplayName("4. Login with wrong password -> throws RuntimeException (Mapped to 401)")
     void test4_LoginWithWrongPassword() {
         LoginRequest req = new LoginRequest();
-        req.setEmail("tara@example.com");
+        req.setEmail("swati@example.com");
         req.setPassword("wrongPassword123");
 
         RuntimeException ex = assertThrows(RuntimeException.class, () -> authService.login(req));
@@ -197,7 +197,7 @@ public class AuthAndJwtTest {
     void test6_LoginWithEmptyEmail() {
         LoginRequest req = new LoginRequest();
         req.setEmail("   ");
-        req.setPassword("tara-test-password");
+        req.setPassword("swati-test-password");
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> authService.login(req));
         assertEquals("Email is required", ex.getMessage());
@@ -207,7 +207,7 @@ public class AuthAndJwtTest {
     @DisplayName("7. Login with empty password -> throws IllegalArgumentException (Mapped to 400)")
     void test7_LoginWithEmptyPassword() {
         LoginRequest req = new LoginRequest();
-        req.setEmail("tara@example.com");
+        req.setEmail("swati@example.com");
         req.setPassword("");
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> authService.login(req));
@@ -232,7 +232,7 @@ public class AuthAndJwtTest {
     @Test
     @DisplayName("10. Request with tampered JWT -> isTokenValid is false (401/403)")
     void test10_RequestWithTamperedJwt() {
-        String validToken = jwtService.generateToken(10L, "tara@example.com", "STUDENT");
+        String validToken = jwtService.generateToken(10L, "swati@example.com", "STUDENT");
         assertTrue(jwtService.isTokenValid(validToken));
 
         // Tamper signature / payload
@@ -245,7 +245,7 @@ public class AuthAndJwtTest {
     @DisplayName("11. Request with expired JWT -> isTokenValid is false (401/403)")
     void test11_RequestWithExpiredJwt() {
         String expiredToken = Jwts.builder()
-                .subject("tara@example.com")
+                .subject("swati@example.com")
                 .claim("userId", 10L)
                 .claim("role", "STUDENT")
                 .issuedAt(new Date(System.currentTimeMillis() - 7200000))

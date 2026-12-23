@@ -43,9 +43,9 @@ public class StudentAuthorizationTest {
 
     @BeforeEach
     void setUp() {
-        // Authenticated Student (Tara)
+        // Authenticated Student (Swati)
         studentAuth = new UsernamePasswordAuthenticationToken(
-                "tara@example.com",
+                "swati@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );

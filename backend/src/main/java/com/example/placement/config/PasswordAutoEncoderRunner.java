@@ -27,14 +27,14 @@ public class PasswordAutoEncoderRunner implements CommandLineRunner {
     private static final Map<String, String[]> BUILT_IN_USERS = Map.of(
         "chakri@gmail.com", new String[]{"Chakri (Admin)", "ADMIN"},
         "kcr1606137@gmail.com", new String[]{"Chakri (Admin)", "ADMIN"},
-        "rohan@example.com", new String[]{"Rohan", "COMPANY"},
-        "vikram@example.com", new String[]{"Vikram", "COMPANY"},
-        "leela@example.com", new String[]{"Leela", "COMPANY"},
-        "diya@example.com", new String[]{"Diya", "STUDENT"},
-        "tara@example.com", new String[]{"Tara", "STUDENT"},
-        "ishan@example.com", new String[]{"Ishan", "STUDENT"},
-        "kabir@example.com", new String[]{"Kabir", "STUDENT"},
-        "meera@example.com", new String[]{"Meera", "STUDENT"}
+        "ram@example.com", new String[]{"Ram", "COMPANY"},
+        "venki@example.com", new String[]{"Venki", "COMPANY"},
+        "prasanna@example.com", new String[]{"Prasanna", "COMPANY"},
+        "nitya@example.com", new String[]{"Nitya", "STUDENT"},
+        "swati@example.com", new String[]{"Swati", "STUDENT"},
+        "abhinav@example.com", new String[]{"Abhinav", "STUDENT"},
+        "praval@example.com", new String[]{"Praval", "STUDENT"},
+        "srita@example.com", new String[]{"Srita", "STUDENT"}
     );
 
     private final UserRepository userRepository;

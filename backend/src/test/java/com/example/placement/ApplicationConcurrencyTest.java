@@ -51,15 +51,15 @@ public class ApplicationConcurrencyTest {
         uniqueStudentJobPairs.clear();
 
         studentAuth = new UsernamePasswordAuthenticationToken(
-                "tara@example.com",
+                "swati@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );
 
         User studentUser = new User();
         studentUser.setId(10L);
-        studentUser.setName("Tara");
-        studentUser.setEmail("tara@example.com");
+        studentUser.setName("Swati");
+        studentUser.setEmail("swati@example.com");
         studentUser.setRole("STUDENT");
 
         testStudent = new Student();
@@ -70,8 +70,8 @@ public class ApplicationConcurrencyTest {
 
         User recruiterUser = new User();
         recruiterUser.setId(3L);
-        recruiterUser.setName("Rohan");
-        recruiterUser.setEmail("rohan@example.com");
+        recruiterUser.setName("Ram");
+        recruiterUser.setEmail("ram@example.com");
 
         Company company = new Company();
         company.setId(1L);

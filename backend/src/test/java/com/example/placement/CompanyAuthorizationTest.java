@@ -42,7 +42,7 @@ public class CompanyAuthorizationTest {
     private StudentService studentService;
     private UserService userService;
 
-    private Authentication companyAuth; // Rohan (Microsoft)
+    private Authentication companyAuth; // Ram (Microsoft)
     private Company microsoftCompany;
     private Company perficientCompany;
     private Job microsoftJob;
@@ -53,33 +53,33 @@ public class CompanyAuthorizationTest {
     void setUp() {
         jobStore.clear();
 
-        // 1. Authenticated Company: Rohan (Microsoft)
+        // 1. Authenticated Company: Ram (Microsoft)
         companyAuth = new UsernamePasswordAuthenticationToken(
-                "rohan@example.com",
+                "ram@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
         SecurityContextHolder.getContext().setAuthentication(companyAuth);
 
-        User rohanUser = new User();
-        rohanUser.setId(3L);
-        rohanUser.setName("Rohan");
-        rohanUser.setEmail("rohan@example.com");
+        User ramUser = new User();
+        ramUser.setId(3L);
+        ramUser.setName("Ram");
+        ramUser.setEmail("ram@example.com");
 
         microsoftCompany = new Company();
         microsoftCompany.setId(1L);
         microsoftCompany.setCompanyName("Microsoft");
-        microsoftCompany.setUser(rohanUser);
+        microsoftCompany.setUser(ramUser);
 
-        User vikramUser = new User();
-        vikramUser.setId(2L);
-        vikramUser.setName("Vikram");
-        vikramUser.setEmail("vikram@example.com");
+        User venkiUser = new User();
+        venkiUser.setId(2L);
+        venkiUser.setName("Venki");
+        venkiUser.setEmail("venki@example.com");
 
         perficientCompany = new Company();
         perficientCompany.setId(2L);
         perficientCompany.setCompanyName("Perficient");
-        perficientCompany.setUser(vikramUser);
+        perficientCompany.setUser(venkiUser);
 
         microsoftJob = new Job();
         microsoftJob.setId(101L);
@@ -98,7 +98,7 @@ public class CompanyAuthorizationTest {
         companyService = new CompanyService(null, null, null) {
             @Override
             public Optional<Company> getCompanyByEmail(String email) {
-                if ("rohan@example.com".equalsIgnoreCase(email)) {
+                if ("ram@example.com".equalsIgnoreCase(email)) {
                     return Optional.of(microsoftCompany);
                 }
                 return Optional.empty();
@@ -108,7 +108,7 @@ public class CompanyAuthorizationTest {
         jobService = new JobService(null, null, null, null) {
             @Override
             public Job saveJob(Job job, String callerEmail) {
-                if (job.getCompany() == null && "rohan@example.com".equalsIgnoreCase(callerEmail)) {
+                if (job.getCompany() == null && "ram@example.com".equalsIgnoreCase(callerEmail)) {
                     job.setCompany(microsoftCompany);
                 }
                 long newId = jobStore.size() + 100L;
