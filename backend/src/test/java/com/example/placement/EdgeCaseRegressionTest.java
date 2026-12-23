@@ -81,6 +81,7 @@ public class EdgeCaseRegressionTest {
                 "findById", args -> Optional.of(jobB),
                 "save", args -> args[0]));
         StudentRepository students = repo(StudentRepository.class, Map.of(
+                "lockByUserEmail", args -> null,
                 "findById", args -> Optional.of(studentTwo),
                 "findByUserEmail", args -> Optional.of(studentOne)));
         ApplicationRepository applications = repo(ApplicationRepository.class, Map.of(

@@ -32,7 +32,7 @@ export function DashboardLayout({ portal, title, subtitle, links, action, state,
 
         {state.demo && (
           <p className="dash-note" role="status">
-            Showing sample data because the server is offline. Changes are saved only in this browser.
+            Showing sample data because the server is offline. Changes are saved only in this browser. To use your real account, log out and log in again later.
           </p>
         )}
         {state.status === 'loading' && (

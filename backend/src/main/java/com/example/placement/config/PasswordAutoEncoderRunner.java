@@ -52,6 +52,11 @@ public class PasswordAutoEncoderRunner implements CommandLineRunner {
         this.demoPassword = demoPassword.trim();
     }
 
+    /** Built-in emails are reserved: startup gives them their role, which may be ADMIN. */
+    public static boolean isBuiltIn(String email) {
+        return BUILT_IN_USERS.containsKey(email);
+    }
+
     @Override
     public void run(String... args) {
         BUILT_IN_USERS.forEach((email, details) -> syncBuiltInUser(email, details[0], details[1]));

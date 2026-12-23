@@ -1,17 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axiosInstance from '../utils/axiosInstance';
-import { MockStore } from '../utils/mockData';
 
 const Jobs = () => {
-  const [jobs, setJobs] = useState(() => {
-    try {
-      const list = MockStore.getJobs();
-      if (Array.isArray(list) && list.length > 0) return list;
-    } catch (e) {}
-    return [];
-  });
-  const [loading, setLoading] = useState(false);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {

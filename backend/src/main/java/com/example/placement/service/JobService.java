@@ -132,6 +132,7 @@ public class JobService {
 
     @Transactional
     public void deleteJob(Long id, String companyEmail) {
+        jobRepository.lockById(id);
         Job job = jobRepository.findById(id).orElse(null);
         if (job == null) {
             return;

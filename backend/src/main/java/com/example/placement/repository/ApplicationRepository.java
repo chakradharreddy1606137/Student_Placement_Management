@@ -10,6 +10,9 @@ import java.util.List;
 
 public interface ApplicationRepository extends JpaRepository<Application, Long> {
 
+    @Query(value = "SELECT a.id FROM applications a WHERE a.id = :id FOR UPDATE", nativeQuery = true)
+    Long lockById(@Param("id") Long id);
+
     boolean existsByStudentIdAndJobId(Long studentId, Long jobId);
 
     @Query("SELECT a FROM Application a WHERE a.student.id = :studentId")

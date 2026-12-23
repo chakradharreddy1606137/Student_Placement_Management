@@ -6,6 +6,8 @@ import com.example.placement.model.Student;
 import com.example.placement.repository.ApplicationRepository;
 import com.example.placement.repository.JobRepository;
 import com.example.placement.repository.StudentRepository;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -38,12 +40,20 @@ public class ApplicationService {
         return saveApplication(application, null);
     }
 
+    @Transactional
     public Application saveApplication(Application application, String userEmail) {
         Long studentId = application.getStudent() != null ? application.getStudent().getId() : null;
         Long jobId = application.getJob() != null ? application.getJob().getId() : null;
 
         if (jobId == null) {
             throw new IllegalArgumentException("Job is required");
+        }
+
+        // One application at a time per student, so two devices cannot both pass the checks below
+        if (studentId != null) {
+            studentRepository.lockById(studentId);
+        } else if (userEmail != null) {
+            studentRepository.lockByUserEmail(userEmail);
         }
 
         Student student = null;
@@ -155,9 +165,16 @@ public class ApplicationService {
     }
 
     public Application updateApplicationStatus(Long id, String status, String userEmail) {
+        return updateApplicationStatus(id, status, userEmail, null);
+    }
+
+    /** Fails if the status is no longer {@code expectedStatus}, so nobody overwrites a decision they have not seen. */
+    @Transactional
+    public Application updateApplicationStatus(Long id, String status, String userEmail, String expectedStatus) {
         if (status == null || !ALLOWED_STATUSES.contains(status)) {
             throw new IllegalArgumentException("Invalid status. Allowed: PENDING, SHORTLISTED, ACCEPTED, SELECTED, REJECTED");
         }
+        applicationRepository.lockById(id);
         Application application = applicationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found"));
 
@@ -170,6 +187,10 @@ public class ApplicationService {
             if (companyEmail == null || !companyEmail.equals(userEmail)) {
                 throw new org.springframework.security.access.AccessDeniedException("Not authorized to update this application");
             }
+        }
+
+        if (expectedStatus != null && !expectedStatus.equals(application.getStatus())) {
+            throw new OptimisticLockingFailureException("Status is now " + application.getStatus());
         }
 
         application.setStatus(status);

@@ -107,7 +107,7 @@ public class ApplicationController {
         boolean isAdmin = authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
         String companyEmail = isAdmin ? null : authentication.getName();
         try {
-            Application updated = applicationService.updateApplicationStatus(id, status.trim().toUpperCase(), companyEmail);
+            Application updated = applicationService.updateApplicationStatus(id, status.trim().toUpperCase(), companyEmail, payload.get("currentStatus"));
             return ResponseEntity.ok(updated);
         } catch (org.springframework.security.access.AccessDeniedException ex) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", ex.getMessage()));
