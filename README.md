@@ -1,4 +1,8 @@
-# 🎓 Student Placement Management System
+# Platform 1 · Student Placement Management System
+
+**Is your placement confirmed, RAC or waitlisted?**
+
+![The home page with a departure board of campus jobs](frontend/public/share.png)
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-brightgreen?style=for-the-badge&logo=github)](https://chakradharreddy1606137.github.io/Student_Placement_Management/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -11,6 +15,24 @@
 ---
 
 A full-stack web application that streamlines the campus placement process by connecting **Students**, **Companies**, and **Administrators** through a secure, role-based platform.
+
+---
+
+## What makes it different
+
+Students see campus jobs on a railway departure board, with the words of an Indian train ticket:
+
+| Status | Meaning |
+|---|---|
+| **CNF** | You can apply now |
+| **RAC** | You are one skill away |
+| **WL 2** | Two skills are missing |
+| **REGRET** | Your CGPA is below the minimum |
+
+- **Next stop** names the one skill that opens the most jobs, and how much they pay.
+- **What if I learned…** flips the board live when a student tries out a skill. Nothing is saved.
+- **My ticket** is a picture to share. It holds no email address, phone number or CGPA.
+- The result follows fixed rules, the same ones the server applies, so every status can be explained. No AI guesses.
 
 ---
 

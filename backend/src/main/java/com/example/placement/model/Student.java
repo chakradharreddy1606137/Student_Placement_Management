@@ -60,7 +60,8 @@ public class Student {
     /** Changes whenever the profile does, so an edit made on an outdated screen can be refused. */
     public String getProfileVersion() {
         return Integer.toHexString(Objects.hash(user == null ? null : user.getName(), college, degree, branch,
-                graduationYear, cgpa == null ? null : cgpa.stripTrailingZeros(), phone, resumeUrl));
+                graduationYear, cgpa == null ? null : cgpa.stripTrailingZeros(), phone, resumeUrl,
+                skills == null ? null : skills.stream().map(Skill::getId).sorted().toList()));
     }
 
     public Student() {

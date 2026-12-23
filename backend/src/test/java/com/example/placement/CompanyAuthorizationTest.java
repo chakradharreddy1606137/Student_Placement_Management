@@ -105,7 +105,7 @@ public class CompanyAuthorizationTest {
             }
         };
 
-        jobService = new JobService(null, null, null) {
+        jobService = new JobService(null, null, null, null) {
             @Override
             public Job saveJob(Job job, String callerEmail) {
                 if (job.getCompany() == null && "rohan@example.com".equalsIgnoreCase(callerEmail)) {

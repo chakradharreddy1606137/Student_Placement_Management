@@ -1,6 +1,7 @@
 package com.example.placement.dto;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /** The fields students fill in themselves, at sign-up and when editing their profile. */
 public record StudentProfileRequest(
@@ -11,6 +12,7 @@ public record StudentProfileRequest(
         Integer graduationYear,
         BigDecimal cgpa,
         String phone,
-        String resumeUrl
+        String resumeUrl,
+        List<Long> skillIds // null leaves the skills as they are
 ) {
 }

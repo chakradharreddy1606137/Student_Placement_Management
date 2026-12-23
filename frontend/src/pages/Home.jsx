@@ -1,146 +1,82 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import DepartureBoard, { NextStop } from '../components/DepartureBoard'
+import SkillPicker from '../components/SkillPicker'
+import { SAMPLE_JOBS, SAMPLE_SKILLS, SAMPLE_STUDENT_SESSION } from '../utils/mockData'
+import { saveSession } from '../utils/session'
+
+const START = SAMPLE_SKILLS.filter((s) => ['Java', 'SQL', 'Data Structures', 'Networking'].includes(s.name)).map((s) => s.id)
+
+const COUNTERS = [
+  { platform: 1, title: 'Students', text: 'See your board, apply and track every application.', to: '/login/student' },
+  { platform: 2, title: 'Companies', text: 'Post jobs, set the skills you need and shortlist.', to: '/login/company' },
+  { platform: 3, title: 'Placement office', text: 'Follow offers, companies and students in one place.', to: '/login/admin' },
+]
 
 function Home() {
+  const [skillIds, setSkillIds] = useState(() => new Set(START))
+  const [cgpa, setCgpa] = useState(8)
+  const navigate = useNavigate()
+
+  const toggle = (id) =>
+    setSkillIds((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+
+  const lookAround = () => {
+    saveSession(SAMPLE_STUDENT_SESSION)
+    navigate('/student/dashboard')
+  }
+
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-        padding: '24px 16px',
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '540px',
-          backgroundColor: '#1e293b',
-          border: '1px solid #334155',
-          borderRadius: '16px',
-          padding: '40px 32px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-          textAlign: 'center',
-        }}
-      >
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            backgroundColor: 'rgba(59, 130, 246, 0.15)',
-            border: '1px solid #3b82f6',
-            borderRadius: '20px',
-            padding: '5px 14px',
-            marginBottom: '16px',
-          }}
-        >
-          <span style={{ fontSize: '13px' }}>✨</span>
-          <span style={{ fontSize: '12px', fontWeight: '700', color: '#93c5fd', letterSpacing: '0.5px' }}>
-            CAMPUS RECRUITMENT SUITE
-          </span>
+    <div className="station">
+      <header className="station-bar">
+        <span className="station-name">Platform 1</span>
+        <nav aria-label="Log in">
+          <Link to="/login/student">Student login</Link>
+          <Link to="/login/company">Company login</Link>
+        </nav>
+      </header>
+
+      <main className="station-main">
+        <div className="station-intro">
+          <h1>Is your placement confirmed, RAC or waitlisted?</h1>
+          <p>Pick what you know. The board shows which campus jobs you can board today, and the one skill to learn next.</p>
         </div>
 
-        <h1
-          style={{
-            margin: '0 0 10px 0',
-            fontSize: '30px',
-            fontWeight: '800',
-            color: '#f8fafc',
-            lineHeight: 1.2,
-          }}
-        >
-          🎓 Student Placement Management
-        </h1>
-        <p style={{ margin: '0 0 32px 0', fontSize: '14px', color: '#94a3b8', lineHeight: 1.5 }}>
-          Role-based placement portal connecting students, corporate recruiters, and university placement administrators.
-        </p>
-
-        {/* Portal Login Navigation Buttons */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <Link to="/login/student" style={{ textDecoration: 'none' }}>
-            <button
-              style={{
-                width: '100%',
-                padding: '16px',
-                backgroundColor: '#3b82f6',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '10px',
-                fontSize: '16px',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '10px',
-                boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)',
-              }}
-            >
-              <span style={{ fontSize: '20px' }}>👨‍🎓</span>
-              <span>Student Login</span>
-            </button>
-          </Link>
-
-          <Link to="/login/company" style={{ textDecoration: 'none' }}>
-            <button
-              style={{
-                width: '100%',
-                padding: '16px',
-                backgroundColor: '#10b981',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '10px',
-                fontSize: '16px',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '10px',
-                boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
-              }}
-            >
-              <span style={{ fontSize: '20px' }}>🏢</span>
-              <span>Company Login</span>
-            </button>
-          </Link>
-
-          <Link to="/login/admin" style={{ textDecoration: 'none' }}>
-            <button
-              style={{
-                width: '100%',
-                padding: '16px',
-                backgroundColor: '#6366f1',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '10px',
-                fontSize: '16px',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '10px',
-                boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
-              }}
-            >
-              <span style={{ fontSize: '20px' }}>🔑</span>
-              <span>Admin Login</span>
-            </button>
-          </Link>
+        <div className="station-controls">
+          <SkillPicker legend="Your skills" skills={SAMPLE_SKILLS} selected={skillIds} onToggle={toggle} />
+          <label className="cgpa-slider">
+            <span>
+              CGPA <output>{cgpa.toFixed(1)}</output>
+            </span>
+            <input type="range" min={5} max={10} step={0.1} value={cgpa} onChange={(e) => setCgpa(Number(e.target.value))} />
+          </label>
         </div>
 
-        <div style={{ marginTop: '28px', borderTop: '1px solid #334155', paddingTop: '16px' }}>
-          <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
-            Placement Management System &bull; Secure Authentication &bull; Real-time Database
-          </p>
+        <NextStop jobs={SAMPLE_JOBS} skillIds={skillIds} cgpa={cgpa} onTry={toggle} />
+        <DepartureBoard jobs={SAMPLE_JOBS} skillIds={skillIds} cgpa={cgpa} />
+        <p className="station-small">These are sample jobs. Your college&apos;s own jobs appear after you log in.</p>
+
+        <h2 className="station-heading">Choose your platform</h2>
+        <div className="counters">
+          {COUNTERS.map((c) => (
+            <Link key={c.to} className="counter" to={c.to}>
+              <span className="counter-number" aria-hidden="true">{c.platform}</span>
+              <span>
+                <strong>{c.title}</strong>
+                <span>{c.text}</span>
+              </span>
+            </Link>
+          ))}
         </div>
-      </div>
+        <div className="station-actions">
+          <Link className="station-button" to="/signup">Create a student account</Link>
+          <button type="button" className="station-plain" onClick={lookAround}>Look around as a sample student</button>
+        </div>
+      </main>
     </div>
   )
 }

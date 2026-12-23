@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { MockStore } from './mockData'
+import { MockStore, SAMPLE_SKILLS } from './mockData'
 import { daysLeft } from './placement'
 import { retryDelay } from './retry'
 
@@ -187,6 +187,10 @@ function handleMockRequest(config) {
     return { data: { id, name, email, role: 'STUDENT', token: `${SAMPLE_TOKEN}${id}`, isSample: true }, status: 201 }
   }
 
+  if (cleanUrl === '/api/skills' && method === 'get') {
+    return { data: SAMPLE_SKILLS, status: 200 }
+  }
+
   // 2. Student Endpoints
   if (cleanUrl === '/api/students/me' && method === 'put') {
     const students = MockStore.getStudents()
@@ -196,7 +200,8 @@ function handleMockRequest(config) {
       err.response = { status: 404, data: { error: 'Student profile not found' } }
       throw err
     }
-    const { name, ...profile } = data
+    const { name, skillIds, ...profile } = data
+    if (skillIds) profile.skills = SAMPLE_SKILLS.filter((s) => skillIds.includes(s.id))
     Object.assign(student, profile, { user: { ...student.user, name } })
     MockStore.saveStudents(students)
     return { data: student, status: 200 }
@@ -323,6 +328,7 @@ function handleMockRequest(config) {
       minimumCgpa: data.minimumCgpa ?? null,
       experienceRequired: data.experienceRequired || 'Fresher',
       deadline: data.deadline,
+      skills: SAMPLE_SKILLS.filter((s) => (data.skills || []).some((wanted) => wanted.id === s.id)),
       companyId: company.id,
       company,
       createdAt: new Date().toISOString(),
@@ -408,6 +414,14 @@ function handleMockRequest(config) {
         status: 400,
         data: { message: `CGPA requirement not met (Requires: ${job.minimumCgpa}, Your CGPA: ${currentStudent.cgpa})` },
       }
+      throw err
+    }
+
+    const has = new Set((currentStudent.skills || []).map((s) => s.id))
+    const missing = (job.skills || []).filter((s) => !has.has(s.id))
+    if (missing.length > 0) {
+      const err = new Error('Skills missing')
+      err.response = { status: 400, data: { error: `This job needs: ${missing.map((s) => s.name).join(', ')}` } }
       throw err
     }
 

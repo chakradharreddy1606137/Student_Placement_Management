@@ -240,7 +240,7 @@ public class FinalSecurityMasterTest {
 
         studentService = new StudentService(studentRepository, applicationRepository);
         companyService = new CompanyService(companyRepository, jobRepository, applicationRepository);
-        jobService = new JobService(jobRepository, applicationRepository, companyRepository);
+        jobService = new JobService(jobRepository, applicationRepository, companyRepository, null);
         applicationService = new ApplicationService(applicationRepository, studentRepository, jobRepository);
         userService = new UserService(userRepository, studentRepository, companyRepository, studentService, companyService, null);
 

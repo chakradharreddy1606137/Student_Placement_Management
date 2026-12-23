@@ -4,9 +4,11 @@ import com.example.placement.dto.LoginResponse;
 import com.example.placement.dto.RegisterRequest;
 import com.example.placement.dto.StudentProfileRequest;
 import com.example.placement.model.Application;
+import com.example.placement.model.Skill;
 import com.example.placement.model.Student;
 import com.example.placement.model.User;
 import com.example.placement.repository.ApplicationRepository;
+import com.example.placement.repository.SkillRepository;
 import com.example.placement.repository.StudentRepository;
 import com.example.placement.repository.UserRepository;
 import com.example.placement.service.JwtService;
@@ -26,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -67,7 +70,16 @@ public class StudentAccountTest {
                     default -> throw new UnsupportedOperationException(method.getName());
                 }),
                 repo(ApplicationRepository.class, (proxy, method, args) -> applications),
-                encoder, jwt);
+                encoder, jwt,
+                repo(SkillRepository.class, (proxy, method, args) -> method.isDefault()
+                        ? InvocationHandler.invokeDefault(proxy, method, args)
+                        : ((Set<?>) args[0]).stream().filter(id -> (Long) id <= 3).map(id -> skill((Long) id)).toList()));
+    }
+
+    private static Skill skill(Long id) {
+        Skill skill = new Skill();
+        skill.setId(id);
+        return skill;
     }
 
     @Test
@@ -136,6 +148,29 @@ public class StudentAccountTest {
         assertEquals(new BigDecimal("8.6"), students.get(EMAIL).getCgpa());
     }
 
+    @Test
+    @DisplayName("Skills can be chosen, are kept when not sent, and unknown ones are refused")
+    void skills() {
+        service.register(new RegisterRequest(EMAIL, "good-password", profile("8")));
+        String version = students.get(EMAIL).getProfileVersion();
+
+        service.updateProfile(EMAIL, withSkills(List.of(1L, 2L, 2L)), version);
+        assertEquals(2, students.get(EMAIL).getSkills().size());
+        assertThrows(OptimisticLockingFailureException.class,
+                () -> service.updateProfile(EMAIL, withSkills(List.of(3L)), version));
+
+        service.updateProfile(EMAIL, profile("8"), null);
+        assertEquals(2, students.get(EMAIL).getSkills().size());
+
+        assertThrows(IllegalArgumentException.class, () -> service.updateProfile(EMAIL, withSkills(List.of(1L, 99L)), null));
+        service.updateProfile(EMAIL, withSkills(List.of()), null);
+        assertTrue(students.get(EMAIL).getSkills().isEmpty());
+    }
+
+    private static StudentProfileRequest withSkills(List<Long> ids) {
+        return new StudentProfileRequest("Asha", "Sample Institute of Technology", "B.Tech", "CSE", 2027, new BigDecimal("8"), null, null, ids);
+    }
+
     private void rejects(String message, String email, String password, StudentProfileRequest profile) {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> service.register(new RegisterRequest(email, password, profile)));
@@ -151,7 +186,7 @@ public class StudentAccountTest {
     }
 
     private static StudentProfileRequest profile(String name, int year, String phone, String resume, String cgpa) {
-        return new StudentProfileRequest(name, "Sample Institute of Technology", "B.Tech", "CSE", year, new BigDecimal(cgpa), phone, resume);
+        return new StudentProfileRequest(name, "Sample Institute of Technology", "B.Tech", "CSE", year, new BigDecimal(cgpa), phone, resume, null);
     }
 
     private static <T> T repo(Class<T> type, InvocationHandler handler) {

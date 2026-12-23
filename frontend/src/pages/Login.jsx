@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { CodeField } from '../components/StudentFields'
+import { CodeField, Field } from '../components/StudentFields'
 import axiosInstance from '../utils/axiosInstance'
+
+const PLATFORMS = {
+  Student: { platform: 1, name: 'Student login', welcome: 'Your board is waiting.' },
+  Company: { platform: 2, name: 'Company login', welcome: 'Meet the students who fit your jobs.' },
+  Admin: { platform: 3, name: 'Placement office login', welcome: 'The whole season in one place.' },
+}
 
 function Login({ role }) {
   const [email, setEmail] = useState('')
@@ -85,183 +91,65 @@ function Login({ role }) {
     }
   }
 
+  const { platform, name, welcome } = PLATFORMS[role] || PLATFORMS.Student
+
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-        padding: '20px',
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '420px',
-          backgroundColor: '#1e293b',
-          border: '1px solid #334155',
-          borderRadius: '12px',
-          padding: '36px 32px',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5)',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <h1
-            style={{
-              margin: '0 0 8px 0',
-              fontSize: '26px',
-              fontWeight: '700',
-              color: '#f8fafc',
-            }}
-          >
-            {role ? `${role} Login` : 'Welcome Back'}
-          </h1>
-          <p style={{ margin: 0, fontSize: '14px', color: '#94a3b8' }}>
-            Please enter your credentials to sign in
-          </p>
+    <div className="station station-login">
+      <main className="ticket">
+        <div className="ticket-sign">
+          <span className="ticket-number" aria-hidden="true">{platform}</span>
+          <div>
+            <h1>{name}</h1>
+            <p>{welcome}</p>
+          </div>
         </div>
 
-        {error && (
-          <div
-            style={{
-              backgroundColor: 'rgba(239, 68, 68, 0.15)',
-              border: '1px solid #ef4444',
-              color: '#fca5a5',
-              padding: '12px',
-              borderRadius: '8px',
-              fontSize: '14px',
-              marginBottom: '20px',
-              textAlign: 'center',
-            }}
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleLogin}>
-          <div style={{ marginBottom: '18px' }}>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '6px',
-                fontSize: '13px',
-                fontWeight: '600',
-                color: '#cbd5e1',
-              }}
-            >
-              Email Address
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); setNeedsCode(false) }}
-              placeholder="e.g. user@example.com"
-              required
-              style={{
-                width: '100%',
-                padding: '12px 14px',
-                backgroundColor: '#0f172a',
-                border: '1px solid #475569',
-                borderRadius: '8px',
-                color: '#f8fafc',
-                fontSize: '14px',
-                outline: 'none',
-                transition: 'border-color 0.2s',
-              }}
-            />
-          </div>
-
-          <div style={{ marginBottom: '24px' }}>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '6px',
-                fontSize: '13px',
-                fontWeight: '600',
-                color: '#cbd5e1',
-              }}
-            >
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => { setPassword(e.target.value); setNeedsCode(false) }}
-              placeholder="Enter your password"
-              required
-              style={{
-                width: '100%',
-                padding: '12px 14px',
-                backgroundColor: '#0f172a',
-                border: '1px solid #475569',
-                borderRadius: '8px',
-                color: '#f8fafc',
-                fontSize: '14px',
-                outline: 'none',
-                transition: 'border-color 0.2s',
-              }}
-            />
-          </div>
-
-          {needsCode && (
-            <div style={{ marginBottom: '24px' }}>
-              <CodeField
-                label="Code from your authenticator app, or a recovery code"
-                inputMode="text"
-                value={code}
-                onChange={setCode}
-                autoFocus
-              />
-            </div>
+        <form className="ticket-body" onSubmit={handleLogin}>
+          {error && (
+            <p className="ticket-error" role="alert">
+              {error}
+            </p>
           )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              width: '100%',
-              padding: '12px',
-              backgroundColor: '#3b82f6',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '8px',
-              fontSize: '15px',
-              fontWeight: '600',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              opacity: loading ? 0.7 : 1,
-              transition: 'background-color 0.2s, transform 0.1s',
-            }}
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
+          <Field
+            label="Email address"
+            type="email"
+            autoComplete="username"
+            required
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); setNeedsCode(false) }}
+          />
+          <Field
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => { setPassword(e.target.value); setNeedsCode(false) }}
+          />
+          {needsCode && (
+            <CodeField
+              label="Code from your authenticator app, or a recovery code"
+              inputMode="text"
+              value={code}
+              onChange={setCode}
+              autoFocus
+            />
+          )}
+          <button type="submit" disabled={loading}>
+            {loading ? 'Logging in…' : 'Log in'}
           </button>
+          <Link to="/forgot-password">Forgot your password?</Link>
         </form>
 
-        <p style={{ textAlign: 'center', margin: '20px 0 0' }}>
-          <Link to="/forgot-password">Forgot your password?</Link>
-        </p>
-
-        {role === 'Student' && (
-          <p style={{ textAlign: 'center', margin: '20px 0 0' }}>
-            New here? <Link to="/signup">Create a student account</Link>
-          </p>
-        )}
-
-        <div style={{ textAlign: 'center', marginTop: '24px' }}>
-          <Link
-            to="/"
-            style={{
-              color: '#94a3b8',
-              textDecoration: 'none',
-              fontSize: '14px',
-              transition: 'color 0.2s',
-            }}
-          >
-            ← Back to Home
-          </Link>
+        <div className="ticket-stub">
+          {role === 'Student' && (
+            <p>
+              New here? <Link to="/signup">Create a student account</Link>
+            </p>
+          )}
+          <Link to="/">Back to the departure board</Link>
         </div>
-      </div>
+      </main>
     </div>
   )
 }
