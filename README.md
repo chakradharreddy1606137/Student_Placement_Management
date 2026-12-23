@@ -129,22 +129,24 @@ Authentication is handled via **JWT (JSON Web Tokens)**, with every API endpoint
 
 ---
 
-## User Roles & Authorized Credentials (10 Accounts)
+## User Roles & Built-in Accounts
 
-| Role | Name | Email | Password | Login Portal | Affiliation / Details |
-|------|------|-------|----------|--------------|-----------------------|
-| `ADMIN` | Chakri (Admin) | `chakri@gmail.com` | `chakri123` | `/login/admin` | System Administrator |
-| `ADMIN` | Chakri (Admin) | `kcr1606137@gmail.com` | `chakri123` | `/login/admin` | System Administrator |
-| `COMPANY` | Rohan | `rohan@example.com` | `rohan123` | `/login/company` | Microsoft (Hyderabad) |
-| `COMPANY` | Vikram | `vikram@example.com` | `vikram123` | `/login/company` | Perficient (Nagpur) |
-| `COMPANY` | Leela | `leela@example.com` | `leela123` | `/login/company` | Accenture (Bangalore) |
-| `STUDENT` | Tara | `tara@example.com` | `tara123` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
-| `STUDENT` | Kabir | `kabir@example.com` | `kabir123` | `/login/student` | Sample Engineering College (B.Tech ECE) |
-| `STUDENT` | Ishan | `ishan@example.com` | `ishan123` | `/login/student` | Sample College of Engineering (B.Tech ECE) |
-| `STUDENT` | Meera | `meera@example.com` | `meera123` | `/login/student` | Sample Technical University (B.Tech CSE) |
-| `STUDENT` | Diya | `diya@example.com` | `diya123` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
+| Role | Name | Email | Login Portal | Affiliation / Details |
+|------|------|-------|--------------|-----------------------|
+| `ADMIN` | Chakri (Admin) | `chakri@gmail.com` | `/login/admin` | System Administrator |
+| `ADMIN` | Chakri (Admin) | `kcr1606137@gmail.com` | `/login/admin` | System Administrator |
+| `COMPANY` | Rohan | `rohan@example.com` | `/login/company` | Microsoft (Hyderabad) |
+| `COMPANY` | Vikram | `vikram@example.com` | `/login/company` | Perficient (Nagpur) |
+| `COMPANY` | Leela | `leela@example.com` | `/login/company` | Accenture (Bangalore) |
+| `STUDENT` | Tara | `tara@example.com` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
+| `STUDENT` | Kabir | `kabir@example.com` | `/login/student` | Sample Engineering College (B.Tech ECE) |
+| `STUDENT` | Ishan | `ishan@example.com` | `/login/student` | Sample College of Engineering (B.Tech ECE) |
+| `STUDENT` | Meera | `meera@example.com` | `/login/student` | Sample Technical University (B.Tech CSE) |
+| `STUDENT` | Diya | `diya@example.com` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
 
-> 🛡️ **Access Restriction**: Only these 10 registered accounts can log in with their respective original passwords. All other emails or cross-portal login attempts are strictly blocked.
+> 🛡️ **Passwords are not stored in this repository.** The backend reads them from `ADMIN_PASSWORD` (admin accounts) and `DEMO_PASSWORD` (company and student accounts). Accounts stay locked until these are set.
+>
+> The [Live Demo](https://chakradharreddy1606137.github.io/Student_Placement_Management/) falls back to sample data in your browser when the backend is offline. In that mode every account uses the password `demo-only`.
 
 ---
 
@@ -359,13 +361,11 @@ CREATE TABLE skills (
 );
 ```
 
-4. **Seed an admin user** (password: `password123`):
+4. **Choose the account passwords** before starting the backend. The built-in accounts are created on first start:
 
-```sql
-INSERT INTO users (name, email, password, role)
-VALUES ('Admin', 'admin@example.com',
-  '$2a$10$cFPFplzNn3lRQW7LhUQb9.ATv/JQKH9eamqV6Jn9PN06wo4zIO2L6',
-  'ADMIN');
+```bash
+export ADMIN_PASSWORD='choose-your-own'
+export DEMO_PASSWORD='choose-another'
 ```
 
 ---
@@ -386,7 +386,9 @@ All secrets use environment variables with local defaults:
 spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/placement_management}
 spring.datasource.username=${DB_USERNAME:root}
 spring.datasource.password=${DB_PASSWORD:root}
-jwt.secret=${JWT_SECRET:StudentPlacementManagementJwtSecretKey2026SecureKey}
+jwt.secret=${JWT_SECRET:}
+app.admin-password=${ADMIN_PASSWORD:}
+app.demo-password=${DEMO_PASSWORD:}
 cors.allowed-origins=${CORS_ORIGINS:http://localhost:5173,http://localhost:5174}
 ```
 
@@ -453,15 +455,9 @@ npm run dev
 
 Open your browser: **http://localhost:5174**
 
-### Default Credentials (Development)
+### Login (Development)
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@example.com | password123 |
-| Student | student@example.com | password123 |
-| Company | company@example.com | password123 |
-
-> **Note:** Student and Company accounts are created via the Register flow. Only the Admin seed is provided above.
+Use the [built-in accounts](#user-roles--built-in-accounts) with the passwords you set in `ADMIN_PASSWORD` and `DEMO_PASSWORD`.
 
 ---
 
@@ -591,6 +587,8 @@ DB_URL=jdbc:mysql://PROD_HOST:3306/placement_management \
 DB_USERNAME=prod_user \
 DB_PASSWORD=prod_pass \
 JWT_SECRET=YOUR_STRONG_256_BIT_SECRET \
+ADMIN_PASSWORD=YOUR_ADMIN_PASSWORD \
+DEMO_PASSWORD=YOUR_DEMO_PASSWORD \
 CORS_ORIGINS=https://your-frontend.vercel.app \
 SHOW_SQL=false \
 java -jar target/placement-management-0.0.1-SNAPSHOT.jar
@@ -624,6 +622,7 @@ VITE_API_URL=https://your-backend.railway.app npm run build
 
 - [ ] Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` environment variables
 - [ ] Set `JWT_SECRET` to a strong random 256-bit key
+- [ ] Set `ADMIN_PASSWORD` and `DEMO_PASSWORD` to private values
 - [ ] Set `CORS_ORIGINS` to your production frontend URL
 - [ ] Set `SHOW_SQL=false` for production
 - [ ] Set `VITE_API_URL` to your production backend URL before building frontend

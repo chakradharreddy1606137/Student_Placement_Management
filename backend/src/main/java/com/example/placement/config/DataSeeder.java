@@ -46,7 +46,7 @@ public class DataSeeder implements CommandLineRunner {
             User admin = new User();
             admin.setName("Chakri (Admin)");
             admin.setEmail("chakri@gmail.com");
-            admin.setPassword(passwordEncoder.encode("chakri123"));
+            admin.setPassword(unusablePassword());
             admin.setRole("ADMIN");
             userRepository.save(admin);
         }
@@ -55,7 +55,7 @@ public class DataSeeder implements CommandLineRunner {
             User admin2 = new User();
             admin2.setName("Chakri (Admin)");
             admin2.setEmail("kcr1606137@gmail.com");
-            admin2.setPassword(passwordEncoder.encode("chakri123"));
+            admin2.setPassword(unusablePassword());
             admin2.setRole("ADMIN");
             userRepository.save(admin2);
         }
@@ -70,7 +70,7 @@ public class DataSeeder implements CommandLineRunner {
         User rohanUser = userRepository.findByEmail("rohan@example.com").orElseGet(User::new);
         rohanUser.setName("Rohan (Microsoft Recruiter)");
         rohanUser.setEmail("rohan@example.com");
-        rohanUser.setPassword(passwordEncoder.encode("rohan123"));
+        rohanUser.setPassword(unusablePassword());
         rohanUser.setRole("COMPANY");
         userRepository.save(rohanUser);
 
@@ -85,7 +85,7 @@ public class DataSeeder implements CommandLineRunner {
         User vikramUser = userRepository.findByEmail("vikram@example.com").orElseGet(User::new);
         vikramUser.setName("Vikram (Perficient Recruiter)");
         vikramUser.setEmail("vikram@example.com");
-        vikramUser.setPassword(passwordEncoder.encode("vikram123"));
+        vikramUser.setPassword(unusablePassword());
         vikramUser.setRole("COMPANY");
         userRepository.save(vikramUser);
 
@@ -100,7 +100,7 @@ public class DataSeeder implements CommandLineRunner {
         User leelaUser = userRepository.findByEmail("leela@example.com").orElseGet(User::new);
         leelaUser.setName("Leela (Accenture Recruiter)");
         leelaUser.setEmail("leela@example.com");
-        leelaUser.setPassword(passwordEncoder.encode("leela123"));
+        leelaUser.setPassword(unusablePassword());
         leelaUser.setRole("COMPANY");
         userRepository.save(leelaUser);
 
@@ -113,11 +113,11 @@ public class DataSeeder implements CommandLineRunner {
         companyRepository.save(accentureCompany);
 
         // 3. STUDENTS (Exact records from MySQL Workbench)
-        createStudent("Tara", "tara@example.com", "tara123", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "8.50", "9000000001", "https://example.com/resume");
-        createStudent("Kabir", "kabir@example.com", "kabir123", "Sample Engineering College", "B.Tech", "ECE", 2026, "7.15", "9000000002", "https://example.com/resume");
-        createStudent("Ishan", "ishan@example.com", "ishan123", "Sample College of Engineering", "B.Tech", "ECE", 2026, "8.29", "9000000003", "https://example.com/resume");
-        createStudent("Meera", "meera@example.com", "meera123", "Sample Technical University", "BTech", "CSE", 2026, "7.50", "9000000004", "https://example.com/resume");
-        createStudent("Diya", "diya@example.com", "diya123", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "9.00", "9000000005", "https://example.com/resume");
+        createStudent("Tara", "tara@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "8.50", "9000000001", "https://example.com/resume");
+        createStudent("Kabir", "kabir@example.com", "Sample Engineering College", "B.Tech", "ECE", 2026, "7.15", "9000000002", "https://example.com/resume");
+        createStudent("Ishan", "ishan@example.com", "Sample College of Engineering", "B.Tech", "ECE", 2026, "8.29", "9000000003", "https://example.com/resume");
+        createStudent("Meera", "meera@example.com", "Sample Technical University", "BTech", "CSE", 2026, "7.50", "9000000004", "https://example.com/resume");
+        createStudent("Diya", "diya@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "9.00", "9000000005", "https://example.com/resume");
 
         // 4. JOBS
         Job job1 = new Job();
@@ -194,11 +194,16 @@ public class DataSeeder implements CommandLineRunner {
         System.out.println("[DataSeeder] Successfully initialized database with Chakri, Rohan, Vikram, Leela, Diya, Tara, Ishan, Kabir, and Meera!");
     }
 
-    private void createStudent(String name, String email, String password, String college, String degree, String branch, int graduationYear, String cgpa, String phone, String resumeUrl) {
+    /** Random placeholder; PasswordAutoEncoderRunner applies the configured password afterwards. */
+    private String unusablePassword() {
+        return passwordEncoder.encode(java.util.UUID.randomUUID().toString());
+    }
+
+    private void createStudent(String name, String email, String college, String degree, String branch, int graduationYear, String cgpa, String phone, String resumeUrl) {
         User user = userRepository.findByEmail(email).orElseGet(User::new);
         user.setName(name);
         user.setEmail(email);
-        user.setPassword(passwordEncoder.encode(password));
+        user.setPassword(unusablePassword());
         user.setRole("STUDENT");
         userRepository.save(user);
 
