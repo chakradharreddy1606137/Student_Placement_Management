@@ -32,6 +32,9 @@ public class JobService {
         this.skillRepository = skillRepository;
     }
 
+    /** Longest time a job may accept applications. */
+    static final int MAX_OPEN_DAYS = 50;
+
     public Job saveJob(Job job) {
         return saveJob(job, null);
     }
@@ -53,9 +56,7 @@ public class JobService {
             }
         }
 
-        if (job.getDeadline() != null && job.getDeadline().isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("Deadline cannot be in the past");
-        }
+        checkDeadline(job.getDeadline());
 
         if (job.getCompany() == null && callerEmail != null && companyRepository != null) {
             companyRepository.findByUserEmail(callerEmail).ifPresent(job::setCompany);
@@ -76,6 +77,18 @@ public class JobService {
         }
 
         return jobRepository.save(job);
+    }
+
+    private static void checkDeadline(LocalDate deadline) {
+        if (deadline == null) {
+            return;
+        }
+        if (deadline.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Deadline cannot be in the past");
+        }
+        if (deadline.isAfter(LocalDate.now().plusDays(MAX_OPEN_DAYS))) {
+            throw new IllegalArgumentException("A job can stay open for " + MAX_OPEN_DAYS + " days at most");
+        }
     }
 
     public List<Job> getAllJobs() {
@@ -127,7 +140,9 @@ public class JobService {
         if (details.getExperienceRequired() != null) {
             existing.setExperienceRequired(details.getExperienceRequired());
         }
-        if (details.getDeadline() != null) {
+        // Closed jobs stay editable, so an unchanged deadline is not checked again
+        if (details.getDeadline() != null && !details.getDeadline().equals(existing.getDeadline())) {
+            checkDeadline(details.getDeadline());
             existing.setDeadline(details.getDeadline());
         }
 

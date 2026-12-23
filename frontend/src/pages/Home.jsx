@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import DepartureBoard, { NextStop } from '../components/DepartureBoard'
-import { HeroScene, SideTracks } from '../components/StationScene'
+import Station3D from '../components/Station3D'
+import { SideTracks } from '../components/StationScene'
 import SkillPicker from '../components/SkillPicker'
 import { SAMPLE_JOBS, SAMPLE_SKILLS, SAMPLE_STUDENT_SESSION } from '../utils/mockData'
+import { isOpen } from '../utils/placement'
+import { ticketStatus } from '../utils/board'
 import { saveSession } from '../utils/session'
 
 const START = SAMPLE_SKILLS.filter((s) => ['Java', 'SQL', 'Data Structures', 'Networking'].includes(s.name)).map((s) => s.id)
@@ -26,6 +29,8 @@ function Home() {
       return next
     })
 
+  const canBoard = SAMPLE_JOBS.filter((job) => isOpen(job) && ticketStatus(job, skillIds, cgpa).kind === 'cnf').length
+
   const lookAround = () => {
     saveSession(SAMPLE_STUDENT_SESSION)
     navigate('/student/dashboard')
@@ -42,11 +47,15 @@ function Home() {
       </header>
 
       <main>
-        <div className="station-hero">
-          <HeroScene />
+        <div className="station-hero is-3d">
+          <Station3D jobs={canBoard} />
           <div className="station-intro">
             <h1>Is your placement confirmed, RAC or waitlisted?</h1>
             <p>Pick what you know. The board shows which campus jobs you can board today, and the one skill to learn next.</p>
+            <div className="station-actions">
+              <Link className="station-button" to="/signup">Create a student account</Link>
+              <button type="button" className="station-plain" onClick={lookAround}>Look around as a sample student</button>
+            </div>
           </div>
         </div>
         <div className="track-area">
@@ -78,10 +87,7 @@ function Home() {
               </Link>
             ))}
           </div>
-          <div className="station-actions">
-            <Link className="station-button" to="/signup">Create a student account</Link>
-            <button type="button" className="station-plain" onClick={lookAround}>Look around as a sample student</button>
-          </div>
+          <p className="station-small">The 3D station on this page was made with the help of AI and is drawn live in your browser.</p>
           </div>
         </div>
       </main>

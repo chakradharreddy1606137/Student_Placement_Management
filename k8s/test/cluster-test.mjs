@@ -92,7 +92,7 @@ const linkPhone = async (first) => {
 const login = async (email, password) => (await linkPhone(await call('POST', '/api/auth/login', { email, password }))).token
 const admin = await login('chakri@gmail.com', process.env.ADMIN_PASSWORD)
 const company = await login('rohan@example.com', process.env.DEMO_PASSWORD)
-const newJob = async (title) => (await call('POST', '/api/jobs', { title, deadline: '2099-01-01', minimumCgpa: 7 }, company)).body
+const newJob = async (title) => (await call('POST', '/api/jobs', { title, deadline: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), minimumCgpa: 7 }, company)).body
 
 const pods = async () => JSON.parse(await kubectl('get', 'pods', '-l', 'app=placement-backend', '-o', 'json')).items
 const isReady = (pod) => pod.status.containerStatuses?.every((c) => c.ready)

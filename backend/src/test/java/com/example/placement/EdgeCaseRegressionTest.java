@@ -123,6 +123,20 @@ public class EdgeCaseRegressionTest {
     }
 
     @Test
+    @DisplayName("A job can stay open for 50 days, not longer")
+    void createJobMaximumDeadline() {
+        Job longest = new Job();
+        longest.setTitle("Closes in 50 days");
+        longest.setDeadline(LocalDate.now().plusDays(50));
+        assertEquals(HttpStatus.OK, jobController.createJob(longest, companyA).getStatusCode());
+
+        Job tooLong = new Job();
+        tooLong.setTitle("Closes in 51 days");
+        tooLong.setDeadline(LocalDate.now().plusDays(51));
+        assertThrows(IllegalArgumentException.class, () -> jobController.createJob(tooLong, companyA));
+    }
+
+    @Test
     @DisplayName("A student cannot apply on behalf of another student")
     void applyAlwaysUsesCaller() {
         Application request = new Application();

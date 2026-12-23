@@ -1,10 +1,3 @@
-export const STUDENT_LINKS = [
-  { to: '/student/dashboard', label: 'Dashboard' },
-  { to: '/student/jobs', label: 'Jobs' },
-  { to: '/student/applications', label: 'My applications' },
-  { to: '/student/profile', label: 'Profile' },
-]
-
 /** Form values (all strings) for a student record, or empty ones for a new student. */
 export const toFormValues = (student) => ({
   name: student?.user?.name || '',

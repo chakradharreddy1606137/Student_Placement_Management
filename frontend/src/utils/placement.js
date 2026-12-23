@@ -30,6 +30,15 @@ export const daysLeft = (deadline) => {
   return Math.round((new Date(y, m - 1, d) - today) / 86400000)
 }
 
+/** The server refuses jobs that stay open longer than this. */
+export const MAX_OPEN_DAYS = 50
+
+export const dateIn = (days) => {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 export const isOpen = (job) => {
   const left = daysLeft(job.deadline)
   return left !== null && left >= 0
@@ -56,3 +65,17 @@ export const formatDeadline = (deadline) => {
 
 export const newestFirst = (applications) =>
   [...applications].sort((a, b) => (b.appliedAt || '').localeCompare(a.appliedAt || ''))
+
+/** "Python, Java, SQL and others", so a long season still reads well. */
+export const shortList = (names, max = 3) => {
+  const unique = [...new Set(names)]
+  return unique.length > max + 1 ? `${unique.slice(0, max).join(', ')} and others` : unique.join(', ')
+}
+
+export const companyName = (job) => job?.company?.companyName || 'Company not given'
+
+export const formatDate = (date) =>
+  date ? new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not given'
+
+const JOB_TYPES = { FULL_TIME: 'Full time', PART_TIME: 'Part time', INTERNSHIP: 'Internship' }
+export const formatJobType = (type) => JOB_TYPES[type] || type || 'Not given'

@@ -5,8 +5,7 @@ import DepartureBoard, { NextStop } from '../components/DepartureBoard'
 import { LineMap } from '../components/ReachBoard'
 import SkillPicker from '../components/SkillPicker'
 import { countTickets, nextStops } from '../utils/board'
-import { countByStage, isEligible, isOpen, isPlaced, newestFirst, stageOf } from '../utils/placement'
-import { STUDENT_LINKS } from '../utils/studentProfile'
+import { countByStage, isEligible, isOpen, isPlaced, newestFirst, shortList, stageOf } from '../utils/placement'
 import { downloadTicket } from '../utils/ticketImage'
 import useDashboardData from '../utils/useDashboardData'
 
@@ -50,19 +49,19 @@ const StudentDashboard = () => {
 
   return (
     <DashboardLayout
-      portal="Student"
+      role="student"
+      overview
       title={student.user?.name ? `Welcome, ${student.user.name}` : 'Student dashboard'}
       subtitle={details.filter(Boolean).join(' · ') || 'Your placement season at a glance'}
-      links={STUDENT_LINKS}
       state={state}
       action={state.status === 'ready' && <button className="dash-button" onClick={saveTicket}>Download my ticket</button>}
     >
       <Stats
         items={[
-          { label: 'Jobs you can apply for', value: toApply.length, hint: `${openJobs.length} open in total` },
+          { label: 'Jobs you can apply for', value: toApply.length, hint: `${openJobs.length} open, ${jobs.length - openJobs.length} closed` },
           { label: 'Applications sent', value: applications.length, hint: 'This season' },
           { label: 'Shortlisted', value: shortlisted.length, hint: 'Waiting for a final result' },
-          { label: 'Offers', value: offers.length, hint: offers.length ? offers.map((a) => a.job?.company?.companyName).filter(Boolean).join(', ') : 'None yet' },
+          { label: 'Offers', value: offers.length, hint: shortList(offers.map((a) => a.job?.company?.companyName).filter(Boolean), 1) || 'None yet' },
         ]}
       />
 
@@ -74,7 +73,7 @@ const StudentDashboard = () => {
           <Link to="/student/profile">Update my skills</Link>
         </p>
       )}
-      <DepartureBoard jobs={newJobs} skillIds={shownSkills} ownSkillIds={ownSkills} cgpa={student.cgpa} showCompany renderAction={actionFor} />
+      <DepartureBoard jobs={newJobs} skillIds={shownSkills} ownSkillIds={ownSkills} cgpa={student.cgpa} showCompany renderAction={actionFor} allLink={<Link to="/student/jobs">Search all jobs</Link>} />
       <section className="dash-panel try-skills">
         <SkillPicker
           legend="What if I learned…"

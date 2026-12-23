@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { formatDeadline } from '../utils/placement'
 
-const FIRST_ROWS = 6
+const PAGE = 6
 const KINDS = [
   { key: 'cnf', code: 'CNF', text: 'can apply' },
   { key: 'rac', code: 'RAC', text: 'miss one skill' },
@@ -11,8 +11,8 @@ const KINDS = [
 const people = (n) => `${n} ${n === 1 ? 'student' : 'students'}`
 
 /** Open jobs seen from the other side of the counter: one coach per group of students, as long as the group is large. */
-export default function ReachBoard({ reach, showCompany }) {
-  const [showAll, setShowAll] = useState(false)
+export default function ReachBoard({ reach, showCompany, allLink }) {
+  const [limit, setLimit] = useState(PAGE)
   if (reach.length === 0) return <p className="board board-empty">No jobs are open right now.</p>
   return (
     <div className="board">
@@ -22,7 +22,7 @@ export default function ReachBoard({ reach, showCompany }) {
         ))}
       </p>
       <ul className="board-rows reach-rows">
-        {(showAll ? reach : reach.slice(0, FIRST_ROWS)).map((job) => {
+        {[...reach].sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, limit).map((job) => {
           const [gap] = job.gaps
           return (
             <li key={job.jobId}>
@@ -42,10 +42,12 @@ export default function ReachBoard({ reach, showCompany }) {
           )
         })}
       </ul>
-      {reach.length > FIRST_ROWS && (
-        <button type="button" className="board-more" onClick={() => setShowAll(!showAll)}>
-          {showAll ? 'Show fewer jobs' : `Show all ${reach.length} jobs`}
-        </button>
+      {(reach.length > limit || allLink) && (
+        <p className="board-end">
+          <span>Showing the {Math.min(limit, reach.length)} that close first of {reach.length} open jobs</span>
+          {reach.length > limit && <button type="button" className="board-more" onClick={() => setLimit(limit + PAGE)}>Show more</button>}
+          {allLink}
+        </p>
       )}
     </div>
   )

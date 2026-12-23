@@ -149,7 +149,7 @@ public class DataSeeder implements CommandLineRunner {
         job1.setJobType("FULL_TIME");
         job1.setMinimumCgpa(new BigDecimal("7.50"));
         job1.setExperienceRequired("Fresher (2026 Batch)");
-        job1.setDeadline(LocalDate.now().plusMonths(3));
+        job1.setDeadline(LocalDate.now().plusDays(40));
         job1.setCreatedAt(LocalDateTime.now());
         job1.setSkills(skills("Java", "Spring Boot", "React"));
         jobRepository.save(job1);
@@ -163,7 +163,7 @@ public class DataSeeder implements CommandLineRunner {
         job2.setJobType("FULL_TIME");
         job2.setMinimumCgpa(new BigDecimal("7.00"));
         job2.setExperienceRequired("Fresher");
-        job2.setDeadline(LocalDate.now().plusMonths(4));
+        job2.setDeadline(LocalDate.now().plusDays(50));
         job2.setCreatedAt(LocalDateTime.now());
         job2.setSkills(skills("Azure", "Networking"));
         jobRepository.save(job2);
@@ -177,7 +177,7 @@ public class DataSeeder implements CommandLineRunner {
         job3.setJobType("FULL_TIME");
         job3.setMinimumCgpa(new BigDecimal("8.00"));
         job3.setExperienceRequired("0-1 Year");
-        job3.setDeadline(LocalDate.now().plusMonths(2));
+        job3.setDeadline(LocalDate.now().plusDays(30));
         job3.setCreatedAt(LocalDateTime.now());
         job3.setSkills(skills("AWS", "Docker"));
         jobRepository.save(job3);

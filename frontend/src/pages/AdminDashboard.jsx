@@ -1,17 +1,12 @@
+import { Link } from 'react-router-dom'
 import ReachBoard, { LineMap } from '../components/ReachBoard'
+import NetworkMap from '../components/NetworkMap'
 import { Bars, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
 import { bestWorkshop } from '../utils/board'
-import { countByStage, formatPackage, isOpen, isPlaced, newestFirst } from '../utils/placement'
+import { countByStage, formatPackage, isOpen, isPlaced, newestFirst, shortList } from '../utils/placement'
 import useDashboardData from '../utils/useDashboardData'
 
 const URLS = ['/api/students', '/api/companies', '/api/jobs', '/api/applications', '/api/jobs/reach']
-const LINKS = [
-  { to: '/admin/dashboard', label: 'Dashboard' },
-  { to: '/admin/students', label: 'Students' },
-  { to: '/admin/companies', label: 'Companies' },
-  { to: '/admin/jobs', label: 'Jobs' },
-  { to: '/admin/applications', label: 'Applications' },
-]
 
 const percent = (value) => `${Math.round(value)}%`
 
@@ -43,10 +38,10 @@ const AdminDashboard = () => {
 
   return (
     <DashboardLayout
-      portal="Placement office"
+      role="admin"
+      overview
       title="Placement overview"
-      subtitle={`${companies.length} companies recruiting · ${jobs.filter(isOpen).length} of ${jobs.length} jobs open`}
-      links={LINKS}
+      subtitle={`${companies.length} companies recruiting · ${jobs.filter(isOpen).length} jobs open · ${jobs.filter((j) => !isOpen(j)).length} closed`}
       state={state}
     >
       <Stats
@@ -57,13 +52,15 @@ const AdminDashboard = () => {
           { label: 'Applications', value: applications.length, hint: 'Across all companies' },
         ]}
       />
+      <h2 className="station-heading">Network right now</h2>
+      <NetworkMap reach={reach} />
       {workshop && (
         <section className="next-stop">
           <div>
             <p className="next-stop-label">Next workshop to run</p>
             <h2>{workshop.skill}</h2>
             <p>
-              It is the only thing missing in {workshop.chances} {workshop.chances === 1 ? 'case' : 'cases'} where a student cannot apply: {workshop.jobs.join(', ')}.
+              It is the only thing missing in {workshop.chances} {workshop.chances === 1 ? 'case' : 'cases'} where a student cannot apply: {shortList(workshop.jobs)}.
             </p>
           </div>
           {others.length > 0 && (
@@ -72,7 +69,7 @@ const AdminDashboard = () => {
         </section>
       )}
       <h2 className="station-heading">Who can board which job</h2>
-      <ReachBoard reach={reach} showCompany />
+      <ReachBoard reach={reach} showCompany allLink={<Link to="/admin/jobs">Search all jobs</Link>} />
       <div className="dash-grid reach-below">
         <Panel title="Placement rate by branch" note="Share of each branch with an offer">
           <Bars items={branches} max={100} format={percent} empty="No students registered yet." />

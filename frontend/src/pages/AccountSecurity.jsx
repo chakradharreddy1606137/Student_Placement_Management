@@ -130,10 +130,9 @@ const AccountSecurity = () => {
 
   return (
     <DashboardLayout
-      portal={role === 'admin' ? 'Placement office' : role[0].toUpperCase() + role.slice(1)}
+      role={role}
       title="Security"
       subtitle="Your password and 2-step verification"
-      links={[{ to: `/${role}/dashboard`, label: 'Dashboard' }]}
       state={state}
     >
       {status ? (

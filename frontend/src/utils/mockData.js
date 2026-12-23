@@ -1,20 +1,17 @@
 // Interactive Mock Storage for Live GitHub Pages Demo Mode
+import { dateIn } from './placement'
 
+// A new sample every month, so that returning visitors do not find only closed jobs
+const PREFIX = `spm_demo_v7_${new Date().toISOString().slice(0, 7)}_`
 const STORAGE_KEYS = {
-  USERS: 'spm_demo_v6_users',
-  STUDENTS: 'spm_demo_v6_students',
-  COMPANIES: 'spm_demo_v6_companies',
-  JOBS: 'spm_demo_v6_jobs',
-  APPLICATIONS: 'spm_demo_v6_applications',
+  USERS: `${PREFIX}users`,
+  STUDENTS: `${PREFIX}students`,
+  COMPANIES: `${PREFIX}companies`,
+  JOBS: `${PREFIX}jobs`,
+  APPLICATIONS: `${PREFIX}applications`,
 }
 
-// Keeps the sample jobs open no matter when the demo is viewed
-const daysFromNow = (days) => {
-  const d = new Date()
-  d.setDate(d.getDate() + days)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
+// Counted from today, so the sample season never ends
 // Only for the in-browser demo data; it is public and must never be used on a real backend
 const DEMO_PASSWORD = 'demo-only'
 
@@ -104,6 +101,27 @@ const DEFAULT_STUDENTS = [
     resumeUrl: 'https://example.com/resume',
     skills: skills('Java', 'Spring Boot', 'React', 'JavaScript', 'Data Structures'),
   },
+  ...[
+    ['Asha', 'CSE', 8.1, ['Java', 'SQL', 'Data Structures']],
+    ['Nikhil', 'IT', 7.8, ['Python', 'SQL', 'Machine Learning']],
+    ['Sana', 'IT', 8.8, ['AWS', 'Linux', 'Docker', 'Kubernetes']],
+    ['Joel', 'EEE', 7.2, ['C++', 'Data Structures', 'Linux']],
+    ['Pooja', 'ECE', 7.9, ['Networking', 'Cybersecurity', 'Linux']],
+    ['Farhan', 'CSE', 6.9, ['Java', 'Selenium', 'SQL']],
+    ['Lakshmi', 'IT', 8.4, ['SQL', 'Power BI', 'Python', 'Flutter']],
+  ].map(([name, branch, cgpa, names], i) => ({
+    id: 6 + i,
+    userId: 21 + i,
+    user: { id: 21 + i, name, email: `${name.toLowerCase()}@example.com` },
+    college: ['Sample Institute of Technology', 'Sample Engineering College', 'Sample Technical University'][i % 3],
+    degree: 'B.Tech',
+    branch,
+    graduationYear: 2026,
+    cgpa,
+    phone: `900000000${6 + i}`.slice(0, 10),
+    resumeUrl: 'https://example.com/resume',
+    skills: skills(...names),
+  })),
 ]
 
 const DEFAULT_COMPANIES = [
@@ -134,9 +152,28 @@ const DEFAULT_COMPANIES = [
     website: 'https://example.com',
     description: 'AI Engineer',
   },
+  ...[
+    ['Pepperlane', 'Pune', 'Online shop software'],
+    ['Copper Kite', 'Chennai', 'Tools for delivery companies'],
+    ['Lotus Lantern', 'Bengaluru', 'Learning apps'],
+    ['Bluepaddy', 'Hyderabad', 'Software for farms'],
+    ['Saffron Gear', 'Pune', 'Software for car makers'],
+    ['Nimbu Cloud', 'Bengaluru', 'Cloud hosting'],
+    ['Paperboat Pay', 'Mumbai', 'Payment software'],
+    ['Teakwise', 'Kochi', 'Software for hospitals'],
+    ['Ember Tide', 'Chennai', 'Energy data'],
+  ].map(([companyName, location, description], i) => ({
+    id: 4 + i,
+    userId: 41 + i,
+    user: { id: 41 + i, name: `${companyName} hiring team`, email: `jobs${4 + i}@example.com` },
+    companyName,
+    location,
+    website: 'https://example.com',
+    description,
+  })),
 ]
 
-const DEFAULT_JOBS = [
+const FIRST_JOBS = [
   {
     id: 1,
     companyId: 1,
@@ -149,7 +186,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0-2 years',
-    deadline: daysFromNow(20),
+    deadline: dateIn(20),
     createdAt: '2026-08-01T10:00:00',
   },
   {
@@ -164,7 +201,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0-2 years',
-    deadline: daysFromNow(35),
+    deadline: dateIn(35),
     createdAt: '2026-08-02T11:00:00',
   },
   {
@@ -179,7 +216,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0-2 years',
-    deadline: daysFromNow(40),
+    deadline: dateIn(40),
     createdAt: '2026-08-03T09:30:00',
   },
   {
@@ -194,7 +231,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0-2 years',
-    deadline: daysFromNow(15),
+    deadline: dateIn(15),
     createdAt: '2026-08-05T14:00:00',
   },
   {
@@ -209,7 +246,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0-2 years',
-    deadline: daysFromNow(51),
+    deadline: dateIn(44),
     createdAt: '2026-08-06T10:15:00',
   },
   {
@@ -224,7 +261,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0-2 years',
-    deadline: daysFromNow(18),
+    deadline: dateIn(18),
     createdAt: '2026-08-07T12:00:00',
   },
   {
@@ -239,7 +276,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.50,
     experienceRequired: '0-2 years',
-    deadline: daysFromNow(66),
+    deadline: dateIn(47),
     createdAt: '2026-08-08T16:30:00',
   },
   {
@@ -254,7 +291,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0-2 years',
-    deadline: daysFromNow(30),
+    deadline: dateIn(30),
     createdAt: '2026-08-10T10:00:00',
   },
   {
@@ -269,7 +306,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0-2 years',
-    deadline: daysFromNow(81),
+    deadline: dateIn(49),
     createdAt: '2026-08-11T15:00:00',
   },
   {
@@ -284,7 +321,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0',
-    deadline: daysFromNow(25),
+    deadline: dateIn(25),
     createdAt: '2026-08-12T09:00:00',
   },
   {
@@ -299,7 +336,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 6.50,
     experienceRequired: '0',
-    deadline: daysFromNow(32),
+    deadline: dateIn(32),
     createdAt: '2026-08-12T11:30:00',
   },
   {
@@ -314,7 +351,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0',
-    deadline: daysFromNow(56),
+    deadline: dateIn(42),
     createdAt: '2026-08-13T14:00:00',
   },
   {
@@ -329,7 +366,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0',
-    deadline: daysFromNow(45),
+    deadline: dateIn(45),
     createdAt: '2026-08-14T10:00:00',
   },
   {
@@ -344,7 +381,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 6.50,
     experienceRequired: '0',
-    deadline: daysFromNow(38),
+    deadline: dateIn(38),
     createdAt: '2026-08-15T13:00:00',
   },
   {
@@ -359,12 +396,33 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0',
-    deadline: daysFromNow(71),
+    deadline: dateIn(50),
     createdAt: '2026-08-16T16:00:00',
   },
 ]
 
-const DEFAULT_APPLICATIONS = [
+// A season as large as a real one: 78 open jobs, none open for more than 50 days, and 14 that have closed
+const MORE_ROLES = [
+  ...FIRST_JOBS,
+  { title: 'Business Analyst', skills: skills('SQL', 'Power BI'), salary: 950000, minimumCgpa: 7, description: 'Turn business questions into clear reports.' },
+  { title: 'C++ Developer', skills: skills('C++', 'Data Structures'), salary: 1550000, minimumCgpa: 7, description: 'Write fast code for devices and engines.' },
+  { title: 'AWS Engineer', skills: skills('AWS', 'Linux'), salary: 1650000, minimumCgpa: 7.5, description: 'Run and secure services on AWS.' },
+  { title: 'Graduate Trainee', skills: [], salary: 600000, minimumCgpa: 6.5, description: 'Six months of training, then a place in one of the teams.' },
+  { title: 'Data Engineer', skills: skills('Python', 'SQL'), salary: 1400000, minimumCgpa: 7.5, description: 'Build the pipelines that feed reports and models.' },
+  { title: 'Frontend Intern', skills: skills('JavaScript'), salary: 360000, minimumCgpa: 6.5, jobType: 'INTERNSHIP', description: 'Build small features with a mentor.' },
+  { title: 'Network Engineer', skills: skills('Networking'), salary: 900000, minimumCgpa: 6.5, description: 'Keep offices and data centres connected.' },
+]
+const moreJob = (n, id, company, deadline) => {
+  const role = MORE_ROLES[(n * 5) % MORE_ROLES.length]
+  return { jobType: 'FULL_TIME', ...role, id, companyId: company.id, company, location: company.location, experienceRequired: '0-1 years', deadline }
+}
+const DEFAULT_JOBS = [
+  ...FIRST_JOBS,
+  ...Array.from({ length: 63 }, (_, n) => moreJob(n, 16 + n, DEFAULT_COMPANIES[3 + (n % 9)], dateIn(1 + ((n * 11) % 50)))),
+  ...Array.from({ length: 14 }, (_, n) => moreJob(n + 2, 79 + n, DEFAULT_COMPANIES[n % 12], dateIn(-2 - n * 3))),
+]
+
+const FIRST_APPLICATIONS = [
   {
     id: 1,
     studentId: 1,
@@ -372,7 +430,7 @@ const DEFAULT_APPLICATIONS = [
     jobId: 1,
     job: DEFAULT_JOBS[0],
     status: 'SELECTED',
-    appliedAt: '2026-08-15T10:30:00',
+    appliedAt: `${dateIn(-6)}T10:30:00`,
   },
   {
     id: 2,
@@ -381,7 +439,7 @@ const DEFAULT_APPLICATIONS = [
     jobId: 3,
     job: DEFAULT_JOBS[2],
     status: 'SHORTLISTED',
-    appliedAt: '2026-08-10T14:15:00',
+    appliedAt: `${dateIn(-9)}T10:30:00`,
   },
   {
     id: 3,
@@ -390,7 +448,7 @@ const DEFAULT_APPLICATIONS = [
     jobId: 10,
     job: DEFAULT_JOBS[9],
     status: 'SELECTED',
-    appliedAt: '2026-08-12T09:00:00',
+    appliedAt: `${dateIn(-4)}T10:30:00`,
   },
   {
     id: 4,
@@ -399,7 +457,7 @@ const DEFAULT_APPLICATIONS = [
     jobId: 4,
     job: DEFAULT_JOBS[3],
     status: 'PENDING',
-    appliedAt: '2026-08-14T16:00:00',
+    appliedAt: `${dateIn(-3)}T10:30:00`,
   },
   {
     id: 5,
@@ -408,7 +466,7 @@ const DEFAULT_APPLICATIONS = [
     jobId: 14,
     job: DEFAULT_JOBS[13],
     status: 'SHORTLISTED',
-    appliedAt: '2026-08-16T11:00:00',
+    appliedAt: `${dateIn(-5)}T10:30:00`,
   },
   {
     id: 6,
@@ -417,8 +475,34 @@ const DEFAULT_APPLICATIONS = [
     jobId: 2,
     job: DEFAULT_JOBS[1],
     status: 'PENDING',
-    appliedAt: '2026-08-16T12:30:00',
+    appliedAt: `${dateIn(-2)}T10:30:00`,
   },
+]
+
+const RESULTS = { open: ['PENDING', 'PENDING', 'SHORTLISTED', 'PENDING', 'REJECTED'], closed: ['REJECTED', 'SELECTED', 'REJECTED', 'SHORTLISTED'] }
+const DEFAULT_APPLICATIONS = [
+  ...FIRST_APPLICATIONS,
+  ...DEFAULT_JOBS.flatMap((job) =>
+    DEFAULT_STUDENTS.filter(
+      (s) =>
+        (job.id * 7 + s.id * 3) % 5 < 2 &&
+        s.cgpa >= job.minimumCgpa &&
+        job.skills.every((k) => s.skills.some((own) => own.id === k.id)) &&
+        !FIRST_APPLICATIONS.some((a) => a.jobId === job.id && a.studentId === s.id)
+    ).map((student) => ({ student, job }))
+  ).map(({ student, job }, i) => {
+    const closed = job.deadline < dateIn(0)
+    const results = closed ? RESULTS.closed : RESULTS.open
+    return {
+      id: 7 + i,
+      studentId: student.id,
+      student,
+      jobId: job.id,
+      job,
+      status: results[i % results.length],
+      appliedAt: `${dateIn(closed ? -45 - (i % 9) : -1 - (i % 12))}T09:00:00`,
+    }
+  }),
 ]
 
 function getFromStorage(key, fallback) {
@@ -442,10 +526,10 @@ function saveToStorage(key, data) {
   }
 }
 
-/** A sample student for visitors who want to look around without an account. */
 /** Shown on the page, so people can try the second step of a login without a phone. */
 export const SAMPLE_CODE = '246810'
 
+/** A sample student for visitors who want to look around without an account. */
 export const SAMPLE_STUDENT_SESSION = { id: 6, name: 'Tara (Student)', email: 'tara@example.com', role: 'STUDENT', token: 'demo-6' }
 
 /** One sample account for every login page. */
