@@ -1,18 +1,19 @@
 -- Exact Production Dataset matching MySQL Workbench
 
 -- 1. Users (Total 10 Authorized Accounts)
+-- Locked until the backend starts with ADMIN_PASSWORD and DEMO_PASSWORD set
 INSERT INTO users (id, name, email, password, role) VALUES
-(1, 'Chakri (Admin)', 'chakri@gmail.com', '$2a$10$pjLM9HfBOSfuopw3Ccr.QOf1Kifl6ngfB80C94vWocb6pz46H3.6e', 'ADMIN'),
-(2, 'Rohan', 'rohan@example.com', '$2a$10$CoM8de40Sf9x2qWhY.yonO7xLKobDr/ubsGL.BBL5Y51CqQYm.da6', 'COMPANY'),
-(3, 'Vikram', 'vikram@example.com', '$2a$10$uEVawHy37beegIbYVK0WHOcyfa8QVvS3yGizqrObiNO1GeyCVQx9G', 'COMPANY'),
-(4, 'Leela', 'leela@example.com', '$2a$10$i6dYPYYixpqvAZ597go8ouwIkASvW8uJqn.VBNWzyUAT5ZvYy3KG6', 'COMPANY'),
-(5, 'Diya', 'diya@example.com', '$2a$10$7UkRmszFEXWEwuVXHOCglOjhe5AP.q/XGXBlBNgLJI3SwlRepgFU2', 'STUDENT'),
-(6, 'Tara', 'tara@example.com', '$2a$10$CkaBGJyO7hSMxzu5YHawE.3mVotin8jQqc9W7mx/NyihOpZU/NMMe', 'STUDENT'),
-(7, 'Ishan', 'ishan@example.com', '$2a$10$F0/52ZPykuG5MiaI2nJ51O9SW6baAIJmEjqpVsRzIFaY6XQOMut9W', 'STUDENT'),
-(8, 'Kabir', 'kabir@example.com', '$2a$10$VWCafsKRkunSmmwd3uBuQuvEUPX9RT2tbiaf/eRQrROS4TJKkZIyq', 'STUDENT'),
-(9, 'Meera', 'meera@example.com', '$2a$10$./Mzpoh/SkevO7y.YqBuV.SFXTL0FpvFCYEd1kANbmzTqKZzTMbY6', 'STUDENT'),
-(10, 'Chakri (Admin)', 'kcr1606137@gmail.com', '$2a$10$pjLM9HfBOSfuopw3Ccr.QOf1Kifl6ngfB80C94vWocb6pz46H3.6e', 'ADMIN')
-ON DUPLICATE KEY UPDATE name=VALUES(name), password=VALUES(password), role=VALUES(role);
+(1, 'Chakri (Admin)', 'chakri@gmail.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'ADMIN'),
+(2, 'Rohan', 'rohan@example.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'COMPANY'),
+(3, 'Vikram', 'vikram@example.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'COMPANY'),
+(4, 'Leela', 'leela@example.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'COMPANY'),
+(5, 'Diya', 'diya@example.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'STUDENT'),
+(6, 'Tara', 'tara@example.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'STUDENT'),
+(7, 'Ishan', 'ishan@example.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'STUDENT'),
+(8, 'Kabir', 'kabir@example.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'STUDENT'),
+(9, 'Meera', 'meera@example.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'STUDENT'),
+(10, 'Chakri (Admin)', 'kcr1606137@gmail.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'ADMIN')
+ON DUPLICATE KEY UPDATE name=VALUES(name), role=VALUES(role);
 
 -- 2. Students
 INSERT INTO students (id, user_id, college, degree, branch, graduation_year, cgpa, phone, resume_url) VALUES

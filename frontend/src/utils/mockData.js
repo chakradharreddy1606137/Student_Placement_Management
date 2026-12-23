@@ -8,37 +8,21 @@ const STORAGE_KEYS = {
   APPLICATIONS: 'spm_clean_production_v1_applications',
 }
 
-const DEFAULT_USERS = [
-  { id: 1, name: 'Chakri (Admin)', email: 'chakri@gmail.com', password: 'chakri123', role: 'ADMIN', token: 'demo-admin-jwt-token' },
-  { id: 2, name: 'Rohan (Microsoft)', email: 'rohan@example.com', password: 'rohan123', role: 'COMPANY', token: 'demo-rohan-jwt-token' },
-  { id: 3, name: 'Vikram (Perficient)', email: 'vikram@example.com', password: 'vikram123', role: 'COMPANY', token: 'demo-vikram-jwt-token' },
-  { id: 4, name: 'Leela (Accenture)', email: 'leela@example.com', password: 'leela123', role: 'COMPANY', token: 'demo-leela-jwt-token' },
-  { id: 5, name: 'Diya (Student)', email: 'diya@example.com', password: 'diya123', role: 'STUDENT', token: 'demo-diya-jwt-token' },
-  { id: 6, name: 'Tara (Student)', email: 'tara@example.com', password: 'tara123', role: 'STUDENT', token: 'demo-tara-jwt-token' },
-  { id: 7, name: 'Ishan (Student)', email: 'ishan@example.com', password: 'ishan123', role: 'STUDENT', token: 'demo-ishan-jwt-token' },
-  { id: 8, name: 'Kabir (Student)', email: 'kabir@example.com', password: 'kabir123', role: 'STUDENT', token: 'demo-kabir-jwt-token' },
-  { id: 9, name: 'Meera (Student)', email: 'meera@example.com', password: 'meera123', role: 'STUDENT', token: 'demo-meera-jwt-token' },
-  { id: 10, name: 'Chakri (Admin)', email: 'kcr1606137@gmail.com', password: 'chakri123', role: 'ADMIN', token: 'demo-admin-token-2' },
-]
+// Only for the in-browser demo data; it is public and must never be used on a real backend
+const DEMO_PASSWORD = 'demo-only'
 
-export const PORTAL_CREDENTIALS = {
-  ADMIN: [
-    { name: 'Chakri (Admin)', email: 'chakri@gmail.com', password: 'chakri123', role: 'ADMIN' },
-    { name: 'Chakri (Admin)', email: 'kcr1606137@gmail.com', password: 'chakri123', role: 'ADMIN' },
-  ],
-  COMPANY: [
-    { name: 'Rohan (Microsoft)', email: 'rohan@example.com', password: 'rohan123', company: 'Microsoft', role: 'COMPANY' },
-    { name: 'Vikram (Perficient)', email: 'vikram@example.com', password: 'vikram123', company: 'Perficient', role: 'COMPANY' },
-    { name: 'Leela (Accenture)', email: 'leela@example.com', password: 'leela123', company: 'Accenture', role: 'COMPANY' },
-  ],
-  STUDENT: [
-    { name: 'Tara', email: 'tara@example.com', password: 'tara123', college: 'Sample Institute of Technology', branch: 'CSE', role: 'STUDENT' },
-    { name: 'Kabir', email: 'kabir@example.com', password: 'kabir123', college: 'Sample Engineering College', branch: 'ECE', role: 'STUDENT' },
-    { name: 'Ishan', email: 'ishan@example.com', password: 'ishan123', college: 'Sample College of Engineering', branch: 'ECE', role: 'STUDENT' },
-    { name: 'Meera', email: 'meera@example.com', password: 'meera123', college: 'Sample Technical University', branch: 'CSE', role: 'STUDENT' },
-    { name: 'Diya', email: 'diya@example.com', password: 'diya123', college: 'Sample Institute of Technology', branch: 'CSE', role: 'STUDENT' },
-  ],
-}
+const DEFAULT_USERS = [
+  { id: 1, name: 'Chakri (Admin)', email: 'chakri@gmail.com', password: DEMO_PASSWORD, role: 'ADMIN', token: 'demo-admin-jwt-token' },
+  { id: 2, name: 'Rohan (Microsoft)', email: 'rohan@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-rohan-jwt-token' },
+  { id: 3, name: 'Vikram (Perficient)', email: 'vikram@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-vikram-jwt-token' },
+  { id: 4, name: 'Leela (Accenture)', email: 'leela@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-leela-jwt-token' },
+  { id: 5, name: 'Diya (Student)', email: 'diya@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-diya-jwt-token' },
+  { id: 6, name: 'Tara (Student)', email: 'tara@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-tara-jwt-token' },
+  { id: 7, name: 'Ishan (Student)', email: 'ishan@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-ishan-jwt-token' },
+  { id: 8, name: 'Kabir (Student)', email: 'kabir@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-kabir-jwt-token' },
+  { id: 9, name: 'Meera (Student)', email: 'meera@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-meera-jwt-token' },
+  { id: 10, name: 'Chakri (Admin)', email: 'kcr1606137@gmail.com', password: DEMO_PASSWORD, role: 'ADMIN', token: 'demo-admin-token-2' },
+]
 
 const DEFAULT_STUDENTS = [
   {
