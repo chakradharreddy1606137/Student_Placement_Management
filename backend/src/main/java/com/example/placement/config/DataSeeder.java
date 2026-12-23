@@ -3,14 +3,18 @@ package com.example.placement.config;
 import com.example.placement.model.*;
 import com.example.placement.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+// Must run before PasswordAutoEncoderRunner, which creates the same users without profiles
 @Component
+@Order(1)
 public class DataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;
@@ -35,6 +39,7 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     @Override
+    @Transactional
     public void run(String... args) throws Exception {
         // 1. ADMINS (Chakri)
         if (userRepository.findByEmail("chakri@gmail.com").isEmpty()) {
@@ -62,7 +67,7 @@ public class DataSeeder implements CommandLineRunner {
         System.out.println("[DataSeeder] Initializing MySQL database with primary placement dataset...");
 
         // 2. COMPANY RECRUITERS (Rohan, Vikram, Leela)
-        User rohanUser = new User();
+        User rohanUser = userRepository.findByEmail("rohan@example.com").orElseGet(User::new);
         rohanUser.setName("Rohan (Microsoft Recruiter)");
         rohanUser.setEmail("rohan@example.com");
         rohanUser.setPassword(passwordEncoder.encode("rohan123"));
@@ -77,7 +82,7 @@ public class DataSeeder implements CommandLineRunner {
         microsoftCompany.setWebsite("https://www.microsoft.com/en-in/");
         companyRepository.save(microsoftCompany);
 
-        User vikramUser = new User();
+        User vikramUser = userRepository.findByEmail("vikram@example.com").orElseGet(User::new);
         vikramUser.setName("Vikram (Perficient Recruiter)");
         vikramUser.setEmail("vikram@example.com");
         vikramUser.setPassword(passwordEncoder.encode("vikram123"));
@@ -92,7 +97,7 @@ public class DataSeeder implements CommandLineRunner {
         perficientCompany.setWebsite("https://www.perficient.com/");
         companyRepository.save(perficientCompany);
 
-        User leelaUser = new User();
+        User leelaUser = userRepository.findByEmail("leela@example.com").orElseGet(User::new);
         leelaUser.setName("Leela (Accenture Recruiter)");
         leelaUser.setEmail("leela@example.com");
         leelaUser.setPassword(passwordEncoder.encode("leela123"));
@@ -190,7 +195,7 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void createStudent(String name, String email, String password, String college, String degree, String branch, int graduationYear, String cgpa, String phone, String resumeUrl) {
-        User user = new User();
+        User user = userRepository.findByEmail(email).orElseGet(User::new);
         user.setName(name);
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(password));

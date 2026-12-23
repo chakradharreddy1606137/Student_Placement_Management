@@ -24,7 +24,7 @@ public class Company {
     @Column(name = "company_name", nullable = false, length = 150)
     private String companyName;
 
-    @Column
+    @Column(columnDefinition = "TEXT")
     private String description;
 
     @Column

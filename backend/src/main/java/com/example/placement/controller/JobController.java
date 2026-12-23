@@ -22,6 +22,13 @@ public class JobController {
     @PostMapping
     public ResponseEntity<Job> createJob(@RequestBody Job job, Authentication authentication) {
         String email = authentication != null ? authentication.getName() : null;
+        // Always create: a client-supplied id would overwrite an existing job
+        job.setId(null);
+        if (authentication != null
+                && authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_COMPANY"))) {
+            // Companies can only post as themselves; the service resolves the company from the caller
+            job.setCompany(null);
+        }
         Job created = jobService.saveJob(job, email);
         return ResponseEntity.ok(created);
     }

@@ -191,6 +191,7 @@ const JobApplications = () => {
                       style={{ padding: '6px 10px', fontSize: '13px' }}
                     >
                       <option value="PENDING">PENDING</option>
+                      <option value="SHORTLISTED">SHORTLISTED</option>
                       <option value="SELECTED">SELECTED</option>
                       <option value="REJECTED">REJECTED</option>
                     </select>

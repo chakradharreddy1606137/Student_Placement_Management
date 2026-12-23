@@ -25,6 +25,13 @@ public class ApplicationController {
     @PostMapping
     public ResponseEntity<Application> createApplication(@RequestBody Application application, Authentication authentication) {
         String email = authentication != null ? authentication.getName() : null;
+        // Always create: a client-supplied id would overwrite an existing application
+        application.setId(null);
+        if (authentication != null
+                && authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_STUDENT"))) {
+            // Students can only apply as themselves; the service resolves the student from the caller
+            application.setStudent(null);
+        }
         Application savedApplication = applicationService.saveApplication(application, email);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedApplication);
     }
@@ -61,10 +68,24 @@ public class ApplicationController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Application> getApplicationById(@PathVariable Long id) {
-        return applicationService.getApplicationById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<Application> getApplicationById(@PathVariable Long id, Authentication authentication) {
+        var application = applicationService.getApplicationById(id);
+        if (application.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        boolean isAdmin = authentication != null
+                && authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        if (!isAdmin && !isOwnedByCaller(application.get(), authentication)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        return ResponseEntity.ok(application.get());
+    }
+
+    private boolean isOwnedByCaller(Application application, Authentication authentication) {
+        var job = application.getJob();
+        var companyUser = job != null && job.getCompany() != null ? job.getCompany().getUser() : null;
+        return authentication != null && companyUser != null
+                && authentication.getName().equalsIgnoreCase(companyUser.getEmail());
     }
 
     @PatchMapping("/{id}/status")
@@ -86,7 +107,7 @@ public class ApplicationController {
         boolean isAdmin = authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
         String companyEmail = isAdmin ? null : authentication.getName();
         try {
-            Application updated = applicationService.updateApplicationStatus(id, status.toUpperCase(), companyEmail);
+            Application updated = applicationService.updateApplicationStatus(id, status.trim().toUpperCase(), companyEmail);
             return ResponseEntity.ok(updated);
         } catch (org.springframework.security.access.AccessDeniedException ex) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", ex.getMessage()));
