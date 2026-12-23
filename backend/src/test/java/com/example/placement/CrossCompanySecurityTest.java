@@ -208,7 +208,7 @@ public class CrossCompanySecurityTest {
         );
 
         applicationService = new ApplicationService(applicationRepository, studentRepository, jobRepository);
-        jobService = new JobService(jobRepository, applicationRepository, companyRepository);
+        jobService = new JobService(jobRepository, applicationRepository, companyRepository, null);
 
         applicationController = new ApplicationController(applicationService);
         jobController = new JobController(jobService);

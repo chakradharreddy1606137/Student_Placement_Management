@@ -99,7 +99,7 @@ public class StudentAuthorizationTest {
             }
         };
 
-        jobService = new JobService(null, null, null) {
+        jobService = new JobService(null, null, null, null) {
             @Override
             public List<Job> getAllJobs() {
                 return List.of(new Job());

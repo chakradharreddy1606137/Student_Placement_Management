@@ -113,6 +113,11 @@ const JobDetails = () => {
           </div>
 
           <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
+            <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>SKILLS NEEDED</p>
+            <h4 style={{ margin: 0, color: '#f8fafc' }}>{(job.skills || []).map((s) => s.name).sort().join(', ') || 'None'}</h4>
+          </div>
+
+          <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
             <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>EXPERIENCE</p>
             <h4 style={{ margin: 0, color: '#f8fafc' }}>⏱️ {experience}</h4>
           </div>

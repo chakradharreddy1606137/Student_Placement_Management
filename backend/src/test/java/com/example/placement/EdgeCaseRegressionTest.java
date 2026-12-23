@@ -90,7 +90,7 @@ public class EdgeCaseRegressionTest {
                 "existsByStudentIdAndJobId", args -> false,
                 "save", args -> args[0]));
 
-        jobController = new JobController(new JobService(jobs, applications, companies));
+        jobController = new JobController(new JobService(jobs, applications, companies, null));
         applicationController = new ApplicationController(new ApplicationService(applications, students, jobs));
         companyService = new CompanyService(companies, jobs, applications);
     }

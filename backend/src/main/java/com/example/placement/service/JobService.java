@@ -2,9 +2,11 @@ package com.example.placement.service;
 
 import com.example.placement.model.Company;
 import com.example.placement.model.Job;
+import com.example.placement.model.Skill;
 import com.example.placement.repository.ApplicationRepository;
 import com.example.placement.repository.CompanyRepository;
 import com.example.placement.repository.JobRepository;
+import com.example.placement.repository.SkillRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,11 +23,13 @@ public class JobService {
     private final JobRepository jobRepository;
     private final ApplicationRepository applicationRepository;
     private final CompanyRepository companyRepository;
+    private final SkillRepository skillRepository;
 
-    public JobService(JobRepository jobRepository, ApplicationRepository applicationRepository, CompanyRepository companyRepository) {
+    public JobService(JobRepository jobRepository, ApplicationRepository applicationRepository, CompanyRepository companyRepository, SkillRepository skillRepository) {
         this.jobRepository = jobRepository;
         this.applicationRepository = applicationRepository;
         this.companyRepository = companyRepository;
+        this.skillRepository = skillRepository;
     }
 
     public Job saveJob(Job job) {
@@ -65,6 +69,10 @@ public class JobService {
             if (!companyRepository.existsById(job.getCompany().getId())) {
                 throw new IllegalArgumentException("Company not found with ID: " + job.getCompany().getId());
             }
+        }
+
+        if (job.getSkills() != null && !job.getSkills().isEmpty()) {
+            job.setSkills(skillRepository.require(job.getSkills().stream().map(Skill::getId).toList()));
         }
 
         return jobRepository.save(job);
