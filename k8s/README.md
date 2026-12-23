@@ -3,7 +3,7 @@
 | Need | How it is met |
 |---|---|
 | Many users | 3 to 8 copies; the autoscaler adds copies when they are busy |
-| A copy crashes | It is restarted, and the others keep answering |
+| A copy crashes | It is restarted, and the others keep answering. The website repeats the request it lost |
 | Share the traffic | The Service sends visitors only to copies that are ready |
 | Update without stopping | A new copy must be ready before an old one stops, and running requests finish first |
 
@@ -49,3 +49,8 @@ Publish the image with a **new tag**, change `newTag`, and run `kubectl apply -k
 ```
 kubectl -n placement rollout undo deployment/placement-backend
 ```
+
+## Test
+
+The **Cluster test** workflow (Actions tab, *Run workflow*) builds the image and tries all of this on a throwaway
+cluster: 1,000 students at once, a crash, a live update and growth to 8 copies.

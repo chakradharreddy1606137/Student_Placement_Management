@@ -1,0 +1,79 @@
+# Builds the backend image and tries it on a real, throwaway Kubernetes cluster
+name: Cluster test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'backend/**'
+      - 'k8s/**'
+      - '.github/workflows/cluster-test.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cluster-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: |
+          docker build -t placement-backend:1 backend
+          docker tag placement-backend:1 placement-backend:2
+
+      - name: Create a cluster with 2 worker machines
+        run: |
+          printf 'kind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nnodes:\n- role: control-plane\n- role: worker\n- role: worker\n' > kind.yaml
+          kind create cluster --config kind.yaml --wait 3m
+          kind load docker-image placement-backend:1 placement-backend:2
+          kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.7.2/components.yaml
+          kubectl -n kube-system patch deployment metrics-server --type=json \
+            -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+
+      - name: Start MySQL and the app
+        run: |
+          secret() { openssl rand -hex 24; }
+          DB=$(secret); ADMIN=$(secret); DEMO=$(secret)
+          for value in "$DB" "$ADMIN" "$DEMO"; do echo "::add-mask::$value"; done
+          echo "ADMIN_PASSWORD=$ADMIN" >> "$GITHUB_ENV"
+          echo "DEMO_PASSWORD=$DEMO" >> "$GITHUB_ENV"
+          docker run -d --name mysql --network kind -e MYSQL_ROOT_PASSWORD="$DB" -e MYSQL_DATABASE=placement_management mysql:8.0
+          for i in $(seq 60); do
+            docker exec -e MYSQL_PWD="$DB" mysql mysql -h127.0.0.1 -uroot -e 'select 1' placement_management >/dev/null 2>&1 && break
+            sleep 2
+          done
+          IP=$(docker inspect -f '{{.NetworkSettings.Networks.kind.IPAddress}}' mysql)
+          kubectl apply -f k8s/namespace.yaml
+          kubectl -n placement create secret generic placement-secrets \
+            --from-literal=DB_URL="jdbc:mysql://$IP:3306/placement_management?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" \
+            --from-literal=DB_USERNAME=root --from-literal=DB_PASSWORD="$DB" \
+            --from-literal=JWT_SECRET="$(secret)" --from-literal=ADMIN_PASSWORD="$ADMIN" --from-literal=DEMO_PASSWORD="$DEMO"
+          kubectl apply -k k8s
+          # The autoscaler needs a moment to raise the count from 1 to 3
+          for i in $(seq 90); do
+            [ "$(kubectl -n placement get deployment placement-backend -o jsonpath='{.status.readyReplicas}')" = 3 ] && break
+            sleep 5
+          done
+          kubectl -n placement get pods -o wide
+          [ "$(kubectl -n placement get deployment placement-backend -o jsonpath='{.status.readyReplicas}')" = 3 ]
+          kubectl -n placement patch service placement-backend -p '{"spec":{"type":"NodePort"}}'
+
+      - name: Test traffic, a crash, an update and growth
+        run: |
+          PORT=$(kubectl -n placement get service placement-backend -o jsonpath='{.spec.ports[0].nodePort}')
+          IP=$(docker inspect -f '{{.NetworkSettings.Networks.kind.IPAddress}}' kind-worker)
+          node k8s/test/cluster-test.mjs "http://$IP:$PORT"
+
+      - name: Show what happened
+        if: failure()
+        run: |
+          kubectl -n placement get pods,hpa -o wide
+          kubectl -n placement get events --sort-by=.lastTimestamp | tail -40
+          kubectl -n placement logs -l app=placement-backend --tail=60 --prefix
