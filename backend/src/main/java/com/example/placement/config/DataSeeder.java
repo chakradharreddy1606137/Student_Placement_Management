@@ -11,11 +11,19 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 // Must run before PasswordAutoEncoderRunner, which creates the same users without profiles
 @Component
 @Order(1)
 public class DataSeeder implements CommandLineRunner {
+
+    private static final List<String> STARTER_SKILLS = List.of("Java", "Spring Boot", "Python", "JavaScript", "React",
+            "SQL", "Data Structures", "Machine Learning", "Docker", "Kubernetes", "AWS", "Azure", "Linux", "Networking",
+            "Cybersecurity", "Selenium", "Flutter", "Figma", "Power BI", "C++");
 
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
@@ -23,19 +31,22 @@ public class DataSeeder implements CommandLineRunner {
     private final JobRepository jobRepository;
     private final ApplicationRepository applicationRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SkillRepository skillRepository;
 
     public DataSeeder(UserRepository userRepository,
                       StudentRepository studentRepository,
                       CompanyRepository companyRepository,
                       JobRepository jobRepository,
                       ApplicationRepository applicationRepository,
-                      PasswordEncoder passwordEncoder) {
+                      PasswordEncoder passwordEncoder,
+                      SkillRepository skillRepository) {
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.companyRepository = companyRepository;
         this.jobRepository = jobRepository;
         this.applicationRepository = applicationRepository;
         this.passwordEncoder = passwordEncoder;
+        this.skillRepository = skillRepository;
     }
 
     @Override
@@ -58,6 +69,15 @@ public class DataSeeder implements CommandLineRunner {
             admin2.setPassword(unusablePassword());
             admin2.setRole("ADMIN");
             userRepository.save(admin2);
+        }
+
+        // Without a list, nobody could pick a skill. Admins can add more.
+        if (skillRepository.count() == 0) {
+            skillRepository.saveAll(STARTER_SKILLS.stream().map(name -> {
+                Skill skill = new Skill();
+                skill.setName(name);
+                return skill;
+            }).toList());
         }
 
         if (companyRepository.findByUserEmail("rohan@example.com").isPresent()) {
@@ -112,12 +132,12 @@ public class DataSeeder implements CommandLineRunner {
         accentureCompany.setWebsite("https://www.accenture.com/in-en");
         companyRepository.save(accentureCompany);
 
-        // 3. STUDENTS (Exact records from MySQL Workbench)
-        createStudent("Tara", "tara@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "8.50", "9000000001", "https://example.com/resume");
-        createStudent("Kabir", "kabir@example.com", "Sample Engineering College", "B.Tech", "ECE", 2026, "7.15", "9000000002", "https://example.com/resume");
-        createStudent("Ishan", "ishan@example.com", "Sample College of Engineering", "B.Tech", "ECE", 2026, "8.29", "9000000003", "https://example.com/resume");
-        createStudent("Meera", "meera@example.com", "Sample Technical University", "BTech", "CSE", 2026, "7.50", "9000000004", "https://example.com/resume");
-        createStudent("Diya", "diya@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "9.00", "9000000005", "https://example.com/resume");
+        // 3. STUDENTS with made-up phone numbers
+        createStudent("Tara", "tara@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
+        createStudent("Kabir", "kabir@example.com", "Sample Engineering College", "B.Tech", "ECE", 2026, "7.15", "9000000002", "https://example.com/resume", "Python", "Linux");
+        createStudent("Ishan", "ishan@example.com", "Sample College of Engineering", "B.Tech", "ECE", 2026, "8.29", "9000000003", "https://example.com/resume", "Python", "AWS", "Docker");
+        createStudent("Meera", "meera@example.com", "Sample Technical University", "BTech", "CSE", 2026, "7.50", "9000000004", "https://example.com/resume", "JavaScript", "Figma");
+        createStudent("Diya", "diya@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "9.00", "9000000005", "https://example.com/resume", "Java", "Spring Boot", "React");
 
         // 4. JOBS
         Job job1 = new Job();
@@ -131,6 +151,7 @@ public class DataSeeder implements CommandLineRunner {
         job1.setExperienceRequired("Fresher (2026 Batch)");
         job1.setDeadline(LocalDate.now().plusMonths(3));
         job1.setCreatedAt(LocalDateTime.now());
+        job1.setSkills(skills("Java", "Spring Boot", "React"));
         jobRepository.save(job1);
 
         Job job2 = new Job();
@@ -144,6 +165,7 @@ public class DataSeeder implements CommandLineRunner {
         job2.setExperienceRequired("Fresher");
         job2.setDeadline(LocalDate.now().plusMonths(4));
         job2.setCreatedAt(LocalDateTime.now());
+        job2.setSkills(skills("Azure", "Networking"));
         jobRepository.save(job2);
 
         Job job3 = new Job();
@@ -157,6 +179,7 @@ public class DataSeeder implements CommandLineRunner {
         job3.setExperienceRequired("0-1 Year");
         job3.setDeadline(LocalDate.now().plusMonths(2));
         job3.setCreatedAt(LocalDateTime.now());
+        job3.setSkills(skills("AWS", "Docker"));
         jobRepository.save(job3);
 
         // 5. APPLICATIONS
@@ -199,7 +222,7 @@ public class DataSeeder implements CommandLineRunner {
         return passwordEncoder.encode(java.util.UUID.randomUUID().toString());
     }
 
-    private void createStudent(String name, String email, String college, String degree, String branch, int graduationYear, String cgpa, String phone, String resumeUrl) {
+    private void createStudent(String name, String email, String college, String degree, String branch, int graduationYear, String cgpa, String phone, String resumeUrl, String... skillNames) {
         User user = userRepository.findByEmail(email).orElseGet(User::new);
         user.setName(name);
         user.setEmail(email);
@@ -216,6 +239,19 @@ public class DataSeeder implements CommandLineRunner {
         student.setCgpa(new BigDecimal(cgpa));
         student.setPhone(phone);
         student.setResumeUrl(resumeUrl);
+        student.setSkills(skills(skillNames));
         studentRepository.save(student);
+    }
+
+    /** The named skills that exist; an admin may have replaced the starter list. */
+    private Set<Skill> skills(String... names) {
+        Set<String> wanted = new HashSet<>(Arrays.asList(names));
+        Set<Skill> found = new HashSet<>();
+        for (Skill skill : skillRepository.findAll()) {
+            if (wanted.contains(skill.getName())) {
+                found.add(skill);
+            }
+        }
+        return found;
     }
 }

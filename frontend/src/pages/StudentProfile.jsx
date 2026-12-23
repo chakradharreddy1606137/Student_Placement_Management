@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { DashboardLayout } from '../components/Dashboard'
+import SkillPicker from '../components/SkillPicker'
 import StudentFields from '../components/StudentFields'
 import axiosInstance from '../utils/axiosInstance'
 import { STUDENT_LINKS, toFormValues, toProfileRequest } from '../utils/studentProfile'
 import useDashboardData from '../utils/useDashboardData'
 
-const URLS = ['/api/students/me', '/api/applications/my']
+const URLS = ['/api/students/me', '/api/applications/my', '/api/skills']
 
 const StudentProfile = () => {
   const state = useDashboardData(URLS)
@@ -15,7 +16,7 @@ const StudentProfile = () => {
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
 
-  const [loaded, applications] = state.data || [null, []]
+  const [loaded, applications, skills] = state.data || [null, [], []]
   const student = saved || loaded
 
   const startEditing = () => {
@@ -51,6 +52,7 @@ const StudentProfile = () => {
         ['Graduation year', student.graduationYear],
         ['CGPA', student.cgpa],
         ['Phone number', student.phone],
+        ['Skills', (student.skills || []).map((s) => s.name).sort().join(', ')],
       ]
     : []
 
@@ -81,6 +83,18 @@ const StudentProfile = () => {
               values={values}
               onChange={(name, value) => setValues((prev) => ({ ...prev, [name]: value }))}
               cgpaLocked={applications.length > 0 && student.cgpa != null}
+            />
+            <SkillPicker
+              legend="Skills"
+              hint="Recruiters see this list and may test you on it, so choose only what you can show."
+              skills={skills}
+              selected={new Set(values.skillIds)}
+              onToggle={(id) =>
+                setValues((prev) => ({
+                  ...prev,
+                  skillIds: prev.skillIds.includes(id) ? prev.skillIds.filter((s) => s !== id) : [...prev.skillIds, id],
+                }))
+              }
             />
             {error && (
               <p className="form-error" role="alert">

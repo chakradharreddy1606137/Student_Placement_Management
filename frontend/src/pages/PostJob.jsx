@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import SkillPicker from '../components/SkillPicker';
 import axiosInstance from '../utils/axiosInstance';
 
 const PostJob = () => {
@@ -14,9 +15,16 @@ const PostJob = () => {
     deadline: '',
   });
 
+  const [skills, setSkills] = useState([]);
+  const [skillIds, setSkillIds] = useState([]);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    // A job can still be posted without the list
+    axiosInstance.get('/api/skills').then((res) => setSkills(res.data)).catch(() => {});
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -63,6 +71,7 @@ const PostJob = () => {
         minimumCgpa: formData.minCgpa ? Number(formData.minCgpa) : null,
         experienceRequired: formData.experienceRequired,
         deadline: formData.deadline || null,
+        skills: skillIds.map((id) => ({ id })),
       };
 
       await axiosInstance.post('/api/jobs', jobPayload);
@@ -111,6 +120,7 @@ const PostJob = () => {
             <button
               onClick={() => {
                 setSubmitted(false);
+                setSkillIds([]);
                 setFormData({
                   title: '',
                   description: '',
@@ -244,6 +254,16 @@ const PostJob = () => {
               style={{ width: '100%' }}
             />
           </div>
+
+          {skills.length > 0 && (
+            <SkillPicker
+              legend="Skills a student must have"
+              hint="Only students with all of these can apply, so choose the few that really matter."
+              skills={skills}
+              selected={new Set(skillIds)}
+              onToggle={(id) => setSkillIds((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]))}
+            />
+          )}
 
           <button type="submit" disabled={loading} style={{ marginRight: '10px' }}>
             {loading ? 'Posting...' : 'Post Job'}
