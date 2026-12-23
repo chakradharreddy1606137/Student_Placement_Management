@@ -29,6 +29,14 @@ public class CompanyController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PutMapping("/me")
+    public ResponseEntity<Company> updateCurrentCompany(@RequestBody Company details, Authentication authentication) {
+        if (authentication == null) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        return ResponseEntity.ok(companyService.updateProfile(authentication.getName(), details));
+    }
+
     @PostMapping
     public Company createCompany(@RequestBody Company company) {
         return companyService.saveCompany(company);

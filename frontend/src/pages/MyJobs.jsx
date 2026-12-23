@@ -23,13 +23,11 @@ const MyJobs = () => {
           const myJobs = allJobs.filter(
             (job) =>
               job.company?.user?.id === currentUserId ||
-              job.company?.user?.email?.toLowerCase() === currentUserEmail ||
-              job.company?.id === currentUserId ||
-              job.companyId === currentUserId
+              job.company?.user?.email?.toLowerCase() === currentUserEmail
           );
-          setJobs(myJobs.length > 0 ? myJobs : allJobs);
+          setJobs(myJobs);
         } else {
-          setJobs(allJobs);
+          setJobs([]);
         }
       } catch (err) {
         setError('Failed to load your jobs.');

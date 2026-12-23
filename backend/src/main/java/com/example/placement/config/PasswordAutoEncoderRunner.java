@@ -3,6 +3,7 @@ package com.example.placement.config;
 import com.example.placement.model.User;
 import com.example.placement.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -13,6 +14,7 @@ import java.util.List;
  * and encodes them using BCrypt so login works seamlessly.
  */
 @Component
+@Order(2)
 public class PasswordAutoEncoderRunner implements CommandLineRunner {
 
     private final UserRepository userRepository;

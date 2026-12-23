@@ -44,15 +44,8 @@ const PostJob = () => {
         return;
       }
 
-      // Strict company identity lookup: find company associated with logged-in user
-      const companiesRes = await axiosInstance.get('/api/companies');
-      const myCompany =
-        companiesRes.data.find(
-          (c) =>
-            c.user?.id === currentUserId ||
-            c.user?.email?.toLowerCase() === currentUserEmail ||
-            c.id === currentUserId
-        ) || companiesRes.data[0];
+      // Look up the company that belongs to the logged-in user
+      const { data: myCompany } = await axiosInstance.get('/api/companies/me');
 
       if (!myCompany || !myCompany.id) {
         setError('No associated Company profile found for your account. Please create or update your profile first.');
@@ -75,6 +68,10 @@ const PostJob = () => {
       await axiosInstance.post('/api/jobs', jobPayload);
       setSubmitted(true);
     } catch (err) {
+      if (err.response?.status === 404) {
+        setError('No company profile is linked to your account. Please contact the admin.');
+        return;
+      }
       const backendError =
         err.response?.data?.message ||
         err.response?.data?.error ||

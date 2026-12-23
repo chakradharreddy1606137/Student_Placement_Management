@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -46,6 +47,10 @@ public class JobService {
             if (minCgpa.compareTo(BigDecimal.ZERO) < 0 || minCgpa.compareTo(BigDecimal.valueOf(10.0)) > 0) {
                 throw new IllegalArgumentException("Minimum CGPA must be between 0.0 and 10.0");
             }
+        }
+
+        if (job.getDeadline() != null && job.getDeadline().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Deadline cannot be in the past");
         }
 
         if (job.getCompany() == null && callerEmail != null && companyRepository != null) {
