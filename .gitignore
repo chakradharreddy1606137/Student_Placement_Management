@@ -44,3 +44,4 @@ application-prod.properties
 # =========================
 placement-frontend/
 Student-Placement-Management/
+k8s/secrets.env

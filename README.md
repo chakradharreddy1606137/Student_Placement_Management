@@ -149,7 +149,7 @@ Authentication is handled via **JWT (JSON Web Tokens)**, with every API endpoint
 ### Account protection
 
 - Sign-up needs a code sent by email (when an email server is set up). Codes work for 10 minutes, once, with 5 tries.
-- 5 wrong passwords from one device, or 30 for one account, mean a 15-minute wait. These counts are kept in memory.
+- 5 wrong passwords from one device, or 30 for one account, mean a 15-minute wait. All copies of the app share these counts.
 - **Security** page (all roles): change password, and optional 2-step verification with an authenticator app and 8 recovery codes.
 - Changing or resetting a password logs out all other devices.
 - An admin can turn off 2-step verification for a student who lost their phone (Manage Students).

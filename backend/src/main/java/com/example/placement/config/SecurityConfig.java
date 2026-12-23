@@ -60,7 +60,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                 // Public Health and Status Endpoints
-                .requestMatchers("/", "/api/health", "/api/status").permitAll()
+                .requestMatchers("/", "/api/health", "/api/status", "/actuator/health/**").permitAll()
 
                 // Public Auth Endpoints
                 .requestMatchers("/api/auth/**").permitAll()
