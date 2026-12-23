@@ -32,7 +32,7 @@ public class Job {
     @Column(nullable = false, length = 150)
     private String title;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(length = 65535)
     private String description;
 
     @Column

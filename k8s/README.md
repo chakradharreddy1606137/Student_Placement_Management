@@ -53,4 +53,4 @@ kubectl -n placement rollout undo deployment/placement-backend
 ## Test
 
 The **Cluster test** workflow (Actions tab, *Run workflow*) builds the image and tries all of this on a throwaway
-cluster: 1,000 students at once, a crash, a live update and growth to 8 copies.
+cluster: 1,000 students, a crash, a live update and growth to 8 copies.
