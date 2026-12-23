@@ -7,6 +7,7 @@ import com.example.placement.dto.StudentProfileRequest;
 import com.example.placement.model.Student;
 import com.example.placement.model.User;
 import com.example.placement.repository.ApplicationRepository;
+import com.example.placement.repository.SkillRepository;
 import com.example.placement.repository.StudentRepository;
 import com.example.placement.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -34,17 +35,20 @@ public class StudentAccountService {
     private final ApplicationRepository applicationRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final SkillRepository skillRepository;
 
     public StudentAccountService(UserRepository userRepository,
                                  StudentRepository studentRepository,
                                  ApplicationRepository applicationRepository,
                                  PasswordEncoder passwordEncoder,
-                                 JwtService jwtService) {
+                                 JwtService jwtService,
+                                 SkillRepository skillRepository) {
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.applicationRepository = applicationRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.skillRepository = skillRepository;
     }
 
     /** A checked sign-up. The password is already hashed. */
@@ -170,6 +174,9 @@ public class StudentAccountService {
         student.setCgpa(cgpa);
         student.setPhone(phone);
         student.setResumeUrl(resumeUrl);
+        if (profile.skillIds() != null) {
+            student.setSkills(skillRepository.require(profile.skillIds()));
+        }
     }
 
     private static String required(String value, String field, int maxLength) {

@@ -15,6 +15,7 @@ export const toFormValues = (student) => ({
   cgpa: String(student?.cgpa ?? ''),
   phone: student?.phone || '',
   resumeUrl: student?.resumeUrl || '',
+  ...(student && { skillIds: (student.skills || []).map((s) => s.id) }),
 })
 
 /** Request body the backend expects. */

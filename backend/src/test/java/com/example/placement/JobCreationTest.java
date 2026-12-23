@@ -113,7 +113,7 @@ public class JobCreationTest {
                 }
         );
 
-        jobService = new JobService(jobRepository, null, companyRepository);
+        jobService = new JobService(jobRepository, null, companyRepository, null);
         jobController = new JobController(jobService);
     }
 

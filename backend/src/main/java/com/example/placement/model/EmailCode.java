@@ -31,7 +31,7 @@ public class EmailCode {
     private String codeHash;
 
     /** For sign-up: the account to create once the email is confirmed. */
-    @Column(columnDefinition = "TEXT")
+    @Column(length = 65535)
     private String payload;
 
     @Column(name = "attempts_left", nullable = false)

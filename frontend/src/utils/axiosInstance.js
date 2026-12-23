@@ -1,6 +1,7 @@
 import axios from 'axios'
-import { MockStore } from './mockData'
+import { MockStore, SAMPLE_SKILLS } from './mockData'
 import { daysLeft } from './placement'
+import { retryDelay } from './retry'
 
 export const getActiveApiUrl = () => {
   if (typeof window !== 'undefined') {
@@ -186,6 +187,10 @@ function handleMockRequest(config) {
     return { data: { id, name, email, role: 'STUDENT', token: `${SAMPLE_TOKEN}${id}`, isSample: true }, status: 201 }
   }
 
+  if (cleanUrl === '/api/skills' && method === 'get') {
+    return { data: SAMPLE_SKILLS, status: 200 }
+  }
+
   // 2. Student Endpoints
   if (cleanUrl === '/api/students/me' && method === 'put') {
     const students = MockStore.getStudents()
@@ -195,7 +200,8 @@ function handleMockRequest(config) {
       err.response = { status: 404, data: { error: 'Student profile not found' } }
       throw err
     }
-    const { name, ...profile } = data
+    const { name, skillIds, ...profile } = data
+    if (skillIds) profile.skills = SAMPLE_SKILLS.filter((s) => skillIds.includes(s.id))
     Object.assign(student, profile, { user: { ...student.user, name } })
     MockStore.saveStudents(students)
     return { data: student, status: 200 }
@@ -322,6 +328,7 @@ function handleMockRequest(config) {
       minimumCgpa: data.minimumCgpa ?? null,
       experienceRequired: data.experienceRequired || 'Fresher',
       deadline: data.deadline,
+      skills: SAMPLE_SKILLS.filter((s) => (data.skills || []).some((wanted) => wanted.id === s.id)),
       companyId: company.id,
       company,
       createdAt: new Date().toISOString(),
@@ -410,6 +417,14 @@ function handleMockRequest(config) {
       throw err
     }
 
+    const has = new Set((currentStudent.skills || []).map((s) => s.id))
+    const missing = (job.skills || []).filter((s) => !has.has(s.id))
+    if (missing.length > 0) {
+      const err = new Error('Skills missing')
+      err.response = { status: 400, data: { error: `This job needs: ${missing.map((s) => s.name).join(', ')}` } }
+      throw err
+    }
+
     // Prevent duplicate application to same job
     const alreadyApplied = apps.some(
       (a) =>
@@ -489,8 +504,21 @@ function handleMockRequest(config) {
 
 axiosInstance.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (error.isMock) return Promise.reject(error)
+
+    const { config } = error
+    const delay = config && retryDelay({
+      method: config.method,
+      url: config.url,
+      status: error.response?.status,
+      timedOut: ['ECONNABORTED', 'ETIMEDOUT', 'ERR_CANCELED'].includes(error.code),
+      attempt: config.attempt || 0,
+    })
+    if (typeof delay === 'number') {
+      await new Promise((resolve) => setTimeout(resolve, delay))
+      return axiosInstance({ ...config, attempt: (config.attempt || 0) + 1 })
+    }
 
     // The login expired or the account was removed
     if (error.response?.status === 401 && !error.config?.url?.includes('/api/auth/login')) {

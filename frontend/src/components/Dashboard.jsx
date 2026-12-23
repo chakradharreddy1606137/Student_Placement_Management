@@ -7,7 +7,7 @@ export function DashboardLayout({ portal, title, subtitle, links, action, state,
     <div className="dash">
       <header className="dash-bar">
         <span className="dash-brand">
-          Student Placement <span>{portal}</span>
+          Platform 1 <span>{portal}</span>
         </span>
         <nav className="dash-nav" aria-label={`${portal} pages`}>
           {links.map((link) => (
@@ -35,7 +35,7 @@ export function DashboardLayout({ portal, title, subtitle, links, action, state,
 
         {state.demo && (
           <p className="dash-note" role="status">
-            Showing sample data because the server is offline. Changes are saved only in this browser. To use your real account, log out and log in again later.
+            You are looking at sample data. Changes are saved only in this browser. To use a real account, log out and log in again.
           </p>
         )}
         {state.status === 'loading' && (

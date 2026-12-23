@@ -49,6 +49,7 @@ p {
 
 /* Global Buttons */
 button {
+  font-family: inherit;
   background-color: #3b82f6;
   color: #ffffff;
   border: none;
@@ -72,6 +73,7 @@ button:disabled {
 
 /* Global Form Elements */
 input, select, textarea {
+  font-family: inherit;
   background-color: #0f172a;
   border: 1px solid #475569;
   border-radius: 8px;

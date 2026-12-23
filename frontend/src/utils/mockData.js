@@ -2,10 +2,10 @@
 
 const STORAGE_KEYS = {
   USERS: 'spm_auth_v2_users',
-  STUDENTS: 'spm_auth_v2_students',
+  STUDENTS: 'spm_auth_v3_students',
   COMPANIES: 'spm_auth_v2_companies',
-  JOBS: 'spm_demo_v2_jobs',
-  APPLICATIONS: 'spm_demo_v2_applications',
+  JOBS: 'spm_demo_v3_jobs',
+  APPLICATIONS: 'spm_demo_v3_applications',
 }
 
 // Keeps the sample jobs open no matter when the demo is viewed
@@ -17,6 +17,13 @@ const daysFromNow = (days) => {
 
 // Only for the in-browser demo data; it is public and must never be used on a real backend
 const DEMO_PASSWORD = 'demo-only'
+
+export const SAMPLE_SKILLS = [
+  'Java', 'Spring Boot', 'Python', 'JavaScript', 'React', 'SQL', 'Data Structures', 'Machine Learning', 'Docker', 'Kubernetes',
+  'AWS', 'Azure', 'Linux', 'Networking', 'Cybersecurity', 'Selenium', 'Flutter', 'Figma', 'Power BI', 'C++',
+].map((name, i) => ({ id: i + 1, name }))
+
+const skills = (...names) => SAMPLE_SKILLS.filter((s) => names.includes(s.name))
 
 const DEFAULT_USERS = [
   { id: 1, name: 'Chakri (Admin)', email: 'chakri@gmail.com', password: DEMO_PASSWORD, role: 'ADMIN', token: 'demo-admin-jwt-token' },
@@ -43,6 +50,7 @@ const DEFAULT_STUDENTS = [
     cgpa: 8.50,
     phone: '9000000001',
     resumeUrl: 'https://example.com/resume',
+    skills: skills('Java', 'Spring Boot', 'SQL', 'JavaScript', 'React', 'Networking'),
   },
   {
     id: 2,
@@ -55,6 +63,7 @@ const DEFAULT_STUDENTS = [
     cgpa: 7.15,
     phone: '9000000002',
     resumeUrl: 'https://example.com/resume',
+    skills: skills('Python', 'SQL', 'Linux', 'Docker'),
   },
   {
     id: 3,
@@ -67,6 +76,7 @@ const DEFAULT_STUDENTS = [
     cgpa: 8.29,
     phone: '9000000003',
     resumeUrl: 'https://example.com/resume',
+    skills: skills('Python', 'SQL', 'Networking'),
   },
   {
     id: 4,
@@ -79,6 +89,7 @@ const DEFAULT_STUDENTS = [
     cgpa: 7.50,
     phone: '9000000004',
     resumeUrl: 'https://example.com/resume',
+    skills: skills('JavaScript', 'Figma'),
   },
   {
     id: 5,
@@ -91,6 +102,7 @@ const DEFAULT_STUDENTS = [
     cgpa: 9.00,
     phone: '9000000005',
     resumeUrl: 'https://example.com/resume',
+    skills: skills('Java', 'Spring Boot', 'React', 'JavaScript', 'Data Structures'),
   },
 ]
 
@@ -130,6 +142,7 @@ const DEFAULT_JOBS = [
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
     title: 'Java Backend Developer',
+    skills: skills('Java', 'Spring Boot', 'SQL'),
     description: 'Design and develop scalable microservices, REST APIs, and distributed architectures.',
     location: 'Hyderabad',
     salary: 1450000,
@@ -144,6 +157,7 @@ const DEFAULT_JOBS = [
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
     title: 'React Frontend Developer',
+    skills: skills('JavaScript', 'React'),
     description: 'Build modern, responsive, and high-performance UI components with React, Redux, and modern CSS.',
     location: 'Hyderabad',
     salary: 1300000,
@@ -158,6 +172,7 @@ const DEFAULT_JOBS = [
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
     title: 'Full Stack Developer',
+    skills: skills('Java', 'Spring Boot', 'React'),
     description: 'Develop end-to-end web applications combining Spring Boot backends and React frontends.',
     location: 'Hyderabad',
     salary: 1600000,
@@ -172,6 +187,7 @@ const DEFAULT_JOBS = [
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
     title: 'Python Developer',
+    skills: skills('Python', 'SQL'),
     description: 'Create data-driven backends, automation pipelines, and scalable microservices.',
     location: 'Hyderabad',
     salary: 1350000,
@@ -186,6 +202,7 @@ const DEFAULT_JOBS = [
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
     title: 'Software Engineer',
+    skills: skills('Java', 'Data Structures'),
     description: 'Write clean, efficient, and maintainable software for high-scale enterprise systems.',
     location: 'Hyderabad',
     salary: 1500000,
@@ -200,6 +217,7 @@ const DEFAULT_JOBS = [
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
     title: 'Data Analyst',
+    skills: skills('SQL', 'Power BI'),
     description: 'Extract, transform, and visualize complex business datasets with SQL and BI dashboards.',
     location: 'Hyderabad',
     salary: 1150000,
@@ -214,6 +232,7 @@ const DEFAULT_JOBS = [
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
     title: 'Machine Learning Engineer',
+    skills: skills('Python', 'Machine Learning'),
     description: 'Design, train, and deploy predictive ML models and neural architectures.',
     location: 'Hyderabad',
     salary: 2100000,
@@ -228,6 +247,7 @@ const DEFAULT_JOBS = [
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
     title: 'DevOps Engineer',
+    skills: skills('Docker', 'Kubernetes', 'Linux'),
     description: 'Manage CI/CD pipelines, container orchestration with Docker/K8s, and cloud infra.',
     location: 'Bengaluru',
     salary: 1750000,
@@ -242,6 +262,7 @@ const DEFAULT_JOBS = [
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
     title: 'Cloud Engineer',
+    skills: skills('Azure', 'Networking'),
     description: 'Architect, deploy, and maintain secure, highly available Azure cloud infrastructure.',
     location: 'Hyderabad',
     salary: 1800000,
@@ -256,8 +277,9 @@ const DEFAULT_JOBS = [
     companyId: 2,
     company: DEFAULT_COMPANIES[1],
     title: 'Database Administrator',
+    skills: skills('SQL', 'Linux'),
     description: 'Optimize relational database performance, manage high-availability clusters and backups.',
-    location: 'Hyd',
+    location: 'Hyderabad',
     salary: 1200000,
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
@@ -270,8 +292,9 @@ const DEFAULT_JOBS = [
     companyId: 3,
     company: DEFAULT_COMPANIES[2],
     title: 'QA Automation Engineer',
+    skills: skills('Java', 'Selenium'),
     description: 'Develop automated testing frameworks using Selenium, JUnit, and Cypress.',
-    location: 'Hyd',
+    location: 'Hyderabad',
     salary: 1050000,
     jobType: 'FULL_TIME',
     minimumCgpa: 6.50,
@@ -284,8 +307,9 @@ const DEFAULT_JOBS = [
     companyId: 3,
     company: DEFAULT_COMPANIES[2],
     title: 'Cybersecurity Analyst',
+    skills: skills('Networking', 'Cybersecurity'),
     description: 'Perform vulnerability assessments, network security audits, and penetration testing.',
-    location: 'Hyd',
+    location: 'Hyderabad',
     salary: 1900000,
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
@@ -298,8 +322,9 @@ const DEFAULT_JOBS = [
     companyId: 3,
     company: DEFAULT_COMPANIES[2],
     title: 'Mobile App Developer',
+    skills: skills('Flutter'),
     description: 'Build native and cross-platform mobile applications using Flutter and React Native.',
-    location: 'Hyd',
+    location: 'Hyderabad',
     salary: 1400000,
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
@@ -312,8 +337,9 @@ const DEFAULT_JOBS = [
     companyId: 3,
     company: DEFAULT_COMPANIES[2],
     title: 'UI/UX Designer',
+    skills: skills('Figma'),
     description: 'Create wireframes, user journeys, interactive prototypes, and design systems in Figma.',
-    location: 'Hyd',
+    location: 'Hyderabad',
     salary: 1100000,
     jobType: 'FULL_TIME',
     minimumCgpa: 6.50,
@@ -326,8 +352,9 @@ const DEFAULT_JOBS = [
     companyId: 3,
     company: DEFAULT_COMPANIES[2],
     title: 'System Engineer',
+    skills: skills('Linux', 'Networking'),
     description: 'Configure, maintain, and monitor enterprise server infrastructure and networks.',
-    location: 'Hyd',
+    location: 'Hyderabad',
     salary: 1250000,
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
@@ -360,8 +387,8 @@ const DEFAULT_APPLICATIONS = [
     id: 3,
     studentId: 2,
     student: DEFAULT_STUDENTS[1],
-    jobId: 8,
-    job: DEFAULT_JOBS[7],
+    jobId: 10,
+    job: DEFAULT_JOBS[9],
     status: 'SELECTED',
     appliedAt: '2026-08-12T09:00:00',
   },
@@ -414,6 +441,11 @@ function saveToStorage(key, data) {
     console.error('Failed to save to storage', e)
   }
 }
+
+/** A sample student for visitors who want to look around without an account. */
+export const SAMPLE_STUDENT_SESSION = { id: 6, name: 'Tara (Student)', email: 'tara@example.com', role: 'STUDENT', token: 'demo-6' }
+
+export const SAMPLE_JOBS = DEFAULT_JOBS
 
 export const MockStore = {
   getUsers: () => {

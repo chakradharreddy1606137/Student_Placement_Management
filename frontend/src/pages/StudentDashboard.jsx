@@ -1,23 +1,51 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bars, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
-import { countByStage, daysLeft, formatDeadline, formatPackage, isEligible, isOpen, isPlaced, newestFirst, stageOf } from '../utils/placement'
+import DepartureBoard, { NextStop } from '../components/DepartureBoard'
+import SkillPicker from '../components/SkillPicker'
+import { countTickets, nextStops } from '../utils/board'
+import { countByStage, isEligible, isOpen, isPlaced, newestFirst, stageOf } from '../utils/placement'
 import { STUDENT_LINKS } from '../utils/studentProfile'
+import { downloadTicket } from '../utils/ticketImage'
 import useDashboardData from '../utils/useDashboardData'
 
-const URLS = ['/api/students/me', '/api/jobs', '/api/applications/my']
+const URLS = ['/api/students/me', '/api/jobs', '/api/applications/my', '/api/skills']
 
 const StudentDashboard = () => {
   const state = useDashboardData(URLS)
-  const [student, jobs, applications] = state.data || [{}, [], []]
+  const [student, jobs, applications, skills] = state.data || [{}, [], [], []]
+  const [trying, setTrying] = useState(() => new Set())
 
+  const ownSkills = new Set((student.skills || []).map((s) => s.id))
+  const shownSkills = new Set([...ownSkills, ...trying])
   const appliedIds = new Set(applications.map((a) => a.job?.id ?? a.jobId))
   const openJobs = jobs.filter(isOpen)
-  const toApply = openJobs
-    .filter((job) => isEligible(student, job) && !appliedIds.has(job.id))
-    .sort((a, b) => daysLeft(a.deadline) - daysLeft(b.deadline))
+  const newJobs = jobs.filter((job) => !appliedIds.has(job.id))
+  const toApply = newJobs.filter((job) => isEligible(student, job))
   const offers = applications.filter(isPlaced)
   const shortlisted = applications.filter((a) => stageOf(a).key === 'SHORTLISTED')
   const details = [student.degree, student.branch, student.graduationYear && `Class of ${student.graduationYear}`, student.college]
+
+  const toggle = (id) =>
+    setTrying((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+
+  const saveTicket = () =>
+    downloadTicket({
+      name: student.user?.name || 'Student',
+      counts: countTickets(newJobs, ownSkills, student.cgpa),
+      stop: nextStops(newJobs, ownSkills, student.cgpa)[0],
+    })
+
+  const actionFor = (job) => {
+    if (isEligible(student, job)) {
+      return <Link to={`/student/jobs/${job.id}/apply`} aria-label={`Apply for ${job.title}`}>Apply</Link>
+    }
+    return <Link to={`/student/jobs/${job.id}`} aria-label={`Details of ${job.title}`}>Details</Link>
+  }
 
   return (
     <DashboardLayout
@@ -26,7 +54,7 @@ const StudentDashboard = () => {
       subtitle={details.filter(Boolean).join(' · ') || 'Your placement season at a glance'}
       links={STUDENT_LINKS}
       state={state}
-      action={<Link className="dash-button" to="/student/jobs">Browse jobs</Link>}
+      action={state.status === 'ready' && <button className="dash-button" onClick={saveTicket}>Download my ticket</button>}
     >
       <Stats
         items={[
@@ -36,18 +64,28 @@ const StudentDashboard = () => {
           { label: 'Offers', value: offers.length, hint: offers.length ? offers.map((a) => a.job?.company?.companyName).filter(Boolean).join(', ') : 'None yet' },
         ]}
       />
+
+      <NextStop jobs={newJobs} skillIds={shownSkills} cgpa={student.cgpa} onTry={toggle} />
+      {trying.size > 0 && (
+        <p className="trying-note" role="status">
+          You are trying out {skills.filter((s) => trying.has(s.id)).map((s) => s.name).join(', ')}. Nothing is saved.{' '}
+          <button type="button" onClick={() => setTrying(new Set())}>Back to my real skills</button>
+          <Link to="/student/profile">Update my skills</Link>
+        </p>
+      )}
+      <DepartureBoard jobs={newJobs} skillIds={shownSkills} ownSkillIds={ownSkills} cgpa={student.cgpa} showCompany renderAction={actionFor} />
+      <section className="dash-panel try-skills">
+        <SkillPicker
+          legend="What if I learned…"
+          hint="Tap a skill and watch the board change. Skills from your profile stay on."
+          skills={skills}
+          selected={trying}
+          locked={ownSkills}
+          onToggle={toggle}
+        />
+      </section>
+
       <div className="dash-grid">
-        <Panel wide title="Apply next" note={`Matches your CGPA of ${student.cgpa ?? 'N/A'}, closest deadline first`}>
-          <Rows
-            empty="No open jobs match your profile right now. Check back soon."
-            items={toApply.slice(0, 5).map((job) => ({
-              id: job.id,
-              title: job.title,
-              meta: `${job.company?.companyName || 'Company'} · ${job.location || 'Location not given'} · ${formatPackage(job.salary)} · ${formatDeadline(job.deadline)}`,
-              side: <Link className="dash-link" to={`/student/jobs/${job.id}/apply`} aria-label={`Apply for ${job.title}`}>Apply</Link>,
-            }))}
-          />
-        </Panel>
         <Panel title="Your applications by stage">
           <Bars items={countByStage(applications)} />
         </Panel>
