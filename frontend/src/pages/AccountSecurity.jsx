@@ -1,20 +1,14 @@
 import { useState } from 'react'
-import qrcode from 'qrcode-generator'
 import { DashboardLayout, Panel } from '../components/Dashboard'
 import { CodeField, Field, FormError } from '../components/StudentFields'
+import { TicketSetup } from '../components/TicketCheck'
 import axiosInstance, { isDemoMode } from '../utils/axiosInstance'
 import { errorText, saveSession } from '../utils/session'
+import { startTwoStep } from '../utils/twoStep'
 import useDashboardData from '../utils/useDashboardData'
 
 const URLS = ['/api/account/security']
 const NO_URLS = []
-
-const qrImage = (text) => {
-  const qr = qrcode(0, 'M')
-  qr.addData(text)
-  qr.make()
-  return qr.createDataURL(5, 20)
-}
 
 /** Runs a form action and keeps its error and progress. */
 const useAction = () => {
@@ -79,87 +73,49 @@ const PasswordPanel = () => {
   )
 }
 
+/** Every login needs the second step, so it can be moved to another phone but not switched off. */
 const TwoStepPanel = ({ status, reload }) => {
   const { error, busy, run } = useAction()
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
+  const [unlinked, setUnlinked] = useState(!status.twoStep)
   const [setup, setSetup] = useState(null)
-  const [recoveryCodes, setRecoveryCodes] = useState(null)
 
-  const start = (e) => {
+  const link = (e) => {
     e.preventDefault()
     run(async () => {
-      const { data } = await axiosInstance.post('/api/account/two-step/start', { password })
-      setSetup(data)
+      if (!unlinked) {
+        await axiosInstance.post('/api/account/two-step/stop', { password, code })
+        setUnlinked(true)
+      }
+      setSetup(await startTwoStep({ password }))
       setPassword('')
-    })
-  }
-
-  const finish = (e) => {
-    e.preventDefault()
-    run(async () => {
-      const { data } = await axiosInstance.post('/api/account/two-step/finish', { code })
-      setRecoveryCodes(data.recoveryCodes)
-      setSetup(null)
       setCode('')
     })
   }
 
-  const stop = (e) => {
-    e.preventDefault()
-    run(async () => {
-      await axiosInstance.post('/api/account/two-step/stop', { password, code })
-      reload()
-    })
-  }
-
-  if (recoveryCodes) {
-    return (
-      <Panel title="Save your recovery codes" note="2-step verification is on. If you lose your phone, each of these codes lets you log in once. They are not shown again.">
-        <ul className="recovery-codes">
-          {recoveryCodes.map((c) => <li key={c}>{c}</li>)}
-        </ul>
-        <div className="form-actions">
-          <button onClick={reload}>I saved them</button>
-        </div>
-      </Panel>
-    )
-  }
-
   if (setup) {
     return (
-      <Panel title="Scan this code" note="Use an authenticator app such as Google Authenticator or Microsoft Authenticator.">
-        <img className="qr-code" src={qrImage(setup.uri)} alt="QR code for your authenticator app" />
-        <p className="dash-hint">
-          Cannot scan it? Type this key into the app: <code>{setup.secret.match(/.{4}/g).join(' ')}</code>
-        </p>
-        <form className="form-stack" onSubmit={finish}>
-          <CodeField label="Code shown in the app" value={code} onChange={setCode} />
-          <FormError>{error}</FormError>
-          <div className="form-actions">
-            <button type="submit" disabled={busy}>{busy ? 'Checking…' : 'Turn on'}</button>
-            <button type="button" className="dash-logout" onClick={() => setSetup(null)}>Cancel</button>
-          </div>
-        </form>
+      <Panel title="2-step verification">
+        <TicketSetup setup={setup} onDone={reload} onCancel={() => setSetup(null)} />
       </Panel>
     )
   }
-
   return (
     <Panel
-      title={`2-step verification is ${status.twoStep ? 'on' : 'off'}`}
+      title={unlinked ? 'Link your phone' : '2-step verification is on'}
       note={
-        status.twoStep
-          ? `Login asks for a code from your phone. Recovery codes left: ${status.recoveryCodesLeft}.`
-          : 'Protect your account with a code from your phone each time you log in.'
+        unlinked
+          ? 'No phone is linked. You need one to log in the next time.'
+          : `Every login asks for a code from your phone. Recovery codes left: ${status.recoveryCodesLeft}. New phone? Move it here, which also gives you 8 new recovery codes.`
       }
     >
-      <form className="form-stack" onSubmit={status.twoStep ? stop : start}>
+      <form className="form-stack" onSubmit={link}>
         <Field label="Your password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        {status.twoStep && <CodeField label="Code from the app, or a recovery code" inputMode="text" value={code} onChange={setCode} />}
+        {!unlinked && <CodeField label="Code from the old phone, or a recovery code" inputMode="text" value={code} onChange={setCode} />}
         <FormError>{error}</FormError>
         <div className="form-actions">
-          <button type="submit" disabled={busy}>{status.twoStep ? 'Turn off' : 'Set up'}</button>
+          <button type="submit" disabled={busy}>{unlinked ? 'Link my phone' : 'Move to a new phone'}</button>
         </div>
       </form>
     </Panel>

@@ -38,12 +38,12 @@ const ManageStudents = () => {
   };
 
   const handleStopTwoStep = async (student) => {
-    if (!window.confirm(`Turn off 2-step verification for ${student.user.name}? First make sure it is really them asking.`)) return;
+    if (!window.confirm(`Reset 2-step verification for ${student.user.name}? They link a new phone at the next login. First make sure it is really them asking.`)) return;
     try {
       await axiosInstance.delete(`/api/users/${student.user.id}/two-step`);
       setError('');
     } catch (err) {
-      setError(err.response?.data?.error || '2-step verification could not be turned off');
+      setError(err.response?.data?.error || '2-step verification could not be reset');
     }
   };
 
@@ -105,7 +105,7 @@ const ManageStudents = () => {
                     title="For a student who lost their phone and recovery codes"
                     style={{ marginLeft: '8px', cursor: 'pointer', padding: '5px 10px', backgroundColor: '#475569', color: '#fff', border: 'none', borderRadius: '4px' }}
                   >
-                    Turn off 2-step
+                    Reset 2-step
                   </button>
                 )}
               </td>

@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
+import ReachBoard, { LineMap } from '../components/ReachBoard'
 import { Bars, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
+import { bestWorkshop } from '../utils/board'
 import { countByStage, formatDeadline, isOpen, isPlaced, newestFirst, stageOf } from '../utils/placement'
 import useDashboardData from '../utils/useDashboardData'
 
-const URLS = ['/api/companies/me', '/api/jobs', '/api/applications']
+const URLS = ['/api/companies/me', '/api/jobs', '/api/applications', '/api/jobs/reach']
 const LINKS = [
   { to: '/company/dashboard', label: 'Dashboard' },
   { to: '/company/jobs', label: 'My jobs' },
@@ -13,9 +15,10 @@ const LINKS = [
 
 const CompanyDashboard = () => {
   const state = useDashboardData(URLS)
-  const [company, allJobs, applications] = state.data || [{}, [], []]
+  const [company, allJobs, applications, reach] = state.data || [{}, [], [], []]
 
   const jobs = allJobs.filter((job) => job.company?.id === company.id)
+  const [skill] = bestWorkshop(reach)
   const openJobs = jobs.filter(isOpen)
   const toReview = applications.filter((a) => stageOf(a).key === 'PENDING')
   const applicantsPerJob = jobs
@@ -43,7 +46,20 @@ const CompanyDashboard = () => {
           { label: 'Selected', value: applications.filter(isPlaced).length, hint: 'Students hired' },
         ]}
       />
-      <div className="dash-grid">
+      {skill && (
+        <section className="next-stop">
+          <div>
+            <p className="next-stop-label">Add an extra coach</p>
+            <h2>{skill.skill}</h2>
+            <p>
+              Teach this after joining instead of asking for it, and {skill.chances} more {skill.chances === 1 ? 'student could' : 'students could'} apply for {skill.jobs.join(', ')}.
+            </p>
+          </div>
+        </section>
+      )}
+      <h2 className="station-heading">Who can board your jobs</h2>
+      <ReachBoard reach={reach} />
+      <div className="dash-grid reach-below">
         <Panel wide title="Latest applicants">
           <Rows
             empty="No applications yet. They will appear here as students apply."
@@ -57,7 +73,7 @@ const CompanyDashboard = () => {
           {applications.length > 0 && <Link className="dash-link" to="/company/applications">Review all applications</Link>}
         </Panel>
         <Panel title="Applicants by stage">
-          <Bars items={countByStage(applications)} />
+          <LineMap stages={countByStage(applications)} />
         </Panel>
         <Panel title="Applicants per job" note={jobs.length > 6 ? 'Top 6 jobs' : undefined}>
           <Bars items={applicantsPerJob.slice(0, 6)} empty="You have not posted any jobs yet." />
