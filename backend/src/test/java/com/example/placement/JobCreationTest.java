@@ -126,7 +126,7 @@ public class JobCreationTest {
         job.setLocation("Hyderabad");
         job.setSalary(new BigDecimal("1600000.00"));
         job.setMinimumCgpa(new BigDecimal("7.50"));
-        job.setDeadline(LocalDate.now().plusMonths(3));
+        job.setDeadline(LocalDate.now().plusDays(45));
         job.setCompany(microsoftCompany);
 
         ResponseEntity<Job> response = jobController.createJob(job, companyAuth);

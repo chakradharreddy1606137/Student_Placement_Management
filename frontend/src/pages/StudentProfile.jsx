@@ -3,7 +3,7 @@ import { DashboardLayout } from '../components/Dashboard'
 import SkillPicker from '../components/SkillPicker'
 import StudentFields from '../components/StudentFields'
 import axiosInstance from '../utils/axiosInstance'
-import { STUDENT_LINKS, toFormValues, toProfileRequest } from '../utils/studentProfile'
+import { toFormValues, toProfileRequest } from '../utils/studentProfile'
 import useDashboardData from '../utils/useDashboardData'
 
 const URLS = ['/api/students/me', '/api/applications/my', '/api/skills']
@@ -58,10 +58,9 @@ const StudentProfile = () => {
 
   return (
     <DashboardLayout
-      portal="Student"
+      role="student"
       title={student?.user?.name || 'Your profile'}
       subtitle="Recruiters see these details when you apply"
-      links={STUDENT_LINKS}
       state={state}
       action={
         student && !values && (

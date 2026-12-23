@@ -1,25 +1,33 @@
-import { Link, NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
+import { ControlHero } from './ControlScene'
+import { HallHero } from './HallScene'
 import { HeroScene, SideTracks } from './StationScene'
 import { logout } from '../utils/auth'
 import { stageOf } from '../utils/placement'
+import { PORTALS } from '../utils/portals'
 
-export function DashboardLayout({ portal, title, subtitle, links, action, state, children }) {
+const SCENES = { student: HeroScene, company: HallHero, admin: ControlHero }
+
+/** The frame of every page after the login. `overview` gives the first page of a portal its larger picture. */
+export function DashboardLayout({ role, title, subtitle, action, state, overview, children }) {
+  const { name, links } = PORTALS[role]
+  const Scene = SCENES[role]
   return (
-    <div className="dash">
+    <div className={`dash is-${role}${overview ? ' is-overview' : ''}`}>
       <header className="dash-bar">
         <span className="dash-brand">
-          Platform 1 <span>{portal}</span>
+          Platform {PORTALS[role].platform} <span>{name}</span>
         </span>
-        <nav className="dash-nav" aria-label={`${portal} pages`}>
+        <nav className="dash-nav" aria-label={`${name} pages`}>
           {links.map((link) => (
-            <NavLink key={link.to} to={link.to} end>
+            <NavLink key={link.to} to={link.to}>
               {link.label}
             </NavLink>
           ))}
         </nav>
-        <Link className="dash-security" to="/account/security">
+        <NavLink className="dash-security" to="/account/security">
           Security
-        </Link>
+        </NavLink>
         <button className="dash-logout" onClick={logout}>
           Log out
         </button>
@@ -27,7 +35,7 @@ export function DashboardLayout({ portal, title, subtitle, links, action, state,
 
       <main>
         <div className="dash-scene">
-          <HeroScene />
+          <Scene />
           <div className="dash-hero">
             <div>
               <h1>{title}</h1>
@@ -37,25 +45,25 @@ export function DashboardLayout({ portal, title, subtitle, links, action, state,
           </div>
         </div>
         <div className="track-area">
-          <SideTracks />
+          {role === 'student' && <SideTracks />}
           <div className="dash-main">
-          {state.demo && (
-            <p className="dash-note" role="status">
-              You are looking at sample data. Changes are saved only in this browser. To use a real account, log out and log in again.
-            </p>
-          )}
-          {state.status === 'loading' && (
-            <p className="dash-empty" role="status">
-              Loading your dashboard…
-            </p>
-          )}
-          {state.status === 'error' && (
-            <div className="dash-empty" role="alert">
-              <p>{state.message}</p>
-              <button onClick={state.retry}>Try again</button>
-            </div>
-          )}
-          {state.status === 'ready' && children}
+            {state.demo && (
+              <p className="dash-note" role="status">
+                You are looking at sample data. Changes are saved only in this browser. To use a real account, log out and log in again.
+              </p>
+            )}
+            {state.status === 'loading' && (
+              <p className="dash-empty" role="status">
+                Loading…
+              </p>
+            )}
+            {state.status === 'error' && (
+              <div className="dash-empty" role="alert">
+                <p>{state.message}</p>
+                <button onClick={state.retry}>Try again</button>
+              </div>
+            )}
+            {state.status === 'ready' && children}
           </div>
         </div>
       </main>
@@ -125,5 +133,15 @@ export function Rows({ items, empty }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Long lists start short, so 1,000 rows do not slow the page down. */
+export function ShowMore({ total, shown, onMore }) {
+  if (total <= shown) return null
+  return (
+    <button type="button" className="show-more" onClick={onMore}>
+      Show more ({total - shown} left)
+    </button>
   )
 }

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { countTickets, nextStops, ticketStatus } from '../utils/board'
-import { daysLeft, formatDeadline, formatPackage, isOpen } from '../utils/placement'
+import { daysLeft, formatDeadline, formatPackage, isOpen, shortList } from '../utils/placement'
 
-const FIRST_ROWS = 8
+const PAGE = 8
+const RANK = ['cnf', 'rac', 'wl', 'regret']
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /** The one skill that opens the most jobs, like the next station on a line. */
@@ -30,7 +31,7 @@ export function NextStop({ jobs, skillIds, cgpa, onTry }) {
         <h2>{first.skill.name}</h2>
         <p>
           Learning this opens {plural(first.jobs.length, 'more job')}
-          {first.best > 0 && `, up to ${formatPackage(first.best)}`}: {first.jobs.map((j) => j.title).join(', ')}.
+          {first.best > 0 && `, up to ${formatPackage(first.best)}`}: {shortList(first.jobs.map((j) => j.title))}.
         </p>
       </div>
       <button type="button" className="station-button" onClick={() => onTry(first.skill.id)}>
@@ -47,14 +48,16 @@ export function NextStop({ jobs, skillIds, cgpa, onTry }) {
 
 /**
  * Open jobs as a station departure board. `ownSkillIds` are the skills a student really has when `skillIds` also
- * holds ones they are only trying out. Jobs they can really apply for come first, and rows never move while trying.
+ * holds ones they are only trying out. The closest jobs come first, and rows never move while trying. `allLink` leads to
+ * the page with search and filters, because a season can have 80 open jobs.
  */
-export default function DepartureBoard({ jobs, skillIds, ownSkillIds, cgpa, showCompany, renderAction }) {
-  const [showAll, setShowAll] = useState(false)
+export default function DepartureBoard({ jobs, skillIds, ownSkillIds, cgpa, showCompany, renderAction, allLink }) {
+  const [limit, setLimit] = useState(PAGE)
   const canApply = (job) => Boolean(ownSkillIds) && ticketStatus(job, ownSkillIds, cgpa).kind === 'cnf'
+  const rank = (job) => RANK.indexOf(ticketStatus(job, ownSkillIds || skillIds, cgpa).kind)
   const open = jobs
     .filter(isOpen)
-    .sort((a, b) => canApply(b) - canApply(a) || daysLeft(a.deadline) - daysLeft(b.deadline))
+    .sort((a, b) => rank(a) - rank(b) || daysLeft(a.deadline) - daysLeft(b.deadline))
   const counts = countTickets(jobs, skillIds, cgpa)
 
   if (open.length === 0) return <p className="board board-empty">No jobs are open right now. Check back soon.</p>
@@ -67,7 +70,7 @@ export default function DepartureBoard({ jobs, skillIds, ownSkillIds, cgpa, show
         <span><b className="is-regret">REGRET {counts.regret}</b> CGPA too low</span>
       </p>
       <ul className="board-rows">
-        {(showAll ? open : open.slice(0, FIRST_ROWS)).map((job) => {
+        {open.slice(0, limit).map((job) => {
           const status = ticketStatus(job, skillIds, cgpa)
           const onlyTrying = Boolean(ownSkillIds) && status.kind === 'cnf' && !canApply(job)
           return (
@@ -89,10 +92,12 @@ export default function DepartureBoard({ jobs, skillIds, ownSkillIds, cgpa, show
           )
         })}
       </ul>
-      {open.length > FIRST_ROWS && (
-        <button type="button" className="board-more" onClick={() => setShowAll(!showAll)}>
-          {showAll ? 'Show fewer jobs' : `Show all ${open.length} jobs`}
-        </button>
+      {(open.length > limit || allLink) && (
+        <p className="board-end">
+          <span>Showing the {Math.min(limit, open.length)} closest of {open.length} open jobs</span>
+          {open.length > limit && <button type="button" className="board-more" onClick={() => setLimit(limit + PAGE)}>Show more</button>}
+          {allLink}
+        </p>
       )}
     </div>
   )

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import axiosInstance, { isDemoMode } from './axiosInstance'
 
-/** Loads several endpoints together. `urls` must be a constant defined outside the component. */
+/** Loads several endpoints together. `urls` must keep its identity: a constant outside the component, or useMemo. */
 export default function useDashboardData(urls) {
+  const jobPage = /^\/api\/jobs\/\d/.test(urls[0])
   const [state, setState] = useState({ status: 'loading' })
 
   const load = useCallback(
@@ -13,10 +14,12 @@ export default function useDashboardData(urls) {
           status: 'error',
           message:
             err.response?.status === 404
-              ? 'No profile is linked to this account yet. Please contact the placement office.'
-              : 'The dashboard could not be loaded. Check your connection and try again.',
+              ? jobPage
+                ? 'This job does not exist any more.'
+                : 'No profile is linked to this account yet. Please contact the placement office.'
+              : 'This page could not be loaded. Check your connection and try again.',
         })),
-    [urls]
+    [urls, jobPage]
   )
 
   useEffect(() => {

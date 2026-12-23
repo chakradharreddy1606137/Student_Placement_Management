@@ -46,7 +46,7 @@ function Train() {
 }
 
 /** Students with their bags. */
-function People({ at, y = 846 }) {
+export function People({ at, y = 846 }) {
   return (
     <>
       {at.map(([x, size, shirt]) => (
@@ -172,9 +172,9 @@ export function HeroScene() {
       <rect width="1600" height="420" fill="url(#hero-night)" />
       {STARS.map(([x, y]) => <circle key={x} cx={x} cy={y - 170} r="1.6" fill="#e2e8f0" />)}
       <circle cx="1420" cy="85" r="30" fill="#f7efd9" />
-      <g transform="translate(0 66) scale(0.4)" opacity="0.8"><City /></g>
-      <g transform="translate(640 66) scale(0.4)" opacity="0.8"><City /></g>
-      <g transform="translate(1280 66) scale(0.4)" opacity="0.8"><City /></g>
+      <g className="scene-city" opacity="0.8">
+        {[0, 640, 1280].map((x) => <g key={x} transform={`translate(${x} 66) scale(0.4)`}><City /></g>)}
+      </g>
       <rect y="300" width="1600" height="100" fill="#1b2136" />
       <g transform="translate(0 38) scale(0.48)">
         <Train />

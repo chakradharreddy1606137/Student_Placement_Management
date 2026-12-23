@@ -1,178 +1,58 @@
-import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import axiosInstance from '../utils/axiosInstance';
+import { useMemo } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { DashboardLayout, Panel } from '../components/Dashboard'
+import JobTicket from '../components/JobTicket'
+import { ticketStatus } from '../utils/board'
+import { companyName, formatJobType, isOpen } from '../utils/placement'
+import useDashboardData from '../utils/useDashboardData'
 
 const JobDetails = () => {
-  const { id } = useParams();
+  const { id } = useParams()
+  const urls = useMemo(() => [`/api/jobs/${id}`, '/api/applications/my', '/api/students/me'], [id])
+  const state = useDashboardData(urls)
+  const [job, applications, student] = state.data || [{}, [], {}]
 
-  const [job, setJob] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [alreadyApplied, setAlreadyApplied] = useState(false);
-  const [error, setError] = useState('');
+  const applied = applications.some((a) => (a.job?.id ?? a.jobId) === Number(id))
+  const ticket = ticketStatus(job, new Set((student.skills || []).map((s) => s.id)), student.cgpa)
+  let status = ticket
+  if (applied) status = { code: 'BOOKED', kind: 'applied', text: 'You have applied' }
+  else if (!isOpen(job)) status = { code: 'ENDED', kind: 'closed', text: 'Applications are closed' }
 
-  useEffect(() => {
-    let isMounted = true;
-    const fetchJob = async () => {
-      try {
-        const response = await axiosInstance.get(`/api/jobs/${id}`);
-        if (isMounted && response.data) {
-          setJob(response.data);
-          setError('');
-        }
-
-        // Check if student already applied
-        try {
-          const appsRes = await axiosInstance.get('/api/applications/my');
-          if (isMounted && Array.isArray(appsRes.data)) {
-            const isApplied = appsRes.data.some(
-              (a) => a.jobId === Number(id) || a.job?.id === Number(id)
-            );
-            setAlreadyApplied(isApplied);
-          }
-        } catch (e) {
-          // ignore
-        }
-      } catch (err) {
-        if (isMounted && !job) {
-          if (err.response?.status === 404) {
-            setError('Job not found.');
-          } else {
-            setError('Failed to fetch job details.');
-          }
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchJob();
-    return () => { isMounted = false; };
-  }, [id]);
-
-  if (loading) {
-    return (
-      <div className="page-container">
-        <div className="center-card" style={{ textAlign: 'center', maxWidth: '600px' }}>
-          <p>Loading job details...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="page-container">
-        <div className="center-card" style={{ textAlign: 'center', maxWidth: '600px' }}>
-          <h1 style={{ margin: '0 0 10px 0' }}>Job Details</h1>
-          <p style={{ color: '#f87171' }}>{error}</p>
-          <Link to="/student/jobs">
-            <button style={{ marginTop: '15px' }}>Back to Jobs</button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  const companyName = job.company?.companyName || job.company || 'N/A';
-  const experience = job.experienceRequired || job.experience || 'N/A';
+  const action = applied ? (
+    <Link className="station-button" to="/student/applications">Follow my application</Link>
+  ) : status.kind === 'cnf' ? (
+    <Link className="station-button" to={`/student/jobs/${id}/apply`}>Apply</Link>
+  ) : (
+    <Link to="/student/profile">Update my skills</Link>
+  )
 
   return (
-    <div className="page-container">
-      <div className="center-card" style={{ maxWidth: '750px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid #334155', paddingBottom: '16px' }}>
-          <div>
-            <h1 style={{ margin: 0 }}>{job.title}</h1>
-            <p style={{ margin: '4px 0 0 0', color: '#38bdf8' }}>🏢 {companyName}</p>
-          </div>
-          <Link to="/student/jobs" style={{ textDecoration: 'none' }}>
-            <button style={{ backgroundColor: '#475569', fontSize: '13px' }}>← Back to Jobs</button>
-          </Link>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '24px' }}>
-          <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
-            <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>LOCATION</p>
-            <h4 style={{ margin: 0, color: '#f8fafc' }}>📍 {job.location || 'N/A'}</h4>
-          </div>
-
-          <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
-            <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>OFFERED CTC</p>
-            <h4 style={{ margin: 0, color: '#34d399' }}>💰 {job.salary ? `₹${Number(job.salary).toLocaleString('en-IN')}` : 'Not Disclosed'}</h4>
-          </div>
-
-          <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
-            <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>JOB TYPE</p>
-            <h4 style={{ margin: 0, color: '#f8fafc' }}>🏷️ {job.jobType || 'N/A'}</h4>
-          </div>
-
-          <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
-            <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>MINIMUM CGPA</p>
-            <h4 style={{ margin: 0, color: '#fbbf24' }}>🎓 {job.minimumCgpa ?? 'N/A'}</h4>
-          </div>
-
-          <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
-            <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>SKILLS NEEDED</p>
-            <h4 style={{ margin: 0, color: '#f8fafc' }}>{(job.skills || []).map((s) => s.name).sort().join(', ') || 'None'}</h4>
-          </div>
-
-          <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
-            <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>EXPERIENCE</p>
-            <h4 style={{ margin: 0, color: '#f8fafc' }}>⏱️ {experience}</h4>
-          </div>
-
-          <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
-            <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>APPLICATION DEADLINE</p>
-            <h4 style={{ margin: 0, color: '#f87171' }}>⏰ {job.deadline || 'N/A'}</h4>
-          </div>
-        </div>
-
-        <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '20px', marginBottom: '20px' }}>
-          <h3 style={{ margin: '0 0 10px 0', color: '#f8fafc', fontSize: '16px' }}>📝 Role Description</h3>
-          <p style={{ margin: 0, color: '#cbd5e1', lineHeight: 1.6 }}>{job.description || 'No detailed description provided.'}</p>
-        </div>
-
-        {/* About Company Card */}
-        <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '20px', marginBottom: '24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <h3 style={{ margin: 0, color: '#f8fafc', fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              🏢 About {companyName}
-            </h3>
-            <span style={{ backgroundColor: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa', fontSize: '12px', padding: '3px 8px', borderRadius: '12px' }}>
-              Corporate Partner
-            </span>
-          </div>
-          <p style={{ margin: '0 0 12px 0', color: '#cbd5e1', lineHeight: 1.6, fontSize: '14px' }}>
-            {job.company?.description ||
-              `${companyName} is an industry-leading hiring partner offering comprehensive training, competitive compensations, modern engineering stacks, and clear career trajectories for fresh graduates.`}
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '13px', color: '#94a3b8' }}>
-            <span>📍 <strong>HQ:</strong> {job.company?.location || job.location || 'India'}</span>
-            {job.company?.website && (
-              <span>
-                🌐 <a href={job.company.website} target="_blank" rel="noreferrer" style={{ color: '#38bdf8' }}>{job.company.website}</a>
-              </span>
-            )}
-          </div>
-        </div>
-
-        {alreadyApplied ? (
-          <div style={{ textAlign: 'center', padding: '12px', backgroundColor: 'rgba(52, 211, 153, 0.1)', border: '1px solid #059669', borderRadius: '8px' }}>
-            <p style={{ margin: 0, color: '#34d399', fontWeight: 'bold', fontSize: '15px' }}>
-              ✓ You have already applied for this position
-            </p>
-          </div>
-        ) : (
-          <Link to={`/student/jobs/${id}/apply`} style={{ textDecoration: 'none' }}>
-            <button style={{ width: '100%', padding: '14px', fontSize: '16px', backgroundColor: '#10b981' }}>
-              🚀 Apply for this Position
-            </button>
-          </Link>
-        )}
+    <DashboardLayout role="student" title={job.title || 'Job'} subtitle={job.title ? companyName(job) : 'Job details'} state={state} action={<Link className="dash-button" to="/student/jobs">All jobs</Link>}>
+      <div className="job-tickets is-single">
+        <JobTicket job={job} status={status} action={status.kind === 'closed' ? null : action} />
       </div>
-    </div>
-  );
-};
+      <div className="dash-grid">
+        <Panel wide title="What you will do">
+          <p className="long-text">{job.description || 'The company has not added a description.'}</p>
+          <dl className="profile-list">
+            <div><dt>Job type</dt><dd>{formatJobType(job.jobType)}</dd></div>
+            <div><dt>Experience</dt><dd>{job.experienceRequired || 'Not given'}</dd></div>
+            <div><dt>Last day to apply</dt><dd>{job.deadline || 'Not given'}</dd></div>
+          </dl>
+        </Panel>
+        <Panel wide title={`About ${companyName(job)}`}>
+          <p className="long-text">{job.company?.description || 'The company has not added a description.'}</p>
+          <dl className="profile-list">
+            <div><dt>Location</dt><dd>{job.company?.location || 'Not given'}</dd></div>
+            <div>
+              <dt>Website</dt>
+              <dd>{/^https?:/.test(job.company?.website || '') ? <a href={job.company.website} target="_blank" rel="noreferrer">{job.company.website}</a> : job.company?.website || 'Not given'}</dd>
+            </div>
+          </dl>
+        </Panel>
+      </div>
+    </DashboardLayout>
+  )
+}
 
-export default JobDetails;
+export default JobDetails

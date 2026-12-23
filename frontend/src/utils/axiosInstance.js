@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { jobReach } from './board'
 import { MockStore, SAMPLE_CODE, SAMPLE_SKILLS } from './mockData'
-import { daysLeft, isOpen } from './placement'
+import { daysLeft, isOpen, MAX_OPEN_DAYS } from './placement'
 import { retryDelay } from './retry'
 
 export const getActiveApiUrl = () => {
@@ -338,6 +338,12 @@ function handleMockRequest(config) {
     if (!company) {
       const err = new Error('Company not found')
       err.response = { status: 400, data: { error: 'Company not found' } }
+      throw err
+    }
+    const left = daysLeft(data.deadline)
+    if (left < 0 || left > MAX_OPEN_DAYS) {
+      const err = new Error('Wrong deadline')
+      err.response = { status: 400, data: { error: left < 0 ? 'Deadline cannot be in the past' : `A job can stay open for ${MAX_OPEN_DAYS} days at most` } }
       throw err
     }
     const newJob = {

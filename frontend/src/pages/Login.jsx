@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import ControlScene from '../components/ControlScene'
+import HallScene from '../components/HallScene'
 import StationScene from '../components/StationScene'
 import { Field } from '../components/StudentFields'
 import TicketCheck, { TicketSetup } from '../components/TicketCheck'
@@ -9,9 +11,9 @@ import { errorText, saveSession } from '../utils/session'
 import { startTwoStep } from '../utils/twoStep'
 
 const PLATFORMS = {
-  Student: { platform: 1, name: 'Student login', welcome: 'Your board is waiting.' },
-  Company: { platform: 2, name: 'Company login', welcome: 'Meet the students who fit your jobs.' },
-  Admin: { platform: 3, name: 'Placement office login', welcome: 'The whole season in one place.' },
+  Student: { platform: 1, side: 'student', name: 'Student login', welcome: 'Your board is waiting.' },
+  Company: { platform: 2, side: 'company', name: 'Company login', welcome: 'Meet the students who fit your jobs.' },
+  Admin: { platform: 3, side: 'admin', name: 'Placement office login', welcome: 'The whole season in one place.' },
 }
 
 /** Step 1 is the password, step 2 a code from the phone. The first login links the phone. */
@@ -80,11 +82,11 @@ function Login({ role }) {
     await enter(user)
   }
 
-  const { platform, name, welcome } = PLATFORMS[role] || PLATFORMS.Student
+  const { platform, side, name, welcome } = PLATFORMS[role] || PLATFORMS.Student
 
   return (
-    <div className="station station-login">
-      <StationScene platform={platform} />
+    <div className={`station station-login is-${side}`}>
+      {side === 'company' ? <HallScene /> : side === 'admin' ? <ControlScene /> : <StationScene platform={platform} />}
       <main className="ticket">
         <div className="ticket-sign">
           <span className="ticket-number" aria-hidden="true">{platform}</span>
