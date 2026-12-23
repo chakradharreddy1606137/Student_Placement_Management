@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
+import { HeroScene, SideTracks } from './StationScene'
 import { logout } from '../utils/auth'
 import { stageOf } from '../utils/placement'
 
@@ -24,32 +25,39 @@ export function DashboardLayout({ portal, title, subtitle, links, action, state,
         </button>
       </header>
 
-      <main className="dash-main">
-        <div className="dash-hero">
-          <div>
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
+      <main>
+        <div className="dash-scene">
+          <HeroScene />
+          <div className="dash-hero">
+            <div>
+              <h1>{title}</h1>
+              <p>{subtitle}</p>
+            </div>
+            {action}
           </div>
-          {action}
         </div>
-
-        {state.demo && (
-          <p className="dash-note" role="status">
-            You are looking at sample data. Changes are saved only in this browser. To use a real account, log out and log in again.
-          </p>
-        )}
-        {state.status === 'loading' && (
-          <p className="dash-empty" role="status">
-            Loading your dashboard…
-          </p>
-        )}
-        {state.status === 'error' && (
-          <div className="dash-empty" role="alert">
-            <p>{state.message}</p>
-            <button onClick={state.retry}>Try again</button>
+        <div className="track-area">
+          <SideTracks />
+          <div className="dash-main">
+          {state.demo && (
+            <p className="dash-note" role="status">
+              You are looking at sample data. Changes are saved only in this browser. To use a real account, log out and log in again.
+            </p>
+          )}
+          {state.status === 'loading' && (
+            <p className="dash-empty" role="status">
+              Loading your dashboard…
+            </p>
+          )}
+          {state.status === 'error' && (
+            <div className="dash-empty" role="alert">
+              <p>{state.message}</p>
+              <button onClick={state.retry}>Try again</button>
+            </div>
+          )}
+          {state.status === 'ready' && children}
           </div>
-        )}
-        {state.status === 'ready' && children}
+        </div>
       </main>
     </div>
   )

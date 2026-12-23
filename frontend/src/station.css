@@ -51,10 +51,70 @@
   font-weight: 600;
 }
 
+.track-area {
+  position: relative;
+}
+
 .station-main {
+  position: relative;
   max-width: 1144px;
   margin: 0 auto;
-  padding: 40px 24px 64px;
+  padding: 32px 24px 64px;
+}
+
+/* Page titles stand in the night sky above the train */
+.station-hero,
+.dash-scene {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.station-intro {
+  position: relative;
+  max-width: 1144px;
+  margin: 0 auto;
+  padding: 44px 24px max(200px, 15vw);
+}
+
+.side-tracks {
+  display: none;
+}
+
+@media (min-width: 1420px) {
+  .side-tracks {
+    display: block;
+  }
+
+  .side-track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc((50% - 580px) / 2 - 30px);
+    width: 60px;
+    background:
+      linear-gradient(90deg, transparent 10px, #64748b 10px 15px, transparent 15px 45px, #64748b 45px 50px, transparent 50px),
+      repeating-linear-gradient(#3a3142 0 12px, #141c33 12px 34px);
+  }
+
+  .side-track.is-right {
+    right: calc((50% - 580px) / 2 - 30px);
+    left: auto;
+  }
+
+  .side-train {
+    position: sticky;
+    top: 80px;
+    display: block;
+    width: 48px;
+    margin: 40px auto;
+  }
 }
 
 .station-intro h1 {
@@ -66,8 +126,8 @@
 
 .station-intro p {
   max-width: 60ch;
-  margin: 0 0 28px;
-  color: #cbd5e1;
+  margin: 0;
+  color: #e2e8f0;
   font-size: 17px;
   line-height: 1.5;
 }
@@ -537,8 +597,15 @@
 }
 
 .dash-hero {
-  padding: 4px 0;
+  position: relative;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 30px 32px max(160px, 14.5vw);
   background: none;
+}
+
+.dash-main {
+  position: relative;
 }
 
 .dash-hero h1 {
