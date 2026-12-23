@@ -17,11 +17,10 @@ function Home() {
           <p>Log in and see which campus jobs you can board today.</p>
         </div>
         <LoginBox />
-        <p className="train-note">Example companies and vacancies, not real openings</p>
       </main>
 
       <footer className="station-foot">
-        <span>This 3D station was made with the help of AI.</span>
+        <span>Example companies and vacancies, not real openings. This 3D station was made with the help of AI.</span>
         <Link to="/login/admin">Placement office login</Link>
       </footer>
     </div>

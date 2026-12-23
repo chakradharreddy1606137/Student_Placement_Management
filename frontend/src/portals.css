@@ -952,7 +952,7 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  width: min(47%, 118vh, 860px);
+  width: min(28%, 60vh, 520px);
   height: auto;
   transform-origin: 0 100%;
   pointer-events: none;
@@ -994,17 +994,6 @@
 
 .station-foot a { color: #ffffff; font-weight: 600; }
 
-.train-note {
-  position: absolute;
-  bottom: 10px;
-  left: 16px;
-  margin: 0;
-  color: #e2e8f0;
-  font-size: 13px;
-  text-shadow: 0 1px 6px rgb(5 10 28 / 90%);
-  pointer-events: none;
-}
-
 @media (max-width: 1400px) {
   .station-hero.is-3d { grid-template-columns: minmax(0, 1fr) 328px; }
   .login-box { margin: 12px 12px 12px 0; }
@@ -1014,7 +1003,6 @@
   .station-hero.is-3d { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 465px; }
   .is-3d .station-intro { padding: 24px 16px 16px; }
   .station:has(.is-3d) .station-bar { padding-right: 16px; padding-left: 16px; }
-  .train-note { max-width: calc(100% - 210px); }
   .login-box { width: calc(100% - 32px); max-width: 420px; margin: 0 16px; }
 
   .station-3d {
@@ -1156,16 +1144,17 @@
   .inside-3d { animation: none; }
 }
 
-/* The first page of a student opens with a photo */
+/* The first page of a student opens with a small photo */
 .dash-photo {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: min(56%, 900px);
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
-  mask-image: linear-gradient(90deg, transparent, #000 26%);
+  top: 50%;
+  right: max(32px, calc((100% - 1096px) / 2));
+  width: 340px;
+  height: auto;
+  border: 5px solid #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgb(2 6 18 / 50%);
+  transform: translateY(-50%);
 }
 
 .dash.has-photo .dash-scene { background: linear-gradient(100deg, #0b1533 40%, #1b2c62); }
@@ -1174,39 +1163,25 @@
   flex-direction: column;
   flex-wrap: nowrap;
   justify-content: center;
-  gap: 24px;
+  gap: 20px;
+  min-height: 310px;
 }
 
-.dash.has-photo .dash-hero > div { max-width: 40%; }
-.dash.has-photo .dash-hero h1 { font-size: clamp(36px, 4.4vw, 64px); line-height: 1.05; }
+.dash.has-photo .dash-hero > div { max-width: calc(100% - 390px); }
+.dash.has-photo .dash-hero h1 { font-size: clamp(34px, 4vw, 56px); line-height: 1.05; }
 
 @media (max-width: 860px) {
-  .dash-photo {
-    top: auto;
-    bottom: 0;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 852 / 626;
-    max-height: 78%;
-    mask-image: linear-gradient(transparent, #000 16%);
-  }
+  .dash-photo { right: 16px; width: 230px; }
+  .dash.has-photo .dash-hero { min-height: 230px; }
+  .dash.has-photo .dash-hero > div { max-width: calc(100% - 260px); }
+}
 
-  .dash.has-photo .dash-hero { justify-content: space-between; min-height: 400px; }
+@media (max-width: 560px) {
+  .dash-photo { top: auto; bottom: 14px; width: 170px; transform: none; }
+  .dash.has-photo .dash-hero { justify-content: space-between; min-height: 240px; }
   .dash.has-photo .dash-hero > div { max-width: none; }
 }
 
-:where(.ticket-number) {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  background: #111827;
-  color: #ffcc1a;
-  font: 700 30px/1 var(--sign-font);
-}
-
 @media (max-width: 1100px) {
-  .friends { width: min(100%, 560px); }
+  .friends { width: clamp(230px, 42%, 340px); }
 }
