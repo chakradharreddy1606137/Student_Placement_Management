@@ -70,6 +70,7 @@ public class SecurityConfig {
 
                 // Student endpoints
                 .requestMatchers(HttpMethod.GET, "/api/students/me").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.PUT, "/api/students/me").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.GET, "/api/applications/my").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.POST, "/api/applications/**").hasAnyRole("STUDENT", "ADMIN")
                 .requestMatchers("/api/students/**").hasRole("ADMIN")

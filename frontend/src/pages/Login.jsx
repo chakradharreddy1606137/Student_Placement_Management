@@ -216,6 +216,12 @@ function Login({ role }) {
           </button>
         </form>
 
+        {role === 'Student' && (
+          <p style={{ textAlign: 'center', margin: '20px 0 0' }}>
+            New here? <Link to="/signup">Create a student account</Link>
+          </p>
+        )}
+
         <div style={{ textAlign: 'center', marginTop: '24px' }}>
           <Link
             to="/"

@@ -1,5 +1,6 @@
 package com.example.placement.config;
 
+import com.example.placement.repository.UserRepository;
 import com.example.placement.service.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -23,9 +24,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -52,7 +55,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String email = jwtService.extractEmail(token);
             String role = jwtService.extractRole(token);
 
-            if (role != null) {
+            if (role != null && accountStillExists(token, email, role)) {
                 // Prepend ROLE_ if not already present for standard Spring Security authority conventions
                 String authorityRole = role.startsWith("ROLE_") ? role : "ROLE_" + role;
                 List<SimpleGrantedAuthority> authorities = Collections.singletonList(
@@ -75,5 +78,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         logger.debug("JwtAuthenticationFilter: proceeding with filter chain");
         filterChain.doFilter(request, response);
         logger.debug("JwtAuthenticationFilter: completed processing request");
+    }
+
+    /** Tokens last a day, so a deleted account (or one whose role changed) must be refused here. */
+    private boolean accountStillExists(String token, String email, String role) {
+        Long userId = jwtService.extractUserId(token);
+        return userId != null && userRepository.findById(userId)
+                .filter(user -> user.getEmail().equalsIgnoreCase(email) && role.equalsIgnoreCase(user.getRole()))
+                .isPresent();
     }
 }

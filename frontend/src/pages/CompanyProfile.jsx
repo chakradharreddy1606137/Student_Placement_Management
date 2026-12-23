@@ -1,49 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axiosInstance from '../utils/axiosInstance';
-import { MockStore } from '../utils/mockData';
 
 const CompanyProfile = () => {
-  const [company, setCompany] = useState(() => {
-    try {
-      const stored = localStorage.getItem('user');
-      if (stored) {
-        const user = JSON.parse(stored);
-        const companies = MockStore.getCompanies();
-        const found = companies.find(
-          (c) =>
-            c.user?.email?.toLowerCase() === user.email?.toLowerCase() ||
-            c.userId === user.id ||
-            c.user?.id === user.id
-        );
-        if (found) return found;
-        if (user.email) {
-          return {
-            id: user.id || 1,
-            companyName: user.name || 'Corporate Partner',
-            user: { name: user.name, email: user.email },
-            description: 'Technology solutions and engineering services',
-            location: 'India',
-            website: 'https://company.com',
-          };
-        }
-      }
-    } catch (e) {
-      // fallback
-    }
-    return null;
-  });
-  const [loading, setLoading] = useState(false);
+  const [company, setCompany] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState(() => {
-    return {
-      companyName: company?.companyName || '',
-      description: company?.description || '',
-      location: company?.location || '',
-      website: company?.website || '',
-    };
-  });
+  const [editData, setEditData] = useState({ companyName: '', description: '', location: '', website: '' });
   const [saveSuccess, setSaveSuccess] = useState('');
 
   useEffect(() => {

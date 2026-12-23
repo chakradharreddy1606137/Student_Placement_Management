@@ -9,6 +9,7 @@ const JobApplications = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionMessage, setActionMessage] = useState('');
+  const [actionError, setActionError] = useState('');
 
   // Fetch job details and applications
   useEffect(() => {
@@ -43,10 +44,13 @@ const JobApplications = () => {
   }, [id]);
 
   const handleStatusChange = async (appId, newStatus) => {
+    const currentStatus = applications.find((app) => app.id === appId)?.status;
     try {
       setActionMessage('');
+      setActionError('');
       const response = await axiosInstance.patch(`/api/applications/${appId}/status`, {
         status: newStatus,
+        currentStatus,
       });
       setApplications((prev) =>
         prev.map((app) => (app.id === appId ? response.data : app))
@@ -54,7 +58,7 @@ const JobApplications = () => {
       setActionMessage(`Application #${appId} status updated to ${newStatus}`);
     } catch (err) {
       const msg = err.response?.data?.error || 'Failed to update application status';
-      setError(msg);
+      setActionError(msg);
     }
   };
 
@@ -116,6 +120,8 @@ const JobApplications = () => {
             </Link>
           </div>
         </div>
+
+        {actionError && <p className="form-error" role="alert" style={{ marginBottom: '16px' }}>{actionError}</p>}
 
         {actionMessage && (
           <div style={{ backgroundColor: 'rgba(16, 185, 129, 0.15)', border: '1px solid #10b981', color: '#34d399', padding: '10px 14px', borderRadius: '8px', marginBottom: '16px' }}>

@@ -193,12 +193,13 @@ Student 1──* Skill
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | POST | `/api/auth/login` | Login and receive JWT |
-| POST | `/api/auth/register` | Register new user |
+| POST | `/api/auth/register` | Student sign-up (creates login and profile) |
 
 ### Students
 | Method | Endpoint | Access | Description |
 |--------|----------|--------|-------------|
 | GET | `/api/students/me` | STUDENT | Get own profile |
+| PUT | `/api/students/me` | STUDENT | Edit own profile (CGPA locks after the first application) |
 | GET | `/api/students` | ADMIN | List all students |
 | GET | `/api/students/{id}` | ADMIN | Get student by ID |
 | POST | `/api/students` | ADMIN | Create student profile |
