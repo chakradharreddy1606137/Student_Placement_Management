@@ -2,9 +2,9 @@ import * as THREE from 'three'
 
 /** Three kinds of morning. Colours of the sky, the haze and the sunlight. */
 export const MORNINGS = {
-  clear: { top: '#1f66b8', low: '#b5d9f2', glow: '#fff3d6', cloud: 0.5, haze: '#c3dcee', near: 26, far: 150, sun: '#ffedc9', power: 4.6, soft: 0.62, sunAt: [-17, 11, 12] },
-  golden: { top: '#3f74b8', low: '#ffe0b5', glow: '#ffc27d', cloud: 0.62, haze: '#f3dcc0', near: 22, far: 130, sun: '#ffdcae', power: 4.4, soft: 0.6, sunAt: [-21, 7, 11] },
-  misty: { top: '#86a9c6', low: '#e6eef1', glow: '#fff6e2', cloud: 0.7, haze: '#dce6ea', near: 12, far: 80, sun: '#fff0d8', power: 3, soft: 0.95, sunAt: [-15, 12, 14] },
+  clear: { top: '#1f66b8', low: '#b5d9f2', glow: '#fff3d6', cloud: 0.5, haze: '#c3dcee', near: 26, far: 150, sun: '#ffedc9', power: 4.6, soft: 0.62, sunAt: [4, 11, 17] },
+  golden: { top: '#3f74b8', low: '#ffe0b5', glow: '#ffc27d', cloud: 0.62, haze: '#f3dcc0', near: 22, far: 130, sun: '#ffdcae', power: 4.4, soft: 0.6, sunAt: [5, 8, 18] },
+  misty: { top: '#86a9c6', low: '#e6eef1', glow: '#fff6e2', cloud: 0.7, haze: '#dce6ea', near: 12, far: 80, sun: '#fff0d8', power: 3, soft: 0.95, sunAt: [3, 12, 18] },
 }
 
 /** The sky, drawn by the graphics card: a soft gradient, a glow around the sun and slow clouds. */

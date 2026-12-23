@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import students from '../assets/friends.webp'
+import friends from '../assets/friends.webp'
 import { rememberMotion, wantsMotion } from '../utils/motion'
 import { nextVisit } from '../utils/visit'
 import { HeroScene } from './StationScene'
@@ -13,7 +13,6 @@ const TALK_TIME = 6000
 export default function Station3D() {
   const canvas = useRef(null)
   const bubble = useRef(null)
-  const friends = useRef(null)
   const station = useRef(null)
   const [visit] = useState(nextVisit)
   const [playing, setPlaying] = useState(wantsMotion)
@@ -24,16 +23,18 @@ export default function Station3D() {
     const { name, vacancies } = visit.coaches[i]
     setTalk(`${name} has ${vacancies} vacancies. Log in to board!`)
   })
-  const start = useEffectEvent((startStation) => {
-    station.current = startStation(canvas.current, { bubble: bubble.current, friends: friends.current, playing, visit, onCoach })
+  const start = useEffectEvent((startStation, photo) => {
+    station.current = startStation(canvas.current, { bubble: bubble.current, photo, playing, visit, onCoach })
   })
 
   useEffect(() => {
     let gone = false
-    Promise.all([import('../three/station'), document.fonts.load("700 40px 'Barlow Condensed'").catch(() => {})])
+    const photo = new Image()
+    photo.src = friends
+    Promise.all([import('../three/station'), photo.decode(), document.fonts.load("700 40px 'Barlow Condensed'").catch(() => {})])
       .then(([{ startStation }]) => {
-        if (gone) return
-        start(startStation)
+        if (gone || !canvas.current) return
+        start(startStation, photo)
         setState('ready')
       })
       .catch((error) => {
@@ -67,9 +68,8 @@ export default function Station3D() {
         ref={canvas}
         className={`station-3d is-${state}`}
         role="img"
-        aria-label={`A white train arrives at a station in the morning. Its coaches: ${visit.coaches.map((c) => `${c.name}, ${c.vacancies} vacancies`).join('; ')}. These are examples.`}
+        aria-label={`Five students in black suits talk and smile on a platform in the morning while a white train arrives. Its coaches: ${visit.coaches.map((c) => `${c.name}, ${c.vacancies} vacancies`).join('; ')}. These are examples.`}
       />
-      <img ref={friends} className="friends" src={students} width="852" height="626" alt="Five students in black suits talk and smile on the platform with their papers in hand" />
       <p ref={bubble} className={`speech${state === 'ready' && talk ? '' : ' is-quiet'}`} aria-live="polite">
         {talk || '\u00a0'}
       </p>
