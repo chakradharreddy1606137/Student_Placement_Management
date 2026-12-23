@@ -1,5 +1,7 @@
 package com.example.placement.config;
 
+import com.example.placement.service.AccountService;
+import com.example.placement.service.AttemptLimiter;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -58,6 +60,20 @@ public class GlobalExceptionHandler {
         error.put("status", HttpStatus.SERVICE_UNAVAILABLE.value());
         error.put("error", "The server is busy. Please try again in a minute.");
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
+    }
+
+    @ExceptionHandler(AttemptLimiter.TooManyAttemptsException.class)
+    public ResponseEntity<Map<String, Object>> handleTooManyAttempts(AttemptLimiter.TooManyAttemptsException ex) {
+        return withMessage(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
+    @ExceptionHandler(AccountService.EmailNotSetUpException.class)
+    public ResponseEntity<Map<String, Object>> handleEmailNotSetUp(AccountService.EmailNotSetUpException ex) {
+        return withMessage(HttpStatus.NOT_IMPLEMENTED, ex.getMessage());
+    }
+
+    private static ResponseEntity<Map<String, Object>> withMessage(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(Map.of("status", status.value(), "error", message, "message", message));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

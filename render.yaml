@@ -16,6 +16,17 @@ services:
         sync: false
       - key: DEMO_PASSWORD
         sync: false
+      # Email server for sign-up codes and password resets
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        value: 587
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
       - key: DDL_AUTO
         value: update
       - key: CORS_ORIGINS

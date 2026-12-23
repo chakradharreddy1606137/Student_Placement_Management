@@ -4,8 +4,18 @@ public class LoginRequest {
 
     private String email;
     private String password;
+    private String code;
 
     public LoginRequest() {
+    }
+
+    /** From the authenticator app, or a recovery code. */
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
     }
 
     public String getEmail() {

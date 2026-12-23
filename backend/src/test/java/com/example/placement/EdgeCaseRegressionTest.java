@@ -73,6 +73,7 @@ public class EdgeCaseRegressionTest {
         storedApplication.setStatus("PENDING");
 
         CompanyRepository companies = repo(CompanyRepository.class, Map.of(
+                "lockByUserEmail", args -> null,
                 "findByUserEmail", args -> "a@corp.com".equals(args[0]) ? Optional.of(corpA)
                         : "b@corp.com".equals(args[0]) ? Optional.of(corpB) : Optional.empty(),
                 "existsById", args -> true,
@@ -155,7 +156,7 @@ public class EdgeCaseRegressionTest {
         Company details = company(2L, 20L, "b@corp.com");
         details.setCompanyName("Renamed");
 
-        Company saved = companyService.updateProfile("a@corp.com", details);
+        Company saved = companyService.updateProfile("a@corp.com", details, null);
         assertEquals("Renamed", saved.getCompanyName());
         assertEquals(1L, saved.getId());
         assertEquals("a@corp.com", saved.getUser().getEmail());
