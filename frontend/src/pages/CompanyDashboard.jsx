@@ -1,60 +1,70 @@
-import { Link } from 'react-router-dom';
-import { logout } from '../utils/auth';
+import { Link } from 'react-router-dom'
+import { Bars, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
+import { countByStage, formatDeadline, isOpen, isPlaced, newestFirst, stageOf } from '../utils/placement'
+import useDashboardData from '../utils/useDashboardData'
+
+const URLS = ['/api/companies/me', '/api/jobs', '/api/applications']
+const LINKS = [
+  { to: '/company/dashboard', label: 'Dashboard' },
+  { to: '/company/jobs', label: 'My jobs' },
+  { to: '/company/applications', label: 'Applications' },
+  { to: '/company/profile', label: 'Profile' },
+]
 
 const CompanyDashboard = () => {
+  const state = useDashboardData(URLS)
+  const [company, allJobs, applications] = state.data || [{}, [], []]
+
+  const jobs = allJobs.filter((job) => job.company?.id === company.id)
+  const openJobs = jobs.filter(isOpen)
+  const toReview = applications.filter((a) => stageOf(a).key === 'PENDING')
+  const applicantsPerJob = jobs
+    .map((job) => ({
+      label: job.title,
+      value: applications.filter((a) => (a.job?.id ?? a.jobId) === job.id).length,
+      detail: `${job.title}: ${formatDeadline(job.deadline)}`,
+    }))
+    .sort((a, b) => b.value - a.value)
+
   return (
-    <div className="page-container">
-      <div className="center-card" style={{ maxWidth: '720px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid #334155', paddingBottom: '16px' }}>
-          <div>
-            <h1 style={{ margin: 0 }}>🏢 Company Dashboard</h1>
-            <p style={{ margin: '4px 0 0 0' }}>Manage job listings and candidates</p>
-          </div>
-          <button 
-            onClick={logout} 
-            style={{ backgroundColor: '#ef4444', padding: '8px 16px', fontSize: '13px' }}
-          >
-            Logout
-          </button>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '16px', marginTop: '20px' }}>
-          <Link to="/company/jobs/create" style={{ textDecoration: 'none' }}>
-            <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', padding: '20px 14px', textAlign: 'center', cursor: 'pointer' }}>
-              <div style={{ fontSize: '28px', marginBottom: '8px' }}>➕</div>
-              <h3 style={{ margin: '0 0 4px 0', color: '#f8fafc', fontSize: '15px' }}>Post a Job</h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>New vacancy</p>
-            </div>
-          </Link>
-
-          <Link to="/company/jobs" style={{ textDecoration: 'none' }}>
-            <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', padding: '20px 14px', textAlign: 'center', cursor: 'pointer' }}>
-              <div style={{ fontSize: '28px', marginBottom: '8px' }}>📋</div>
-              <h3 style={{ margin: '0 0 4px 0', color: '#f8fafc', fontSize: '15px' }}>My Jobs</h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>View postings</p>
-            </div>
-          </Link>
-
-          <Link to="/company/applications" style={{ textDecoration: 'none' }}>
-            <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', padding: '20px 14px', textAlign: 'center', cursor: 'pointer' }}>
-              <div style={{ fontSize: '28px', marginBottom: '8px' }}>📥</div>
-              <h3 style={{ margin: '0 0 4px 0', color: '#f8fafc', fontSize: '15px' }}>Applications</h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>Review applicants</p>
-            </div>
-          </Link>
-
-          <Link to="/company/profile" style={{ textDecoration: 'none' }}>
-            <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', padding: '20px 14px', textAlign: 'center', cursor: 'pointer' }}>
-              <div style={{ fontSize: '28px', marginBottom: '8px' }}>🏢</div>
-              <h3 style={{ margin: '0 0 4px 0', color: '#f8fafc', fontSize: '15px' }}>Company Profile</h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>Edit info</p>
-            </div>
-          </Link>
-        </div>
+    <DashboardLayout
+      portal="Recruiter"
+      title={company.companyName ? `${company.companyName} hiring` : 'Company dashboard'}
+      subtitle={company.location ? `Campus recruitment · ${company.location}` : 'Campus recruitment'}
+      links={LINKS}
+      state={state}
+      action={<Link className="dash-button" to="/company/jobs/create">Post a job</Link>}
+    >
+      <Stats
+        items={[
+          { label: 'Open jobs', value: openJobs.length, hint: `${jobs.length} posted in total` },
+          { label: 'Applicants', value: applications.length, hint: 'Across all your jobs' },
+          { label: 'To review', value: toReview.length, hint: 'Still pending' },
+          { label: 'Selected', value: applications.filter(isPlaced).length, hint: 'Students hired' },
+        ]}
+      />
+      <div className="dash-grid">
+        <Panel wide title="Latest applicants">
+          <Rows
+            empty="No applications yet. They will appear here as students apply."
+            items={newestFirst(applications).slice(0, 5).map((a) => ({
+              id: a.id,
+              title: a.student?.user?.name || 'Student',
+              meta: `${a.job?.title || 'Job'} · ${a.student?.branch || 'Branch N/A'} · CGPA ${a.student?.cgpa ?? 'N/A'}`,
+              side: <StageBadge application={a} />,
+            }))}
+          />
+          {applications.length > 0 && <Link className="dash-link" to="/company/applications">Review all applications</Link>}
+        </Panel>
+        <Panel title="Applicants by stage">
+          <Bars items={countByStage(applications)} />
+        </Panel>
+        <Panel title="Applicants per job" note={jobs.length > 6 ? 'Top 6 jobs' : undefined}>
+          <Bars items={applicantsPerJob.slice(0, 6)} empty="You have not posted any jobs yet." />
+        </Panel>
       </div>
-    </div>
-  );
-};
+    </DashboardLayout>
+  )
+}
 
-export default CompanyDashboard;
-
+export default CompanyDashboard

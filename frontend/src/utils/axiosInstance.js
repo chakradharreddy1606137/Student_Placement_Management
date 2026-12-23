@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { MockStore } from './mockData'
+import { daysLeft } from './placement'
 
 export const getActiveApiUrl = () => {
   if (typeof window !== 'undefined') {
@@ -23,6 +24,9 @@ let backendState = {
   lastChecked: 0,
 }
 
+/** True while requests are being answered with sample data instead of the backend. */
+export const isDemoMode = () => !backendState.isAvailable
+
 const axiosInstance = axios.create({
   baseURL: getActiveApiUrl() || undefined,
   timeout: 1200, // Fast 1.2s timeout to eliminate 5s UI hang
@@ -33,7 +37,7 @@ axiosInstance.interceptors.request.use(
     // If backend was recently detected as unreachable, immediately serve via in-memory mock (0ms lag)
     if (backendState.isAvailable === false && Date.now() - backendState.lastChecked < 20000) {
       config.adapter = async () => {
-        return handleMockRequest(config)
+        return { ...handleMockRequest(config), isMock: true }
       }
       return config
     }
@@ -327,6 +331,12 @@ function handleMockRequest(config) {
       throw err
     }
 
+    if (daysLeft(job.deadline) < 0) {
+      const err = new Error('Application deadline has passed')
+      err.response = { status: 400, data: { error: 'Application deadline has passed' } }
+      throw err
+    }
+
     // Check CGPA eligibility
     if (job.minimumCgpa && currentStudent.cgpa < job.minimumCgpa) {
       const err = new Error(`CGPA requirement not met (Requires: ${job.minimumCgpa}, Your CGPA: ${currentStudent.cgpa})`)
@@ -417,8 +427,11 @@ function handleMockRequest(config) {
 // Interceptor: Fallback to interactive MockStore only if real backend is unreachable
 axiosInstance.interceptors.response.use(
   (response) => {
-    backendState.isAvailable = true
-    backendState.lastChecked = Date.now()
+    // A sample-data answer says nothing about whether the backend is back
+    if (!response.isMock) {
+      backendState.isAvailable = true
+      backendState.lastChecked = Date.now()
+    }
     return response
   },
   (error) => {
