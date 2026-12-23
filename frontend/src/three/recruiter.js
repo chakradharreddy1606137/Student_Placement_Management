@@ -88,19 +88,32 @@ function makeHead({ skin, hair, iris = '#5b3417', style, glasses }) {
   return head
 }
 
+/** The same person can work in several coaches: the parts are built once and shared. */
+const built = new Map()
+function partsOf(look) {
+  if (!built.has(look)) {
+    built.set(look, {
+      body: bake(makeBody(look)),
+      head: bake(makeHead(look)),
+      arms: [-1, 1].map((s) => bake(makeArm(look, s, Boolean(look.holds)))),
+    })
+  }
+  const { body, head, arms } = built.get(look)
+  return { body: body.clone(), head: head.clone(), arms: arms.map((a) => a.clone()) }
+}
+
 /** A recruiter in a suit, seen from the waist up through a train window. */
 export function makeRecruiter(look) {
   const root = new THREE.Group()
-  root.add(bake(makeBody(look)))
-  const head = bake(makeHead(look))
+  const { body, head, arms } = partsOf(look)
+  root.add(body)
   head.position.y = 1.6
   root.add(head)
-  const arms = [-1, 1].map((s) => {
-    const arm = bake(makeArm(look, s, Boolean(look.holds)))
+  arms.forEach((arm, k) => {
+    const s = k ? 1 : -1
     arm.position.set(s * 0.29, 1.05, 0)
     arm.rotation.z = s * 0.14
     root.add(arm)
-    return arm
   })
   const seed = Math.random() * 6
   const target = new THREE.Vector3()
