@@ -25,7 +25,15 @@ jobs:
 
       - name: Build the image
         run: |
-          docker build -t placement-backend:1 backend
+          # The build downloads a lot, and a download can fail: try up to 3 times
+          built=
+          for try in 1 2 3; do
+            if docker build --progress=plain -t placement-backend:1 backend > build.log 2>&1; then built=yes; break; fi
+            tail -n 40 build.log
+            echo "::warning::Build try $try failed: $(grep -m 1 'ERROR' build.log | cut -c 1-400)"
+            sleep $((try * 15))
+          done
+          test "$built" = yes
           docker tag placement-backend:1 placement-backend:2
 
       - name: Create a cluster with 2 worker machines
