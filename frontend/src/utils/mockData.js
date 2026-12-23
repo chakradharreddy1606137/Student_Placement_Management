@@ -2,7 +2,7 @@
 import { dateIn } from './placement'
 
 // A new sample every month, so that returning visitors do not find only closed jobs
-const PREFIX = `spm_demo_v7_${new Date().toISOString().slice(0, 7)}_`
+const PREFIX = `spm_demo_v8_${new Date().toISOString().slice(0, 7)}_`
 const STORAGE_KEYS = {
   USERS: `${PREFIX}users`,
   STUDENTS: `${PREFIX}students`,
@@ -17,7 +17,7 @@ const DEMO_PASSWORD = 'demo-only'
 
 export const SAMPLE_SKILLS = [
   'Java', 'Spring Boot', 'Python', 'JavaScript', 'React', 'SQL', 'Data Structures', 'Machine Learning', 'Docker', 'Kubernetes',
-  'AWS', 'Azure', 'Linux', 'Networking', 'Cybersecurity', 'Selenium', 'Flutter', 'Figma', 'Power BI', 'C++',
+  'AWS', 'Azure', 'Linux', 'Networking', 'Cybersecurity', 'Selenium', 'Flutter', 'Figma', 'Power BI', 'C++', 'C',
 ].map((name, i) => ({ id: i + 1, name }))
 
 const skills = (...names) => SAMPLE_SKILLS.filter((s) => names.includes(s.name))
@@ -410,10 +410,13 @@ const MORE_ROLES = [
   { title: 'Graduate Trainee', skills: [], salary: 600000, minimumCgpa: 6.5, description: 'Six months of training, then a place in one of the teams.' },
   { title: 'Data Engineer', skills: skills('Python', 'SQL'), salary: 1400000, minimumCgpa: 7.5, description: 'Build the pipelines that feed reports and models.' },
   { title: 'Frontend Intern', skills: skills('JavaScript'), salary: 360000, minimumCgpa: 6.5, jobType: 'INTERNSHIP', description: 'Build small features with a mentor.' },
+  { title: 'Embedded Developer', skills: skills('C'), salary: 1150000, minimumCgpa: 7, description: 'Write the C code inside small devices.' },
+  { title: 'Container Engineer', skills: skills('Docker', 'Linux'), salary: 1250000, minimumCgpa: 7, description: 'Pack applications so that they run anywhere.' },
+  { title: 'Platform Engineer', skills: skills('Kubernetes', 'Linux'), salary: 1600000, minimumCgpa: 7.5, description: 'Keep many copies of an application running.' },
   { title: 'Network Engineer', skills: skills('Networking'), salary: 900000, minimumCgpa: 6.5, description: 'Keep offices and data centres connected.' },
 ]
 const moreJob = (n, id, company, deadline) => {
-  const role = MORE_ROLES[(n * 5) % MORE_ROLES.length]
+  const role = MORE_ROLES[(n * 7) % MORE_ROLES.length]
   return { jobType: 'FULL_TIME', ...role, id, companyId: company.id, company, location: company.location, experienceRequired: '0-1 years', deadline }
 }
 const DEFAULT_JOBS = [

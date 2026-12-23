@@ -4,6 +4,7 @@ const HALF_WIDTH = 1.25
 const HALF_HEIGHT = 1.42
 const CENTRE = 1.32
 const COACH = 7.4
+const COACHES = 6
 const NOSE = 3.4
 
 const soft = (v) => Math.sign(v) * Math.sqrt(Math.abs(v))
@@ -64,7 +65,8 @@ function roundedPanel(width, height, radius) {
 }
 
 /** The night express. Its nose points along +x and `coaches` name the companies on board. */
-export function makeTrain(coaches, label) {
+export function makeTrain(companies, label) {
+  const names = companies.map((name) => label(name, { width: 620, height: 88 }))
   const train = new THREE.Group()
   const add = (geometry, material, x = 0, y = 0, z = 0) => {
     const m = new THREE.Mesh(geometry, material)
@@ -91,29 +93,58 @@ export function makeTrain(coaches, label) {
 
   const body = coachBody()
   const windowShape = roundedPanel(0.92, 0.78, 0.16)
-  const doorShape = roundedPanel(0.86, 1.95, 0.12)
-  const doorGlass = roundedPanel(0.5, 0.75, 0.1)
+  const doorway = roundedPanel(0.86, 1.95, 0.08)
+  const leaf = roundedPanel(0.43, 1.95, 0.05)
+  const leafGlass = roundedPanel(0.24, 0.8, 0.06)
+  const inside = new THREE.MeshBasicMaterial({ color: '#ffe9b8' })
+  const person = new THREE.MeshBasicMaterial({ color: '#8a6430' })
+  const face = new THREE.CircleGeometry(0.13, 20)
+  const shoulders = new THREE.CircleGeometry(0.24, 24, 0, Math.PI)
   const wheel = new THREE.CylinderGeometry(0.36, 0.36, 0.18, 24)
   wheel.rotateX(Math.PI / 2)
   const stripe = new THREE.PlaneGeometry(COACH - 0.16, 0.16)
   const side = HALF_WIDTH + 0.012
   const wheels = []
+  const leaves = []
+  const plates = []
 
-  coaches.forEach((name, i) => {
+  Array.from({ length: COACHES }, (_, i) => {
     const end = -i * COACH
     const middle = end - COACH / 2
     add(body, paint, end - 0.0, CENTRE, 0).castShadow = true
     add(new THREE.BoxGeometry(COACH - 1, 0.35, 1.7), dark, middle, -0.12, 0)
     add(stripe, yellow, middle + 0.08, CENTRE - 0.62, side)
-    for (let w = 0; w < 4; w++) add(windowShape, glow, end - 2 - w * 1.13, CENTRE + 0.32, side)
-    for (const x of [end - 0.95, end - COACH + 0.95]) {
-      add(doorShape, yellow, x, CENTRE - 0.2, side + 0.004)
-      add(doorGlass, glow, x, CENTRE + 0.25, side + 0.01)
+    for (let w = 0; w < 4; w++) {
+      const x = end - 2 - w * 1.13
+      add(windowShape, glow, x, CENTRE + 0.32, side)
+      if ((i * 3 + w * 5) % 4 < 2) {
+        add(face, person, x + 0.12, CENTRE + 0.3, side + 0.004)
+        add(shoulders, person, x + 0.12, CENTRE - 0.06, side + 0.004)
+      }
     }
-    const plate = add(new THREE.PlaneGeometry(3.1, 0.44), new THREE.MeshBasicMaterial({ map: label(name, { width: 620, height: 88 }), transparent: true }), middle, CENTRE - 0.24, side + 0.006)
+    for (const x of [end - 0.95, end - COACH + 0.95]) {
+      add(doorway, inside, x, CENTRE - 0.2, side + 0.002)
+      for (const s of [-1, 1]) {
+        const panel = add(leaf, yellow, x + s * 0.215, CENTRE - 0.2, side + 0.012)
+        const pane = add(leafGlass, glow, x + s * 0.215, CENTRE + 0.25, side + 0.016)
+        leaves.push({ panel, pane, x: x + s * 0.215, s })
+      }
+    }
+    const plate = add(new THREE.PlaneGeometry(3.1, 0.44), new THREE.MeshBasicMaterial({ map: names[i % names.length], transparent: true }), middle, CENTRE - 0.24, side + 0.006)
     plate.renderOrder = 1
+    plates.push(plate)
     for (const x of [end - 1.2, end - 2.2, end - COACH + 1.2, end - COACH + 2.2]) wheels.push(add(wheel, dark, x, -0.12, 0.85))
   })
 
-  return { train, wheels }
+  return {
+    train,
+    wheels,
+    openDoors(amount) {
+      for (const { panel, pane, x, s } of leaves) panel.position.x = pane.position.x = x + s * 0.4 * amount
+    },
+    /** Every train that pulls in brings other companies. */
+    bring(trip) {
+      plates.forEach((p, i) => { p.material.map = names[(trip * COACHES + i) % names.length] })
+    },
+  }
 }

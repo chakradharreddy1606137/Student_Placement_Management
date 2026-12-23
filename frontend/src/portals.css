@@ -943,13 +943,90 @@
 .is-3d .station-intro h1 { font-size: clamp(40px, 5.4vw, 72px); text-shadow: 0 2px 24px rgb(5 10 28 / 70%); }
 .is-3d .station-intro p { text-shadow: 0 1px 12px rgb(5 10 28 / 90%); }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .station-hero.is-3d { min-height: 0; }
-  .is-3d .station-intro { padding: 28px 16px 360px; }
+  .is-3d .station-intro { padding: 28px 16px 440px; }
+}
+
+.speech {
+  text-wrap: balance;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: 250px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.speech::after {
+  position: absolute;
+  bottom: -8px;
+  left: calc(50% - 8px);
+  border: 8px solid transparent;
+  border-top-color: #ffffff;
+  border-bottom: 0;
+  content: '';
+}
+
+.speech.is-quiet { opacity: 0; }
+
+.motion-switch,
+.motion-switch:hover {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  padding: 9px 14px;
+  border: 1px solid #64748b;
+  background: #111d3d;
+  color: #e2e8f0;
+  font-size: 14px;
+}
+
+.motion-switch::before {
+  display: inline-block;
+  width: 10px;
+  height: 11px;
+  margin-right: 8px;
+  border: solid currentColor;
+  border-width: 0 3px;
+  content: '';
+}
+
+@media (min-width: 1101px) and (max-width: 1500px) {
+  .is-3d .station-intro p { max-width: min(38vw, 480px); }
+  .speech { max-width: 200px; }
+}
+
+@media (max-width: 1100px) {
+  .motion-switch, .motion-switch:hover { top: auto; right: 12px; bottom: 12px; }
+}
+
+.motion-switch.is-paused,
+.motion-switch.is-paused:hover {
+  border-color: var(--sign);
+  background: var(--sign);
+  color: var(--ink);
+}
+
+.motion-switch.is-paused::before {
+  width: 0;
+  height: 0;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent currentColor;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .station-3d { transition: none; }
+  .station-3d, .speech { transition: none; }
 }
 
 @media (max-width: 860px) {

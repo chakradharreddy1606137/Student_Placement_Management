@@ -6,10 +6,13 @@ import { SideTracks } from '../components/StationScene'
 import SkillPicker from '../components/SkillPicker'
 import { SAMPLE_JOBS, SAMPLE_SKILLS, SAMPLE_STUDENT_SESSION } from '../utils/mockData'
 import { isOpen } from '../utils/placement'
-import { ticketStatus } from '../utils/board'
+import { nextStops, ticketStatus } from '../utils/board'
 import { saveSession } from '../utils/session'
 
-const START = SAMPLE_SKILLS.filter((s) => ['Java', 'SQL', 'Data Structures', 'Networking'].includes(s.name)).map((s) => s.id)
+const START = SAMPLE_SKILLS.filter((s) => ['SQL', 'Data Structures', 'Networking', 'Linux'].includes(s.name)).map((s) => s.id)
+
+// Each of these opens sample jobs for the skills above; src/three/luggage.js draws a different bag for each
+const SUITCASES = ['Python', 'C', 'Java', 'C++', 'JavaScript', 'Docker', 'Kubernetes'].map((name) => SAMPLE_SKILLS.find((s) => s.name === name))
 
 const COUNTERS = [
   { platform: 1, title: 'Students', text: 'See your board, apply and track every application.', to: '/login/student' },
@@ -48,7 +51,7 @@ function Home() {
 
       <main>
         <div className="station-hero is-3d">
-          <Station3D jobs={canBoard} />
+          <Station3D jobs={canBoard} skills={SUITCASES} packed={skillIds} onToggle={toggle} advice={nextStops(SAMPLE_JOBS, skillIds, cgpa)[0]} />
           <div className="station-intro">
             <h1>Is your placement confirmed, RAC or waitlisted?</h1>
             <p>Pick what you know. The board shows which campus jobs you can board today, and the one skill to learn next.</p>

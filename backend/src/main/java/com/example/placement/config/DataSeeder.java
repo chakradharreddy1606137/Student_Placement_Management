@@ -23,7 +23,7 @@ public class DataSeeder implements CommandLineRunner {
 
     private static final List<String> STARTER_SKILLS = List.of("Java", "Spring Boot", "Python", "JavaScript", "React",
             "SQL", "Data Structures", "Machine Learning", "Docker", "Kubernetes", "AWS", "Azure", "Linux", "Networking",
-            "Cybersecurity", "Selenium", "Flutter", "Figma", "Power BI", "C++");
+            "Cybersecurity", "Selenium", "Flutter", "Figma", "Power BI", "C++", "C");
 
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
