@@ -1,11 +1,11 @@
 // Interactive Mock Storage for Live GitHub Pages Demo Mode
 
 const STORAGE_KEYS = {
-  USERS: 'spm_auth_v2_users',
-  STUDENTS: 'spm_auth_v3_students',
-  COMPANIES: 'spm_auth_v2_companies',
-  JOBS: 'spm_demo_v3_jobs',
-  APPLICATIONS: 'spm_demo_v3_applications',
+  USERS: 'spm_demo_v5_users',
+  STUDENTS: 'spm_demo_v5_students',
+  COMPANIES: 'spm_demo_v5_companies',
+  JOBS: 'spm_demo_v5_jobs',
+  APPLICATIONS: 'spm_demo_v5_applications',
 }
 
 // Keeps the sample jobs open no matter when the demo is viewed
@@ -27,9 +27,9 @@ const skills = (...names) => SAMPLE_SKILLS.filter((s) => names.includes(s.name))
 
 const DEFAULT_USERS = [
   { id: 1, name: 'Chakri (Admin)', email: 'chakri@gmail.com', password: DEMO_PASSWORD, role: 'ADMIN', token: 'demo-admin-jwt-token' },
-  { id: 2, name: 'Rohan (Microsoft)', email: 'rohan@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-rohan-jwt-token' },
-  { id: 3, name: 'Vikram (Perficient)', email: 'vikram@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-vikram-jwt-token' },
-  { id: 4, name: 'Leela (Accenture)', email: 'leela@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-leela-jwt-token' },
+  { id: 2, name: 'Rohan (Quillbanyan)', email: 'rohan@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-rohan-jwt-token' },
+  { id: 3, name: 'Vikram (Tamarind Orbit)', email: 'vikram@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-vikram-jwt-token' },
+  { id: 4, name: 'Leela (Monsoonbyte)', email: 'leela@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-leela-jwt-token' },
   { id: 5, name: 'Diya (Student)', email: 'diya@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-diya-jwt-token' },
   { id: 6, name: 'Tara (Student)', email: 'tara@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-tara-jwt-token' },
   { id: 7, name: 'Ishan (Student)', email: 'ishan@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-ishan-jwt-token' },
@@ -111,27 +111,27 @@ const DEFAULT_COMPANIES = [
     id: 1,
     userId: 2,
     user: { id: 2, name: 'Rohan', email: 'rohan@example.com' },
-    companyName: 'Microsoft',
+    companyName: 'Quillbanyan',
     location: 'Hyderabad',
-    website: 'https://www.microsoft.com/en-in/',
+    website: 'https://example.com',
     description: 'Software development company',
   },
   {
     id: 2,
     userId: 3,
     user: { id: 3, name: 'Vikram', email: 'vikram@example.com' },
-    companyName: 'Perficient',
+    companyName: 'Tamarind Orbit',
     location: 'Nagpur',
-    website: 'https://www.perficient.com/',
+    website: 'https://example.com',
     description: 'Associate Technical Consultant',
   },
   {
     id: 3,
     userId: 4,
     user: { id: 4, name: 'Leela', email: 'leela@example.com' },
-    companyName: 'Accenture',
+    companyName: 'Monsoonbyte',
     location: 'Bangalore',
-    website: 'https://www.accenture.com/in-en',
+    website: 'https://example.com',
     description: 'AI Engineer',
   },
 ]

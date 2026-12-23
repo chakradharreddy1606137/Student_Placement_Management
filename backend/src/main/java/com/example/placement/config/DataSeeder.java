@@ -88,49 +88,49 @@ public class DataSeeder implements CommandLineRunner {
 
         // 2. COMPANY RECRUITERS (Rohan, Vikram, Leela)
         User rohanUser = userRepository.findByEmail("rohan@example.com").orElseGet(User::new);
-        rohanUser.setName("Rohan (Microsoft Recruiter)");
+        rohanUser.setName("Rohan (Quillbanyan Recruiter)");
         rohanUser.setEmail("rohan@example.com");
         rohanUser.setPassword(unusablePassword());
         rohanUser.setRole("COMPANY");
         userRepository.save(rohanUser);
 
-        Company microsoftCompany = new Company();
-        microsoftCompany.setUser(rohanUser);
-        microsoftCompany.setCompanyName("Microsoft");
-        microsoftCompany.setDescription("Software development company");
-        microsoftCompany.setLocation("Hyderabad");
-        microsoftCompany.setWebsite("https://www.microsoft.com/en-in/");
-        companyRepository.save(microsoftCompany);
+        Company quillbanyanCompany = new Company();
+        quillbanyanCompany.setUser(rohanUser);
+        quillbanyanCompany.setCompanyName("Quillbanyan");
+        quillbanyanCompany.setDescription("Software development company");
+        quillbanyanCompany.setLocation("Hyderabad");
+        quillbanyanCompany.setWebsite("https://example.com");
+        companyRepository.save(quillbanyanCompany);
 
         User vikramUser = userRepository.findByEmail("vikram@example.com").orElseGet(User::new);
-        vikramUser.setName("Vikram (Perficient Recruiter)");
+        vikramUser.setName("Vikram (Tamarind Orbit Recruiter)");
         vikramUser.setEmail("vikram@example.com");
         vikramUser.setPassword(unusablePassword());
         vikramUser.setRole("COMPANY");
         userRepository.save(vikramUser);
 
-        Company perficientCompany = new Company();
-        perficientCompany.setUser(vikramUser);
-        perficientCompany.setCompanyName("Perficient");
-        perficientCompany.setDescription("Associate Technical Consultant");
-        perficientCompany.setLocation("Nagpur");
-        perficientCompany.setWebsite("https://www.perficient.com/");
-        companyRepository.save(perficientCompany);
+        Company tamarindOrbitCompany = new Company();
+        tamarindOrbitCompany.setUser(vikramUser);
+        tamarindOrbitCompany.setCompanyName("Tamarind Orbit");
+        tamarindOrbitCompany.setDescription("Associate Technical Consultant");
+        tamarindOrbitCompany.setLocation("Nagpur");
+        tamarindOrbitCompany.setWebsite("https://example.com");
+        companyRepository.save(tamarindOrbitCompany);
 
         User leelaUser = userRepository.findByEmail("leela@example.com").orElseGet(User::new);
-        leelaUser.setName("Leela (Accenture Recruiter)");
+        leelaUser.setName("Leela (Monsoonbyte Recruiter)");
         leelaUser.setEmail("leela@example.com");
         leelaUser.setPassword(unusablePassword());
         leelaUser.setRole("COMPANY");
         userRepository.save(leelaUser);
 
-        Company accentureCompany = new Company();
-        accentureCompany.setUser(leelaUser);
-        accentureCompany.setCompanyName("Accenture");
-        accentureCompany.setDescription("AI Engineer");
-        accentureCompany.setLocation("Bangalore");
-        accentureCompany.setWebsite("https://www.accenture.com/in-en");
-        companyRepository.save(accentureCompany);
+        Company monsoonbyteCompany = new Company();
+        monsoonbyteCompany.setUser(leelaUser);
+        monsoonbyteCompany.setCompanyName("Monsoonbyte");
+        monsoonbyteCompany.setDescription("AI Engineer");
+        monsoonbyteCompany.setLocation("Bangalore");
+        monsoonbyteCompany.setWebsite("https://example.com");
+        companyRepository.save(monsoonbyteCompany);
 
         // 3. STUDENTS with made-up phone numbers
         createStudent("Tara", "tara@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
@@ -141,7 +141,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // 4. JOBS
         Job job1 = new Job();
-        job1.setCompany(microsoftCompany);
+        job1.setCompany(quillbanyanCompany);
         job1.setTitle("Software Development Engineer (SDE-1)");
         job1.setDescription("Build high-performance distributed backend services using Java, Spring Boot, and React.");
         job1.setLocation("Bengaluru, India");
@@ -155,7 +155,7 @@ public class DataSeeder implements CommandLineRunner {
         jobRepository.save(job1);
 
         Job job2 = new Job();
-        job2.setCompany(perficientCompany);
+        job2.setCompany(tamarindOrbitCompany);
         job2.setTitle("Cloud Solutions Engineer");
         job2.setDescription("Design and build scalable Azure enterprise cloud architectures.");
         job2.setLocation("Hyderabad, India");
@@ -169,7 +169,7 @@ public class DataSeeder implements CommandLineRunner {
         jobRepository.save(job2);
 
         Job job3 = new Job();
-        job3.setCompany(accentureCompany);
+        job3.setCompany(monsoonbyteCompany);
         job3.setTitle("AWS DevOps & Backend Engineer");
         job3.setDescription("Develop high-scale cloud services, CI/CD automation, and microservices.");
         job3.setLocation("Bengaluru, India");

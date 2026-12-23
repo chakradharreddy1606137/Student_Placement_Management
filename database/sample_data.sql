@@ -26,9 +26,9 @@ ON DUPLICATE KEY UPDATE college=VALUES(college), phone=VALUES(phone), cgpa=VALUE
 
 -- 3. Companies
 INSERT INTO companies (id, user_id, company_name, description, website, location) VALUES
-(1, 2, 'Microsoft', 'Software development company', 'https://www.microsoft.com/en-in/', 'Hyderabad'),
-(2, 3, 'Perficient', 'Associate Technical Consultant', 'https://www.perficient.com/', 'Nagpur'),
-(3, 4, 'Accenture', 'AI Engineer', 'https://www.accenture.com/in-en', 'Bangalore')
+(1, 2, 'Quillbanyan', 'Software development company', 'https://example.com', 'Hyderabad'),
+(2, 3, 'Tamarind Orbit', 'Associate Technical Consultant', 'https://example.com', 'Nagpur'),
+(3, 4, 'Monsoonbyte', 'AI Engineer', 'https://example.com', 'Bangalore')
 ON DUPLICATE KEY UPDATE company_name=VALUES(company_name), location=VALUES(location);
 
 -- 4. Jobs (All 15 Jobs from MySQL Workbench)
