@@ -1,8 +1,10 @@
+import ReachBoard, { LineMap } from '../components/ReachBoard'
 import { Bars, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
+import { bestWorkshop } from '../utils/board'
 import { countByStage, formatPackage, isOpen, isPlaced, newestFirst } from '../utils/placement'
 import useDashboardData from '../utils/useDashboardData'
 
-const URLS = ['/api/students', '/api/companies', '/api/jobs', '/api/applications']
+const URLS = ['/api/students', '/api/companies', '/api/jobs', '/api/applications', '/api/jobs/reach']
 const LINKS = [
   { to: '/admin/dashboard', label: 'Dashboard' },
   { to: '/admin/students', label: 'Students' },
@@ -15,8 +17,9 @@ const percent = (value) => `${Math.round(value)}%`
 
 const AdminDashboard = () => {
   const state = useDashboardData(URLS)
-  const [students, companies, jobs, applications] = state.data || [[], [], [], []]
+  const [students, companies, jobs, applications, reach] = state.data || [[], [], [], [], []]
 
+  const [workshop, ...others] = bestWorkshop(reach)
   const offers = applications.filter(isPlaced)
   const placedIds = new Set(offers.map((a) => a.student?.id ?? a.studentId))
   const placed = students.filter((s) => placedIds.has(s.id))
@@ -54,12 +57,28 @@ const AdminDashboard = () => {
           { label: 'Applications', value: applications.length, hint: 'Across all companies' },
         ]}
       />
-      <div className="dash-grid">
+      {workshop && (
+        <section className="next-stop">
+          <div>
+            <p className="next-stop-label">Next workshop to run</p>
+            <h2>{workshop.skill}</h2>
+            <p>
+              It is the only thing missing in {workshop.chances} {workshop.chances === 1 ? 'case' : 'cases'} where a student cannot apply: {workshop.jobs.join(', ')}.
+            </p>
+          </div>
+          {others.length > 0 && (
+            <p className="next-stop-others">After that: {others.slice(0, 3).map((o) => `${o.skill} (${o.chances})`).join(', ')}</p>
+          )}
+        </section>
+      )}
+      <h2 className="station-heading">Who can board which job</h2>
+      <ReachBoard reach={reach} showCompany />
+      <div className="dash-grid reach-below">
         <Panel title="Placement rate by branch" note="Share of each branch with an offer">
           <Bars items={branches} max={100} format={percent} empty="No students registered yet." />
         </Panel>
         <Panel title="Applications by stage">
-          <Bars items={countByStage(applications)} />
+          <LineMap stages={countByStage(applications)} />
         </Panel>
         <Panel title="Applications by company" note={byCompany.length > 6 ? 'Top 6 companies' : undefined}>
           <Bars items={byCompany.slice(0, 6)} empty="No companies registered yet." />

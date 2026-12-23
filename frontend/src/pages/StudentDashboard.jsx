@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bars, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
+import { DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
 import DepartureBoard, { NextStop } from '../components/DepartureBoard'
+import { LineMap } from '../components/ReachBoard'
 import SkillPicker from '../components/SkillPicker'
 import { countTickets, nextStops } from '../utils/board'
 import { countByStage, isEligible, isOpen, isPlaced, newestFirst, stageOf } from '../utils/placement'
@@ -87,7 +88,7 @@ const StudentDashboard = () => {
 
       <div className="dash-grid">
         <Panel title="Your applications by stage">
-          <Bars items={countByStage(applications)} />
+          <LineMap stages={countByStage(applications)} />
         </Panel>
         <Panel title="Latest applications">
           <Rows

@@ -1,6 +1,7 @@
 import axios from 'axios'
+import { jobReach } from './board'
 import { MockStore, SAMPLE_SKILLS } from './mockData'
-import { daysLeft } from './placement'
+import { daysLeft, isOpen } from './placement'
 import { retryDelay } from './retry'
 
 export const getActiveApiUrl = () => {
@@ -21,6 +22,7 @@ export const getActiveApiUrl = () => {
 }
 
 const SAMPLE_TOKEN = 'demo-' // real tokens start with "ey"
+const SAMPLE_CODE = '246810' // shown on the page, so people can try the second step without a server
 
 const getSession = () => {
   try {
@@ -86,6 +88,12 @@ const axiosInstance = axios.create({
 })
 
 axiosInstance.interceptors.request.use(async (config) => {
+  // The pass from a login that still has to link a phone. Only the real server gives one.
+  if (config.setupPass) {
+    config.baseURL = getActiveApiUrl()
+    config.headers.Authorization = `Bearer ${config.setupPass}`
+    return config
+  }
   if (await shouldUseSample(config)) {
     config.adapter = answerFromSample
     return config
@@ -153,6 +161,13 @@ function handleMockRequest(config) {
           message: `Access Denied: This portal is strictly restricted to ${requestedRole} accounts only. Your account role is ${foundUser.role}.`,
         },
       }
+      throw err
+    }
+
+    if (!data.code) return { data: { twoStepRequired: true, sampleCode: SAMPLE_CODE }, status: 200 }
+    if (data.code !== SAMPLE_CODE) {
+      const err = new Error('Wrong code')
+      err.response = { status: 400, data: { error: `That code is wrong. The sample code is ${SAMPLE_CODE}.` } }
       throw err
     }
 
@@ -296,6 +311,14 @@ function handleMockRequest(config) {
   // 4. Job Endpoints
   if ((cleanUrl === '/api/jobs' || cleanUrl === '/api/jobs/') && method === 'get') {
     return { data: MockStore.getJobs(), status: 200 }
+  }
+
+  if (cleanUrl === '/api/jobs/reach') {
+    const isAdmin = currentUser?.role?.toUpperCase() === 'ADMIN'
+    const email = currentUser?.email?.toLowerCase()
+    const own = MockStore.getCompanies().find((c) => c.user?.email?.toLowerCase() === email)
+    const jobs = MockStore.getJobs().filter((j) => isOpen(j) && (isAdmin || (own && j.company?.id === own.id)))
+    return { data: jobs.map((j) => jobReach(j, MockStore.getStudents())), status: 200 }
   }
 
   if (cleanUrl.startsWith('/api/jobs/') && !cleanUrl.includes('/applications') && method === 'get') {
@@ -518,6 +541,11 @@ axiosInstance.interceptors.response.use(
     if (typeof delay === 'number') {
       await new Promise((resolve) => setTimeout(resolve, delay))
       return axiosInstance({ ...config, attempt: (config.attempt || 0) + 1 })
+    }
+
+    if (error.response?.status === 401 && config?.setupPass) {
+      error.response.data = { error: 'This took more than 15 minutes. Go back and log in again.' }
+      return Promise.reject(error)
     }
 
     // The login expired or the account was removed

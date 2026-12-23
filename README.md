@@ -172,11 +172,12 @@ Authentication is handled via **JWT (JSON Web Tokens)**, with every API endpoint
 
 - Sign-up needs a code sent by email (when an email server is set up). Codes work for 10 minutes, once, with 5 tries.
 - 5 wrong passwords from one device, or 30 for one account, mean a 15-minute wait. All copies of the app share these counts.
-- **Security** page (all roles): change password, and optional 2-step verification with an authenticator app and 8 recovery codes.
+- **Every login has two steps**, for students, companies and admins: the password, then a code from an authenticator app. The first login links the phone and shows 8 recovery codes. Until then the server gives only a 15-minute pass that cannot read or change anything.
+- **Security** page (all roles): change password, or move the second step to a new phone.
 - Changing or resetting a password logs out all other devices.
-- An admin can turn off 2-step verification for a student who lost their phone (Manage Students).
+- An admin can reset the second step for a student who lost their phone (Manage Students). The next login links a new one. Admins should keep their recovery codes safe: if the only admin loses both, delete that admin's row in the `account_security` table.
 >
-> The [Live Demo](https://chakradharreddy1606137.github.io/Student_Placement_Management/) falls back to sample data in your browser when the backend is offline. In that mode every account uses the password `demo-only`.
+> The [Live Demo](https://chakradharreddy1606137.github.io/Student_Placement_Management/) falls back to sample data in your browser when the backend is offline. In that mode every account uses the password `demo-only`, and the login page shows a sample code for the second step.
 
 ---
 

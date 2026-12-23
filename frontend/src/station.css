@@ -649,3 +649,230 @@
     animation: none;
   }
 }
+
+/* Ticket check: the second step of every login */
+.ticket h2 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font: 700 26px/1.1 var(--sign-font);
+}
+
+.ticket code {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ticket-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.ticket-steps li {
+  padding: 12px 28px;
+  border-bottom: 3px solid #cfc3a0;
+  color: var(--paper-soft);
+  font-weight: 600;
+  counter-increment: step;
+}
+
+.ticket-steps li::before {
+  content: counter(step) '. ';
+}
+
+.ticket-steps .is-now {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.ticket-steps .is-done {
+  border-color: #1f7a3d;
+  color: #1f6b37;
+}
+
+.ticket-steps .is-done::before {
+  content: '✓ ';
+}
+
+.ticket .ticket-sample {
+  padding: 12px 14px;
+  border: 1px dashed #8a7f63;
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+.ticket .ticket-stamp {
+  margin: 48px 28px;
+  padding: 18px;
+  border: 4px solid #1f7a3d;
+  border-radius: 10px;
+  color: #1f6b37;
+  font: 700 30px/1.1 var(--sign-font);
+  text-align: center;
+  transform: rotate(-4deg);
+  animation: stamp 0.25s ease-out;
+}
+
+@keyframes stamp {
+  from { transform: rotate(-4deg) scale(1.5); }
+}
+
+.ticket-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.ticket .ticket-link,
+.ticket .ticket-link:hover,
+.ticket-link,
+.ticket-link:hover {
+  padding: 8px 0;
+  background: transparent;
+  color: #1d4f91;
+  font-size: 15px;
+  text-align: left;
+  transform: none;
+}
+
+.center-card .ticket-link,
+.center-card .ticket-link:hover,
+.dash-panel .ticket-link,
+.dash-panel .ticket-link:hover {
+  color: var(--sign);
+}
+
+.code-tiles {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.code-tiles-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 384px;
+  border-radius: 6px;
+}
+
+.code-tiles-row:focus-within {
+  outline: 3px solid #2f6fb7;
+  outline-offset: 3px;
+}
+
+.code-tiles-row input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  opacity: 0;
+  cursor: text;
+}
+
+.code-tiles-row b {
+  height: 60px;
+  border-radius: 6px;
+  background: linear-gradient(#232936 50%, #181c25 50%);
+  color: var(--sign);
+  font: 700 38px/60px var(--sign-font);
+  text-align: center;
+}
+
+.code-tiles-row .is-next {
+  box-shadow: inset 0 -4px var(--sign);
+}
+
+.code-tiles-row .is-set {
+  transform-origin: center top;
+  animation: flap 0.3s ease-out;
+}
+
+/* The same board from the side of a company or the placement office */
+.board-rows.reach-rows li {
+  grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+.coaches {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+
+.coach {
+  flex: 1 0 auto;
+  padding: 8px 9px;
+  border-bottom: 4px solid currentColor;
+  border-radius: 4px 4px 0 0;
+  background: #181c25;
+  font: 700 18px/1 var(--sign-font);
+  white-space: nowrap;
+}
+
+.reach-below {
+  margin-top: 24px;
+}
+
+.line-map {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 24px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.line-map li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.line-map li + li::before {
+  position: absolute;
+  top: 21px;
+  right: 50%;
+  width: 100%;
+  height: 6px;
+  background: var(--sign);
+  content: '';
+}
+
+.line-map b {
+  z-index: 1;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 6px;
+  border: 5px solid #64748b;
+  border-radius: 24px;
+  background: #0f172a;
+  color: #f8fafc;
+  font: 700 22px/38px var(--sign-font);
+  text-align: center;
+}
+
+.line-map .is-busy b {
+  border-color: var(--sign);
+}
+
+@media (max-width: 860px) {
+  .board-rows.reach-rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .coaches {
+    grid-column: 1 / -1;
+  }
+
+  .ticket-steps li {
+    padding: 12px 16px;
+  }
+}
