@@ -986,7 +986,7 @@
 }
 
 @media (max-width: 1100px) {
-  .station-hero.is-3d { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 440px; }
+  .station-hero.is-3d { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 465px; }
   .is-3d .station-intro { padding: 24px 16px 16px; }
   .station:has(.is-3d) .station-bar { padding-right: 16px; padding-left: 16px; }
   .train-note { max-width: calc(100% - 210px); }

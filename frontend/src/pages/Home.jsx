@@ -41,7 +41,7 @@ function Home() {
             <p>Pick up a skill and see which campus jobs you can board today.</p>
           </div>
           <LoginBox />
-          <p className="train-note">Example companies, not partners</p>
+          <p className="train-note">Example companies and vacancies, not real openings</p>
         </div>
         <div className="track-area">
           <SideTracks />
@@ -60,7 +60,7 @@ function Home() {
           <DepartureBoard jobs={SAMPLE_JOBS} skillIds={skillIds} cgpa={cgpa} />
           <p className="station-small">These are sample jobs. Your college&apos;s own jobs appear after you log in.</p>
 
-          <p className="station-small">The 3D station on this page was made with the help of AI and is drawn live in your browser. The company names on the train are examples.</p>
+          <p className="station-small">The 3D station on this page was made with the help of AI and is drawn live in your browser. The companies and vacancies on the train are examples.</p>
           <p className="station-small"><Link to="/login/admin">Placement office login</Link></p>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { COACHES } from '../utils/coaches'
 import { HeroScene } from './StationScene'
 
 /** Motion is off for people who asked their device for less of it, until they press play. The choice is remembered. */
@@ -8,6 +9,7 @@ const wantsMotion = () => {
   return choice ? choice === 'on' : !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 const TALK_TIME = 6000
+const ALL_VACANCIES = COACHES.reduce((sum, c) => sum + c.vacancies, 0)
 const plural = (n) => `${n} ${n === 1 ? 'job' : 'jobs'}`
 
 /**
@@ -29,9 +31,9 @@ export default function Station3D({ jobs, skills, packed, onToggle, advice }) {
   const onStudent = useEffectEvent((who) => {
     if (who === 0) say(0, jobs > 0 ? `My ticket is good for ${plural(jobs)} today.` : 'I am still on the waiting list.')
     else if (who === 1) say(1, advice ? `Next stop: ${advice.skill.name}. It opens ${advice.jobs.length} more ${advice.jobs.length === 1 ? 'job' : 'jobs'}.` : 'I am ready to board!')
-    else say(2, 'Recruiters are on board. One seat is still free, and it is yours!')
+    else say(2, `${COACHES.length} companies are on this train, with ${ALL_VACANCIES} vacancies. One can be yours!`)
   })
-  const onCoach = useEffectEvent((name, number) => say(number % 3, `${name} is in coach ${number}. I would love to meet them!`))
+  const onCoach = useEffectEvent((coach) => say(coach % 3, `${COACHES[coach].name} has ${COACHES[coach].vacancies} vacancies in coach ${coach + 1}.`))
   const start = useEffectEvent((startStation) => {
     station.current = startStation(canvas.current, {
       skills,
@@ -94,7 +96,7 @@ export default function Station3D({ jobs, skills, packed, onToggle, advice }) {
         ref={canvas}
         className={`station-3d is-${state}`}
         role="img"
-        aria-label={`Three students wait on a platform at night while a train with recruiters from Google, Amazon, KPMG, Microsoft and OpenAI arrives. One holds a ticket: ${jobs} jobs to board.`}
+        aria-label={`Three students wait on a platform at night while a train with recruiters arrives: ${COACHES.map((c) => `${c.name}, ${c.vacancies} vacancies`).join('; ')}. These are examples. One holds a ticket: ${jobs} jobs to board.`}
       />
       <p ref={bubble} className={`speech${state === 'ready' && talk.text ? '' : ' is-quiet'}`} aria-live="polite">
         {talk.text || '\u00a0'}

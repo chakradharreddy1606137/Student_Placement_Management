@@ -1,21 +1,31 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { COACHES } from '../utils/coaches'
 import { makeConfetti, makeLuggage } from './luggage'
 import { makeStudent } from './student'
-import { COACH, CREW, makeTrain } from './train'
+import { COACH, makeTrain } from './train'
 
 const FONT = "'Barlow Condensed', 'Arial Narrow', sans-serif"
 const ARRIVE = 5
-const LEAVE = 24
-const GONE = 30
-const ROUND = 31
+const DEPART = 6
 const smooth = (v) => THREE.MathUtils.smoothstep(v, 0, 1)
 
-/** Where the train is `t` seconds into its visit, when it stops at `stop`, and how far its doors are open. */
-function timetable(t, stop) {
-  if (t < ARRIVE) return { x: stop - 46 * (1 - t / ARRIVE) ** 3, doors: 0 }
-  if (t < LEAVE) return { x: stop, doors: smooth((t - ARRIVE - 0.4) / 1.2) * smooth((LEAVE - 0.6 - t) / 1.2) }
-  return { x: stop + 70 * ((t - LEAVE) / (GONE - LEAVE)) ** 2.4, doors: 0 }
+// A wide screen shows five coaches at each stop, a small one shows one
+const WIDE = { first: 5.7, coaches: 5, stay: 10, move: 3.5 }
+const SMALL = { first: 4.6, coaches: 1, stay: 4.5, move: 1.6 }
+
+/** Where the train is and how far its doors are open. It arrives, moves up until every coach was in view, and departs. */
+function timetable(time, { first, coaches, stay, move }) {
+  const stops = Math.ceil(COACHES.length / coaches)
+  const leave = ARRIVE + stops * stay + (stops - 1) * move
+  const t = time % (leave + DEPART + 1)
+  if (t < ARRIVE) return { x: first - 46 * (1 - t / ARRIVE) ** 3, doors: 0, moving: true }
+  const place = (stop) => first + stop * coaches * COACH
+  if (t >= leave) return { x: place(stops - 1) + 70 * ((t - leave) / DEPART) ** 2.4, doors: 0, moving: true }
+  const stop = Math.floor((t - ARRIVE) / (stay + move))
+  const here = t - ARRIVE - stop * (stay + move)
+  if (here >= stay) return { x: place(stop + smooth((here - stay) / move)), doors: 0, moving: true }
+  return { x: place(stop), doors: smooth((here - 0.3) / 1) * smooth((stay - 0.3 - here) / 1), moving: false }
 }
 
 function label(text, { width = 512, height = 128, color = '#ffffff', background, size = 0.78 } = {}) {
@@ -370,7 +380,7 @@ export function startStation(canvas, { skills, bubble, playing, onSkill, onStude
     else if (student !== undefined) {
       if (playing) students[student].cheer()
       onStudent(student)
-    } else if (coach !== undefined) onCoach(CREW[coach].name, coach + 1)
+    } else if (coach !== undefined) onCoach(coach)
   }
   canvas.addEventListener('pointermove', onHover)
   canvas.addEventListener('pointerleave', onLeave)
@@ -400,14 +410,11 @@ export function startStation(canvas, { skills, bubble, playing, onSkill, onStude
     camera.position.set(base.x + eased.x * 1.1, base.y - eased.y * 0.45, base.z - eased.x * 1.1)
     camera.lookAt(aim)
 
-    const visit = elapsed % ROUND
-    // A wide screen shows the whole train; on a small one every train stops one coach further on
-    const stop = wide ? 5.7 : 4.6 + (Math.floor(elapsed / ROUND) % CREW.length) * COACH
-    const { x, doors } = timetable(visit, stop)
+    const { x, doors, moving } = timetable(elapsed, wide ? WIDE : SMALL)
     openDoors(doors)
     for (const w of wheels) w.rotation.z = -x / 0.36
     train.position.x = x
-    train.position.y = x === stop ? 0 : Math.sin(elapsed * 22) * 0.008
+    train.position.y = moving ? Math.sin(elapsed * 22) * 0.008 : 0
 
     // Look at the visitor, shifted by where the pointer is
     focus.set(pointer.x * 3.4, -pointer.y * 2.2, 0).applyQuaternion(camera.quaternion).add(camera.position)

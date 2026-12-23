@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { COACHES } from '../utils/coaches'
 import { makeRecruiter } from './recruiter'
 
 const HALF_WIDTH = 1.35
@@ -71,30 +72,39 @@ function rounded(path, width, height, radius, x = 0, y = 0) {
 }
 const panel = (width, height, radius) => new THREE.ShapeGeometry(rounded(new THREE.Shape(), width, height, radius), 8)
 
-/** One company in every coach, first coach first. */
-export const CREW = [
-  { name: 'Google', people: [
-    { suit: '#475569', skin: '#c98a5e', hair: '#1d1412', style: 'ponytail', holds: 'laptop' },
-    { suit: '#1f6f5c', tie: '#facc15', skin: '#dba67c', hair: '#3a2017', style: 'combed', glasses: true },
-  ] },
-  { name: 'Amazon', people: [
-    { suit: '#1f2937', tie: '#f59e0b', skin: '#8d5a3a', hair: '#15100f', style: 'combed' },
-    { suit: '#374151', skin: '#dba67c', hair: '#2a1810', style: 'ponytail', holds: 'folder' },
-  ] },
-  { name: 'KPMG', people: [
-    { suit: '#1e3a8a', tie: '#e2e8f0', skin: '#dba67c', hair: '#1d1412', style: 'combed', glasses: true },
-    { suit: '#1e3a8a', tie: '#b91c1c', skin: '#a86a43', hair: '#15100f', style: 'combed' },
-  ] },
-  { name: 'Microsoft', people: [
-    { suit: '#64748b', skin: '#a86a43', hair: '#15100f', style: 'ponytail', waves: true },
-    { suit: '#52525b', tie: '#0ea5e9', skin: '#c98a5e', hair: '#3a2017', style: 'combed' },
-  ] },
-  // The free seat is for the visitor
-  { name: 'OpenAI', people: [
-    { suit: '#111827', tie: '#10b981', skin: '#c98a5e', hair: '#1d1412', style: 'combed', waves: true },
-    { suit: '#334155', skin: '#a86a43', hair: '#15100f', style: 'ponytail' },
-  ], free: true },
+/** The recruiters, two for each coach. The next coaches mix them in other pairs. */
+const PEOPLE = [
+  { suit: '#475569', skin: '#c98a5e', hair: '#1d1412', style: 'ponytail', holds: 'laptop' },
+  { suit: '#1f6f5c', tie: '#facc15', skin: '#dba67c', hair: '#3a2017', style: 'combed', glasses: true },
+  { suit: '#1f2937', tie: '#f59e0b', skin: '#8d5a3a', hair: '#15100f', style: 'combed' },
+  { suit: '#374151', skin: '#dba67c', hair: '#2a1810', style: 'ponytail', holds: 'folder' },
+  { suit: '#1e3a8a', tie: '#e2e8f0', skin: '#dba67c', hair: '#1d1412', style: 'combed', glasses: true },
+  { suit: '#1e3a8a', tie: '#b91c1c', skin: '#a86a43', hair: '#15100f', style: 'combed' },
+  { suit: '#64748b', skin: '#a86a43', hair: '#15100f', style: 'ponytail', waves: true },
+  { suit: '#52525b', tie: '#0ea5e9', skin: '#c98a5e', hair: '#3a2017', style: 'combed' },
+  { suit: '#111827', tie: '#10b981', skin: '#c98a5e', hair: '#1d1412', style: 'combed', waves: true },
+  { suit: '#334155', skin: '#a86a43', hair: '#15100f', style: 'ponytail' },
 ]
+const pair = (coach) => {
+  const round = Math.floor(coach / 5)
+  return [PEOPLE[(coach * 2 + round * 2) % 10], PEOPLE[(coach * 2 + 1 + round * 4) % 10]]
+}
+
+/** A white name board with the vacancies in yellow below, like the destination sign of a real train. */
+function signTexture(label, name, vacancies) {
+  const texture = label(name, { width: 1000, height: 340, color: '#0b1533', background: '#ffffff', size: 0 })
+  const c = texture.image.getContext('2d')
+  const write = (text, y, size) => {
+    c.font = c.font.replace(/[\d.]+px/, `${size}px`)
+    c.fillStyle = '#0b1533'
+    c.fillText(text, 500, y, 960)
+  }
+  write(name, 98, 172)
+  c.fillStyle = '#ffcc1a'
+  c.fillRect(0, 184, 1000, 156)
+  write(`${vacancies} vacancies`, 268, 146)
+  return texture
+}
 
 /** The night express. Its nose points along +x; recruiters look out of every coach. */
 export function makeTrain(label) {
@@ -144,7 +154,7 @@ export function makeTrain(label) {
   const leaf = panel(0.4, 2.5, 0.05)
   const leafGlass = panel(0.22, 1.1, 0.06)
   const inside = new THREE.MeshBasicMaterial({ color: '#ffe9b8' })
-  const board = new THREE.BoxGeometry(2.5, 0.46, 0.12)
+  const board = new THREE.BoxGeometry(2.5, 0.85, 0.12)
   const wheel = new THREE.CylinderGeometry(0.36, 0.36, 0.18, 24)
   wheel.rotateX(Math.PI / 2)
   const stripe = new THREE.PlaneGeometry(long, 0.226)
@@ -152,7 +162,7 @@ export function makeTrain(label) {
   const leaves = []
   const crew = []
 
-  CREW.forEach(({ name, people, free }, i) => {
+  COACHES.forEach(({ name, vacancies }, i) => {
     const end = -i * COACH
     const middle = end + WINDOW.x
     add(body, paint, end).castShadow = true
@@ -167,26 +177,24 @@ export function makeTrain(label) {
     add(windowPane, pane, middle, windowMiddle, WALL.z + 0.01)
     add(frame, frameMat, middle, windowMiddle, WALL.z)
     // Far coaches are seen from the side, so their people stand further back along the window
-    const shift = -0.06 - i * 0.13
-    people.forEach((look, k) => {
+    const place = i % 5
+    const shift = -0.06 - place * 0.13
+    pair(i).forEach((look, k) => {
       const person = makeRecruiter(look)
       person.root.position.set(middle + shift + (k ? 0.47 : -0.47), 1.1, WALL.z - 0.42)
       person.root.scale.setScalar(0.85)
-      person.root.rotation.y = 0.35 + i * 0.1
+      person.root.rotation.y = 0.35 + place * 0.1
       train.add(person.root)
       crew.push(person)
     })
-    if (free) add(new THREE.PlaneGeometry(2.3, 0.4), new THREE.MeshBasicMaterial({ map: label('1 seat free', { width: 1000, height: 174, color: '#111827', background: '#ffcc1a', size: 0.84 }) }), middle, 1.33, WALL.z + 0.02)
-
     const door = end - 0.62
     add(doorway, inside, door, 1.75, WALL.z + 0.004)
     for (const s of [-1, 1]) {
       const x = door + s * 0.2
       leaves.push({ parts: [add(leaf, yellow, x, 1.75, WALL.z + 0.014), add(leafGlass, glow, x, 2.2, WALL.z + 0.02)], x, s })
     }
-    // A white board above the window, like the destination sign of a real train
-    const sign = new THREE.MeshBasicMaterial({ map: label(name, { width: 1000, height: 184, color: '#0b1533', background: '#ffffff', size: 0.86 }) })
-    add(board, [frameMat, frameMat, frameMat, frameMat, sign, frameMat], middle, 3.36, WALL.z + 0.07)
+    const sign = new THREE.MeshBasicMaterial({ map: signTexture(label, name, vacancies) })
+    add(board, [frameMat, frameMat, frameMat, frameMat, sign, frameMat], middle, 3.52, WALL.z + 0.07)
     for (const x of [end - 0.8, end - COACH + 0.8]) wheels.push(add(wheel, dark, x, -0.08, 0.95))
   })
 
@@ -202,6 +210,6 @@ export function makeTrain(label) {
       for (const person of crew) person.update(time, delta, focus)
     },
     /** The coach at a point of the train, or -1 for the nose. */
-    coachAt: (point) => (point.x > 0 ? -1 : Math.min(CREW.length - 1, Math.floor(-point.x / COACH))),
+    coachAt: (point) => (point.x > 0 ? -1 : Math.min(COACHES.length - 1, Math.floor(-point.x / COACH))),
   }
 }
