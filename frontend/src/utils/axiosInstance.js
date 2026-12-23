@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { MockStore } from './mockData'
 import { daysLeft } from './placement'
+import { retryDelay } from './retry'
 
 export const getActiveApiUrl = () => {
   if (typeof window !== 'undefined') {
@@ -489,8 +490,21 @@ function handleMockRequest(config) {
 
 axiosInstance.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (error.isMock) return Promise.reject(error)
+
+    const { config } = error
+    const delay = config && retryDelay({
+      method: config.method,
+      url: config.url,
+      status: error.response?.status,
+      timedOut: ['ECONNABORTED', 'ETIMEDOUT', 'ERR_CANCELED'].includes(error.code),
+      attempt: config.attempt || 0,
+    })
+    if (typeof delay === 'number') {
+      await new Promise((resolve) => setTimeout(resolve, delay))
+      return axiosInstance({ ...config, attempt: (config.attempt || 0) + 1 })
+    }
 
     // The login expired or the account was removed
     if (error.response?.status === 401 && !error.config?.url?.includes('/api/auth/login')) {
