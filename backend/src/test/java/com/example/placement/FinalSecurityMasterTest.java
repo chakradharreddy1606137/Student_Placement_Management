@@ -62,7 +62,7 @@ public class FinalSecurityMasterTest {
         userStore.clear();
 
         // 1. Secret Key & JwtService
-        SecretKey secretKey = Keys.hmacShaKeyFor("StudentPlacementManagementJwtSecretKey2026SecureKey".getBytes(StandardCharsets.UTF_8));
+        SecretKey secretKey = Keys.hmacShaKeyFor("unit-test-only-key-unit-test-only-key-unit-test".getBytes(StandardCharsets.UTF_8));
         jwtService = new JwtService();
         Field keyField = JwtService.class.getDeclaredField("key");
         keyField.setAccessible(true);

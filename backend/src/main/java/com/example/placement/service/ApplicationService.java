@@ -17,6 +17,9 @@ import java.util.Set;
 
 @Service
 public class ApplicationService {
+    private static final Set<String> ALLOWED_STATUSES =
+            Set.of("PENDING", "SHORTLISTED", "ACCEPTED", "SELECTED", "REJECTED");
+
     private final ApplicationRepository applicationRepository;
     private final StudentRepository studentRepository;
     private final JobRepository jobRepository;
@@ -152,6 +155,9 @@ public class ApplicationService {
     }
 
     public Application updateApplicationStatus(Long id, String status, String userEmail) {
+        if (status == null || !ALLOWED_STATUSES.contains(status)) {
+            throw new IllegalArgumentException("Invalid status. Allowed: PENDING, SHORTLISTED, ACCEPTED, SELECTED, REJECTED");
+        }
         Application application = applicationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found"));
 

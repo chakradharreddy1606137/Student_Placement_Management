@@ -16,6 +16,10 @@ public class SkillService {
     }
 
     public Skill saveSkill(Skill skill) {
+        if (skill.getName() == null || skill.getName().trim().isEmpty()) {
+            throw new IllegalArgumentException("Skill name is required");
+        }
+        skill.setName(skill.getName().trim());
         return skillRepository.save(skill);
     }
 

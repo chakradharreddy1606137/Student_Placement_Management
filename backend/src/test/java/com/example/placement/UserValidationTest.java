@@ -44,7 +44,7 @@ public class UserValidationTest {
         exceptionHandler = new GlobalExceptionHandler();
         passwordEncoder = new BCryptPasswordEncoder();
 
-        SecretKey secretKey = Keys.hmacShaKeyFor("StudentPlacementManagementJwtSecretKey2026SecureKey".getBytes(StandardCharsets.UTF_8));
+        SecretKey secretKey = Keys.hmacShaKeyFor("unit-test-only-key-unit-test-only-key-unit-test".getBytes(StandardCharsets.UTF_8));
         jwtService = new JwtService();
         Field keyField = JwtService.class.getDeclaredField("key");
         keyField.setAccessible(true);
@@ -82,7 +82,7 @@ public class UserValidationTest {
         existingUser.setId(10L);
         existingUser.setName("Tara");
         existingUser.setEmail("tara@example.com");
-        existingUser.setPassword(passwordEncoder.encode("tara123"));
+        existingUser.setPassword(passwordEncoder.encode("tara-test-password"));
         existingUser.setRole("STUDENT");
         userDb.put("tara@example.com", existingUser);
     }
@@ -196,7 +196,7 @@ public class UserValidationTest {
     void test102_CorrectPasswordLogin_Success() {
         LoginRequest req = new LoginRequest();
         req.setEmail("tara@example.com");
-        req.setPassword("tara123");
+        req.setPassword("tara-test-password");
 
         LoginResponse response = authService.login(req);
         assertNotNull(response);

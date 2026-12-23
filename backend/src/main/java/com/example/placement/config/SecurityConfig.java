@@ -1,14 +1,17 @@
 package com.example.placement.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -45,7 +48,14 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
+            // 401 (not 403) for missing or expired tokens, so the frontend can end the session
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+            )
             .authorizeHttpRequests(auth -> auth
+                // Let the error page render, otherwise a 403 for a wrong role turns into a 401
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
                 // Allow CORS preflight requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
@@ -63,10 +73,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/applications/my").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.POST, "/api/applications/**").hasAnyRole("STUDENT", "ADMIN")
                 .requestMatchers("/api/students/**").hasRole("ADMIN")
-                .requestMatchers("/api/skills/**").hasAnyRole("STUDENT", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/skills/**").hasAnyRole("STUDENT", "ADMIN")
+                .requestMatchers("/api/skills/**").hasRole("ADMIN")
 
                 // Company endpoints
                 .requestMatchers(HttpMethod.GET, "/api/companies/me").hasRole("COMPANY")
+                .requestMatchers(HttpMethod.PUT, "/api/companies/me").hasRole("COMPANY")
                 .requestMatchers(HttpMethod.POST, "/api/jobs/**").hasAnyRole("COMPANY", "ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/jobs/**").hasAnyRole("COMPANY", "ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/jobs/**").hasAnyRole("COMPANY", "ADMIN")
@@ -99,7 +111,7 @@ public class SecurityConfig {
             configuration.setAllowedOriginPatterns(List.of("*"));
         } else {
             configuration.setAllowedOrigins(origins);
-            configuration.setAllowedOriginPatterns(List.of("https://*github.io*", "http://localhost:*", "http://127.0.0.1:*"));
+            configuration.setAllowedOriginPatterns(List.of("http://localhost:*", "http://127.0.0.1:*"));
         }
 
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));

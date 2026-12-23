@@ -86,18 +86,17 @@ const CompanyProfile = () => {
     setError('');
     try {
       const payload = {
-        ...company,
         companyName: editData.companyName,
         description: editData.description,
         location: editData.location,
         website: editData.website,
       };
-      const response = await axiosInstance.post('/api/companies', payload);
+      const response = await axiosInstance.put('/api/companies/me', payload);
       setCompany(response.data);
       setIsEditing(false);
       setSaveSuccess('Company profile updated successfully!');
     } catch (err) {
-      setError('Failed to update company profile.');
+      setError(err.response?.data?.error || 'Failed to update company profile.');
     }
   };
 

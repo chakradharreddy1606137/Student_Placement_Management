@@ -273,6 +273,9 @@ public class JobCreationTest {
     @Test
     @DisplayName("65. Nonexistent company ID -> throws IllegalArgumentException (400/404)")
     void test65_NonexistentCompanyId_Throws400() {
+        // Companies always post as themselves, so only an admin can choose the company
+        Authentication adminAuth = new UsernamePasswordAuthenticationToken(
+                "admin@gmail.com", null, List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
         Job job = new Job();
         job.setTitle("AI Engineer");
         Company nonexistentCompany = new Company();
@@ -280,7 +283,7 @@ public class JobCreationTest {
         job.setCompany(nonexistentCompany);
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
-            jobController.createJob(job, companyAuth);
+            jobController.createJob(job, adminAuth);
         });
         assertTrue(ex.getMessage().contains("Company not found with ID: 99999"));
 
