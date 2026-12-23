@@ -62,7 +62,7 @@ function makeArm({ suit, skin }, s, reach) {
   return arm
 }
 
-function makeHead({ skin, hair, iris = '#5b3417', style, glasses }) {
+function makeHead({ skin, hair, iris = '#5b3417', style, glasses, headset }) {
   const head = new THREE.Group()
   const skinMat = mat(skin)
   const hairMat = mat(hair)
@@ -85,6 +85,14 @@ function makeHead({ skin, hair, iris = '#5b3417', style, glasses }) {
   }
   if (glasses) mesh(head, new THREE.BoxGeometry(0.05, 0.014, 0.014), mat('#111827'), [0, 0.02, 0.395])
   hairStyles[style](head, hairMat)
+  if (headset) {
+    const black = mat('#0b0f14')
+    mesh(head, new THREE.TorusGeometry(0.46, 0.024, 10, 40, Math.PI), black, [0, 0.03, -0.02])
+    for (const s of [-1, 1]) mesh(head, new THREE.CylinderGeometry(0.1, 0.1, 0.07, 20), black, [s * 0.45, -0.02, 0]).rotation.z = Math.PI / 2
+    const boom = mesh(head, new THREE.CapsuleGeometry(0.012, 0.28, 4, 8), black, [-0.36, -0.17, 0.2])
+    boom.rotation.set(1.05, 0, -0.5)
+    mesh(head, ball, mat('#3ddc84'), [-0.27, -0.24, 0.33], [0.03, 0.03, 0.03])
+  }
   return head
 }
 
