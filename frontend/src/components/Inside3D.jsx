@@ -20,7 +20,7 @@ export default function Inside3D({ kind, title = 0, view, flat }) {
     let gone = false
     Promise.all([import('../three/inside'), document.fonts.load("700 40px 'Barlow Condensed'").catch(() => {})])
       .then(([{ stageFor }]) => {
-        if (gone) return
+        if (gone || !box.current) return
         enter(stageFor(kind))
         setState('ready')
       })

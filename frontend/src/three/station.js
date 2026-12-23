@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { makeFriends } from './friends'
 import { makeSky, makeStation, MORNINGS } from './morning'
 import { COACH, makeTrain } from './train'
 
@@ -37,13 +38,12 @@ function halo(color, inner = 0) {
 }
 
 /** Builds the station inside `canvas`. Throws when the browser cannot draw in 3D. */
-export function startStation(canvas, { bubble, friends, playing, visit, onCoach }) {
+export function startStation(canvas, { bubble, photo, playing, visit, onCoach }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.toneMappingExposure = 1.05
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
   const scene = new THREE.Scene()
   const morning = MORNINGS[visit.morning]
@@ -75,6 +75,8 @@ export function startStation(canvas, { bubble, friends, playing, visit, onCoach 
   scene.add(key)
 
   makeStation(scene)
+  const friends = makeFriends(photo, morning, visit.livery)
+  scene.add(friends)
   const { train, lamps, openDoors, coachAt } = makeTrain(visit.coaches, visit.livery)
   train.position.z = -2
   scene.add(train)
@@ -109,6 +111,13 @@ export function startStation(canvas, { bubble, friends, playing, visit, onCoach 
       aim.set(0.4, 2.7, -1)
     }
     camera.updateProjectionMatrix()
+
+    // The students stand 8 metres away: left of the middle on a wide screen, in the middle on a small one
+    const forward = aim.clone().sub(base).setY(0).normalize()
+    const right = new THREE.Vector3(-forward.z, 0, forward.x)
+    const half = 8 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect
+    friends.position.copy(base).setY(0).addScaledVector(forward, 8).addScaledVector(right, wide ? 1.95 - half : 0.1)
+    friends.rotation.y = Math.atan2(base.x - friends.position.x, base.z - friends.position.z)
   }
   const watcher = new ResizeObserver(() => { resize(); if (!playing) draw(0) })
 
@@ -166,8 +175,6 @@ export function startStation(canvas, { bubble, friends, playing, visit, onCoach 
     eased.y += (pointer.y - eased.y) * ease
     camera.position.set(base.x + eased.x * 0.5, base.y - eased.y * 0.18, base.z - eased.x * 0.3)
     camera.lookAt(aim)
-    // The students stand closer, so they move a little more than the train
-    friends.style.transform = `translate(${-eased.x * 9}px, ${4 - eased.y * 4}px) scale(1.02)`
 
     const { x, doors, moving } = timetable(elapsed, visit.coaches.length, wide ? WIDE : SMALL)
     openDoors(doors)

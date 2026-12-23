@@ -946,18 +946,6 @@
 .is-3d .station-intro h1 { max-width: 640px; font-size: clamp(38px, 4vw, 60px); color: #0c1d3d; text-shadow: 0 0 26px rgb(255 255 255 / 75%); }
 .is-3d .station-intro p { color: #14294f; font-weight: 600; text-shadow: 0 0 14px rgb(255 255 255 / 90%); }
 
-/* The students from the photo stand in front of the 3D train */
-.friends {
-  filter: contrast(1.04) saturate(1.06) brightness(1.05);
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: min(28%, 60vh, 520px);
-  height: auto;
-  transform-origin: 0 100%;
-  pointer-events: none;
-}
-
 .station:has(.is-3d) .station-bar { padding-right: 24px; padding-left: max(24px, calc((100vw - 1500px) / 2)); }
 
 /* The login on the opening page */
@@ -999,7 +987,7 @@
   .login-box { margin: 12px 12px 12px 0; }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 960px) {
   .station-hero.is-3d { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 465px; }
   .is-3d .station-intro { padding: 24px 16px 16px; }
   .station:has(.is-3d) .station-bar { padding-right: 16px; padding-left: 16px; }
@@ -1182,6 +1170,5 @@
   .dash.has-photo .dash-hero > div { max-width: none; }
 }
 
-@media (max-width: 1100px) {
-  .friends { width: clamp(230px, 42%, 340px); }
-}
+/* Without 3D the flat night drawing is behind the headline */
+.station-hero.is-3d:has(.hero-scene) :is(h1, .station-intro p) { color: #ffffff; text-shadow: 0 2px 16px rgb(5 10 28 / 80%); }
