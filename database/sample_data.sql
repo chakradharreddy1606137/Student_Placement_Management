@@ -13,7 +13,7 @@ INSERT INTO users (id, name, email, password, role) VALUES
 (8, 'Kabir', 'kabir@example.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'STUDENT'),
 (9, 'Meera', 'meera@example.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'STUDENT'),
 (10, 'Chakri (Admin)', 'kcr1606137@gmail.com', '$2a$10$RDObsb7gldTjIcBo0MeDpOjfzDzk/5IgjTs6/XOg.1X/xsMXA7Iwa', 'ADMIN')
-ON DUPLICATE KEY UPDATE name=VALUES(name), role=VALUES(role);
+ON DUPLICATE KEY UPDATE name=VALUES(name), email=VALUES(email), role=VALUES(role);
 
 -- 2. Students
 INSERT INTO students (id, user_id, college, degree, branch, graduation_year, cgpa, phone, resume_url) VALUES

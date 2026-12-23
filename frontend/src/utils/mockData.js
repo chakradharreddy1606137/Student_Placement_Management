@@ -1,11 +1,11 @@
 // Interactive Mock Storage for Live GitHub Pages Demo Mode
 
 const STORAGE_KEYS = {
-  USERS: 'spm_demo_v5_users',
-  STUDENTS: 'spm_demo_v5_students',
-  COMPANIES: 'spm_demo_v5_companies',
-  JOBS: 'spm_demo_v5_jobs',
-  APPLICATIONS: 'spm_demo_v5_applications',
+  USERS: 'spm_demo_v6_users',
+  STUDENTS: 'spm_demo_v6_students',
+  COMPANIES: 'spm_demo_v6_companies',
+  JOBS: 'spm_demo_v6_jobs',
+  APPLICATIONS: 'spm_demo_v6_applications',
 }
 
 // Keeps the sample jobs open no matter when the demo is viewed
@@ -443,7 +443,17 @@ function saveToStorage(key, data) {
 }
 
 /** A sample student for visitors who want to look around without an account. */
+/** Shown on the page, so people can try the second step of a login without a phone. */
+export const SAMPLE_CODE = '246810'
+
 export const SAMPLE_STUDENT_SESSION = { id: 6, name: 'Tara (Student)', email: 'tara@example.com', role: 'STUDENT', token: 'demo-6' }
+
+/** One sample account for every login page. */
+export const SAMPLE_SESSIONS = {
+  Student: SAMPLE_STUDENT_SESSION,
+  Company: { id: 2, name: 'Rohan (Quillbanyan)', email: 'rohan@example.com', role: 'COMPANY', token: 'demo-2' },
+  Admin: { id: 1, name: 'Chakri (Admin)', email: 'chakri@gmail.com', role: 'ADMIN', token: 'demo-1' },
+}
 
 export const SAMPLE_JOBS = DEFAULT_JOBS
 

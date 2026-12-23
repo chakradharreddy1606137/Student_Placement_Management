@@ -18,7 +18,7 @@ import java.util.Set;
 
 // Must run before PasswordAutoEncoderRunner, which creates the same users without profiles
 @Component
-@Order(1)
+@Order(2)
 public class DataSeeder implements CommandLineRunner {
 
     private static final List<String> STARTER_SKILLS = List.of("Java", "Spring Boot", "Python", "JavaScript", "React",

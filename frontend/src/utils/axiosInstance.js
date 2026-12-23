@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { jobReach } from './board'
-import { MockStore, SAMPLE_SKILLS } from './mockData'
+import { MockStore, SAMPLE_CODE, SAMPLE_SKILLS } from './mockData'
 import { daysLeft, isOpen } from './placement'
 import { retryDelay } from './retry'
 
@@ -22,7 +22,6 @@ export const getActiveApiUrl = () => {
 }
 
 const SAMPLE_TOKEN = 'demo-' // real tokens start with "ey"
-const SAMPLE_CODE = '246810' // shown on the page, so people can try the second step without a server
 
 const getSession = () => {
   try {
