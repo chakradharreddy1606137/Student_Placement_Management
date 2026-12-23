@@ -45,8 +45,8 @@ public class CrossCompanySecurityTest {
     private StudentRepository studentRepository;
     private CompanyRepository companyRepository;
 
-    private Authentication companyAAuth; // Company A (Microsoft / Rohan)
-    private Authentication companyBAuth; // Company B (Perficient / Vikram)
+    private Authentication companyAAuth; // Company A (Microsoft / Ram)
+    private Authentication companyBAuth; // Company B (Perficient / Venki)
 
     private Company companyA;
     private Company companyB;
@@ -68,7 +68,7 @@ public class CrossCompanySecurityTest {
         companyStore.clear();
         studentStore.clear();
 
-        // 1. Company A: Microsoft (rohan@example.com)
+        // 1. Company A: Microsoft (ram@example.com)
         companyAAuth = new UsernamePasswordAuthenticationToken(
                 "companyA@gmail.com",
                 null,
@@ -87,7 +87,7 @@ public class CrossCompanySecurityTest {
         companyA.setUser(userA);
         companyStore.put(1L, companyA);
 
-        // 2. Company B: Perficient (vikram@example.com)
+        // 2. Company B: Perficient (venki@example.com)
         companyBAuth = new UsernamePasswordAuthenticationToken(
                 "companyB@gmail.com",
                 null,

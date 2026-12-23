@@ -80,52 +80,52 @@ public class DataSeeder implements CommandLineRunner {
             }).toList());
         }
 
-        if (companyRepository.findByUserEmail("rohan@example.com").isPresent()) {
+        if (companyRepository.findByUserEmail("ram@example.com").isPresent()) {
             return; // Already initialized with main dataset
         }
 
         System.out.println("[DataSeeder] Initializing MySQL database with primary placement dataset...");
 
-        // 2. COMPANY RECRUITERS (Rohan, Vikram, Leela)
-        User rohanUser = userRepository.findByEmail("rohan@example.com").orElseGet(User::new);
-        rohanUser.setName("Rohan (Quillbanyan Recruiter)");
-        rohanUser.setEmail("rohan@example.com");
-        rohanUser.setPassword(unusablePassword());
-        rohanUser.setRole("COMPANY");
-        userRepository.save(rohanUser);
+        // 2. COMPANY RECRUITERS (Ram, Venki, Prasanna)
+        User ramUser = userRepository.findByEmail("ram@example.com").orElseGet(User::new);
+        ramUser.setName("Ram (Quillbanyan Recruiter)");
+        ramUser.setEmail("ram@example.com");
+        ramUser.setPassword(unusablePassword());
+        ramUser.setRole("COMPANY");
+        userRepository.save(ramUser);
 
         Company quillbanyanCompany = new Company();
-        quillbanyanCompany.setUser(rohanUser);
+        quillbanyanCompany.setUser(ramUser);
         quillbanyanCompany.setCompanyName("Quillbanyan");
         quillbanyanCompany.setDescription("Software development company");
         quillbanyanCompany.setLocation("Hyderabad");
         quillbanyanCompany.setWebsite("https://example.com");
         companyRepository.save(quillbanyanCompany);
 
-        User vikramUser = userRepository.findByEmail("vikram@example.com").orElseGet(User::new);
-        vikramUser.setName("Vikram (Tamarind Orbit Recruiter)");
-        vikramUser.setEmail("vikram@example.com");
-        vikramUser.setPassword(unusablePassword());
-        vikramUser.setRole("COMPANY");
-        userRepository.save(vikramUser);
+        User venkiUser = userRepository.findByEmail("venki@example.com").orElseGet(User::new);
+        venkiUser.setName("Venki (Tamarind Orbit Recruiter)");
+        venkiUser.setEmail("venki@example.com");
+        venkiUser.setPassword(unusablePassword());
+        venkiUser.setRole("COMPANY");
+        userRepository.save(venkiUser);
 
         Company tamarindOrbitCompany = new Company();
-        tamarindOrbitCompany.setUser(vikramUser);
+        tamarindOrbitCompany.setUser(venkiUser);
         tamarindOrbitCompany.setCompanyName("Tamarind Orbit");
         tamarindOrbitCompany.setDescription("Associate Technical Consultant");
         tamarindOrbitCompany.setLocation("Nagpur");
         tamarindOrbitCompany.setWebsite("https://example.com");
         companyRepository.save(tamarindOrbitCompany);
 
-        User leelaUser = userRepository.findByEmail("leela@example.com").orElseGet(User::new);
-        leelaUser.setName("Leela (Monsoonbyte Recruiter)");
-        leelaUser.setEmail("leela@example.com");
-        leelaUser.setPassword(unusablePassword());
-        leelaUser.setRole("COMPANY");
-        userRepository.save(leelaUser);
+        User prasannaUser = userRepository.findByEmail("prasanna@example.com").orElseGet(User::new);
+        prasannaUser.setName("Prasanna (Monsoonbyte Recruiter)");
+        prasannaUser.setEmail("prasanna@example.com");
+        prasannaUser.setPassword(unusablePassword());
+        prasannaUser.setRole("COMPANY");
+        userRepository.save(prasannaUser);
 
         Company monsoonbyteCompany = new Company();
-        monsoonbyteCompany.setUser(leelaUser);
+        monsoonbyteCompany.setUser(prasannaUser);
         monsoonbyteCompany.setCompanyName("Monsoonbyte");
         monsoonbyteCompany.setDescription("AI Engineer");
         monsoonbyteCompany.setLocation("Bangalore");
@@ -133,11 +133,11 @@ public class DataSeeder implements CommandLineRunner {
         companyRepository.save(monsoonbyteCompany);
 
         // 3. STUDENTS with made-up phone numbers
-        createStudent("Tara", "tara@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
-        createStudent("Kabir", "kabir@example.com", "Sample Engineering College", "B.Tech", "ECE", 2026, "7.15", "9000000002", "https://example.com/resume", "Python", "Linux");
-        createStudent("Ishan", "ishan@example.com", "Sample College of Engineering", "B.Tech", "ECE", 2026, "8.29", "9000000003", "https://example.com/resume", "Python", "AWS", "Docker");
-        createStudent("Meera", "meera@example.com", "Sample Technical University", "BTech", "CSE", 2026, "7.50", "9000000004", "https://example.com/resume", "JavaScript", "Figma");
-        createStudent("Diya", "diya@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "9.00", "9000000005", "https://example.com/resume", "Java", "Spring Boot", "React");
+        createStudent("Swati", "swati@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
+        createStudent("Praval", "praval@example.com", "Sample Engineering College", "B.Tech", "ECE", 2026, "7.15", "9000000002", "https://example.com/resume", "Python", "Linux");
+        createStudent("Abhinav", "abhinav@example.com", "Sample College of Engineering", "B.Tech", "ECE", 2026, "8.29", "9000000003", "https://example.com/resume", "Python", "AWS", "Docker");
+        createStudent("Srita", "srita@example.com", "Sample Technical University", "BTech", "CSE", 2026, "7.50", "9000000004", "https://example.com/resume", "JavaScript", "Figma");
+        createStudent("Nitya", "nitya@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "9.00", "9000000005", "https://example.com/resume", "Java", "Spring Boot", "React");
 
         // 4. JOBS
         Job job1 = new Job();
@@ -183,38 +183,38 @@ public class DataSeeder implements CommandLineRunner {
         jobRepository.save(job3);
 
         // 5. APPLICATIONS
-        Student diyaStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("diya@example.com")).findFirst().orElse(null);
-        Student taraStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("tara@example.com")).findFirst().orElse(null);
-        Student ishanStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("ishan@example.com")).findFirst().orElse(null);
+        Student nityaStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("nitya@example.com")).findFirst().orElse(null);
+        Student swatiStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("swati@example.com")).findFirst().orElse(null);
+        Student abhinavStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("abhinav@example.com")).findFirst().orElse(null);
 
-        if (diyaStudent != null) {
+        if (nityaStudent != null) {
             Application app1 = new Application();
-            app1.setStudent(diyaStudent);
+            app1.setStudent(nityaStudent);
             app1.setJob(job1);
             app1.setStatus("SELECTED");
             app1.setAppliedAt(LocalDateTime.now().minusDays(3));
             applicationRepository.save(app1);
         }
 
-        if (taraStudent != null) {
+        if (swatiStudent != null) {
             Application app2 = new Application();
-            app2.setStudent(taraStudent);
+            app2.setStudent(swatiStudent);
             app2.setJob(job2);
             app2.setStatus("SHORTLISTED");
             app2.setAppliedAt(LocalDateTime.now().minusDays(2));
             applicationRepository.save(app2);
         }
 
-        if (ishanStudent != null) {
+        if (abhinavStudent != null) {
             Application app3 = new Application();
-            app3.setStudent(ishanStudent);
+            app3.setStudent(abhinavStudent);
             app3.setJob(job3);
             app3.setStatus("PENDING");
             app3.setAppliedAt(LocalDateTime.now().minusDays(1));
             applicationRepository.save(app3);
         }
 
-        System.out.println("[DataSeeder] Successfully initialized database with Chakri, Rohan, Vikram, Leela, Diya, Tara, Ishan, Kabir, and Meera!");
+        System.out.println("[DataSeeder] Successfully initialized database with Chakri, Ram, Venki, Prasanna, Nitya, Swati, Abhinav, Praval, and Srita!");
     }
 
     /** Random placeholder; PasswordAutoEncoderRunner applies the configured password afterwards. */

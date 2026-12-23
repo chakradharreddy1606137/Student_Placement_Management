@@ -74,19 +74,19 @@ public class FinalSecurityMasterTest {
 
         // 2. Authentications
         studentAuth = new UsernamePasswordAuthenticationToken(
-                "tara@example.com",
+                "swati@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );
 
         companyAAuth = new UsernamePasswordAuthenticationToken(
-                "rohan@example.com",
+                "ram@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
 
         companyBAuth = new UsernamePasswordAuthenticationToken(
-                "vikram@example.com",
+                "venki@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
@@ -100,8 +100,8 @@ public class FinalSecurityMasterTest {
         // 3. Seed Entities
         User studentUser = new User();
         studentUser.setId(10L);
-        studentUser.setName("Tara");
-        studentUser.setEmail("tara@example.com");
+        studentUser.setName("Swati");
+        studentUser.setEmail("swati@example.com");
         studentUser.setRole("STUDENT");
         userStore.put(10L, studentUser);
 
@@ -114,8 +114,8 @@ public class FinalSecurityMasterTest {
 
         User userA = new User();
         userA.setId(3L);
-        userA.setName("Rohan (Microsoft)");
-        userA.setEmail("rohan@example.com");
+        userA.setName("Ram (Microsoft)");
+        userA.setEmail("ram@example.com");
         userA.setRole("COMPANY");
         userStore.put(3L, userA);
 
@@ -127,8 +127,8 @@ public class FinalSecurityMasterTest {
 
         User userB = new User();
         userB.setId(2L);
-        userB.setName("Vikram (Perficient)");
-        userB.setEmail("vikram@example.com");
+        userB.setName("Venki (Perficient)");
+        userB.setEmail("venki@example.com");
         userB.setRole("COMPANY");
         userStore.put(2L, userB);
 
@@ -267,7 +267,7 @@ public class FinalSecurityMasterTest {
     @Test
     @DisplayName("3. Tampered JWT -> Signature Mismatch (Blocked)")
     void test3_TamperedJwt_Blocked() {
-        String token = jwtService.generateToken(10L, "tara@example.com", "ROLE_STUDENT");
+        String token = jwtService.generateToken(10L, "swati@example.com", "ROLE_STUDENT");
         String tamperedToken = token.substring(0, token.length() - 5) + "abcde";
         assertFalse(jwtService.isTokenValid(tamperedToken));
     }
@@ -288,7 +288,7 @@ public class FinalSecurityMasterTest {
     @DisplayName("6. Company A -> Company B data Blocked (403 Forbidden)")
     void test6_CompanyAToCompanyBData_Blocked() {
         assertThrows(AccessDeniedException.class, () -> {
-            jobService.deleteJob(102L, "rohan@example.com"); // Job B belongs to vikram@example.com
+            jobService.deleteJob(102L, "ram@example.com"); // Job B belongs to venki@example.com
         });
     }
 
@@ -341,7 +341,7 @@ public class FinalSecurityMasterTest {
     void test12_LogoutRemovesClientSideToken() {
         Map<String, String> localStorageMock = new HashMap<>();
         localStorageMock.put("token", "valid-jwt-token");
-        localStorageMock.put("user", "{\"name\":\"Tara\"}");
+        localStorageMock.put("user", "{\"name\":\"Swati\"}");
         localStorageMock.put("role", "STUDENT");
 
         // Simulate Logout

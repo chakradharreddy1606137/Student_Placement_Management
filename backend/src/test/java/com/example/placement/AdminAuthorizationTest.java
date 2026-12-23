@@ -59,8 +59,8 @@ public class AdminAuthorizationTest {
         // Seed Sample Entities
         User studentUser = new User();
         studentUser.setId(10L);
-        studentUser.setName("Tara");
-        studentUser.setEmail("tara@example.com");
+        studentUser.setName("Swati");
+        studentUser.setEmail("swati@example.com");
         studentUser.setRole("STUDENT");
         userStore.put(10L, studentUser);
 
@@ -74,8 +74,8 @@ public class AdminAuthorizationTest {
 
         User companyUser = new User();
         companyUser.setId(3L);
-        companyUser.setName("Rohan");
-        companyUser.setEmail("rohan@example.com");
+        companyUser.setName("Ram");
+        companyUser.setEmail("ram@example.com");
         companyUser.setRole("COMPANY");
         userStore.put(3L, companyUser);
 

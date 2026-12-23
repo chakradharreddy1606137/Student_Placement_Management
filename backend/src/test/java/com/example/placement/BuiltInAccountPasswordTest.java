@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class BuiltInAccountPasswordTest {
 
     private static final String ADMIN = "chakri@gmail.com";
-    private static final String STUDENT = "tara@example.com";
+    private static final String STUDENT = "swati@example.com";
 
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
     private final Map<String, User> users = new LinkedHashMap<>();
@@ -42,12 +42,12 @@ public class BuiltInAccountPasswordTest {
     @DisplayName("Without settings, accounts that still use a published password are locked")
     void publishedPasswordsStopWorking() {
         store(ADMIN, "ADMIN", encoder.encode("chakri123"));
-        store(STUDENT, "STUDENT", "tara123"); // plain text, as typed into MySQL
+        store(STUDENT, "STUDENT", "swati123"); // plain text, as typed into MySQL
 
         start("", "");
 
         assertFalse(works(ADMIN, "chakri123"));
-        assertFalse(works(STUDENT, "tara123"));
+        assertFalse(works(STUDENT, "swati123"));
     }
 
     @Test

@@ -48,30 +48,30 @@ public class JobCreationTest {
         jobStore.clear();
         exceptionHandler = new GlobalExceptionHandler();
 
-        // 1. Authenticated Company: Rohan (Microsoft)
+        // 1. Authenticated Company: Ram (Microsoft)
         companyAuth = new UsernamePasswordAuthenticationToken(
-                "rohan@example.com",
+                "ram@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
 
-        // 2. Authenticated Student: Tara
+        // 2. Authenticated Student: Swati
         studentAuth = new UsernamePasswordAuthenticationToken(
-                "tara@example.com",
+                "swati@example.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );
 
-        User rohanUser = new User();
-        rohanUser.setId(3L);
-        rohanUser.setName("Rohan");
-        rohanUser.setEmail("rohan@example.com");
-        rohanUser.setRole("COMPANY");
+        User ramUser = new User();
+        ramUser.setId(3L);
+        ramUser.setName("Ram");
+        ramUser.setEmail("ram@example.com");
+        ramUser.setRole("COMPANY");
 
         microsoftCompany = new Company();
         microsoftCompany.setId(1L);
         microsoftCompany.setCompanyName("Microsoft");
-        microsoftCompany.setUser(rohanUser);
+        microsoftCompany.setUser(ramUser);
         companyStore.put(1L, microsoftCompany);
 
         companyRepository = (CompanyRepository) Proxy.newProxyInstance(
@@ -80,7 +80,7 @@ public class JobCreationTest {
                 (proxy, method, args) -> {
                     if ("findByUserEmail".equals(method.getName())) {
                         String email = (String) args[0];
-                        if ("rohan@example.com".equalsIgnoreCase(email)) {
+                        if ("ram@example.com".equalsIgnoreCase(email)) {
                             return Optional.of(microsoftCompany);
                         }
                         return Optional.empty();
