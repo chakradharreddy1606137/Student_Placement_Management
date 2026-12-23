@@ -218,6 +218,8 @@ function handleMockRequest(config) {
     if (skillIds) profile.skills = SAMPLE_SKILLS.filter((s) => skillIds.includes(s.id))
     Object.assign(student, profile, { user: { ...student.user, name } })
     MockStore.saveStudents(students)
+    // Recruiters see the profile as it is now, not as it was when the student applied
+    MockStore.saveApplications(MockStore.getApplications().map((a) => ((a.student?.id ?? a.studentId) === student.id ? { ...a, student } : a)))
     return { data: student, status: 200 }
   }
 

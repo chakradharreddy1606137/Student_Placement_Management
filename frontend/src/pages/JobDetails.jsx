@@ -1,16 +1,22 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DashboardLayout, Panel } from '../components/Dashboard'
 import JobTicket from '../components/JobTicket'
 import { ticketStatus } from '../utils/board'
 import { companyName, formatJobType, isOpen } from '../utils/placement'
+import { errorText } from '../utils/session'
+import { saveProfile, toFormValues } from '../utils/studentProfile'
 import useDashboardData from '../utils/useDashboardData'
 
 const JobDetails = () => {
   const { id } = useParams()
   const urls = useMemo(() => [`/api/jobs/${id}`, '/api/applications/my', '/api/students/me'], [id])
   const state = useDashboardData(urls)
-  const [job, applications, student] = state.data || [{}, [], {}]
+  const [job, applications, loaded] = state.data || [{}, [], {}]
+  const [saved, setSaved] = useState(null)
+  const [adding, setAdding] = useState(false)
+  const [error, setError] = useState('')
+  const student = saved || loaded
 
   const applied = applications.some((a) => (a.job?.id ?? a.jobId) === Number(id))
   const ticket = ticketStatus(job, new Set((student.skills || []).map((s) => s.id)), student.cgpa)
@@ -26,11 +32,38 @@ const JobDetails = () => {
     <Link to="/student/profile">Update my skills</Link>
   )
 
+  const own = new Set((student.skills || []).map((s) => s.id))
+  const missing = applied || !isOpen(job) ? [] : (job.skills || []).filter((s) => !own.has(s.id))
+  const addSkill = async (skill) => {
+    setError('')
+    setAdding(true)
+    try {
+      const values = toFormValues(student)
+      setSaved(await saveProfile(student, { ...values, skillIds: [...values.skillIds, skill.id] }))
+    } catch (err) {
+      setError(errorText(err, 'The skill could not be saved. Please try again.'))
+    } finally {
+      setAdding(false)
+    }
+  }
+
   return (
     <DashboardLayout role="student" title={job.title || 'Job'} subtitle={job.title ? companyName(job) : 'Job details'} state={state} action={<Link className="dash-button" to="/student/jobs">All jobs</Link>}>
       <div className="job-tickets is-single">
         <JobTicket job={job} status={status} action={status.kind === 'closed' ? null : action} />
       </div>
+      {missing.length > 0 && (
+        <section className="dash-panel my-skills">
+          <h2>Skills you still need</h2>
+          <p>Do you have one of these already? Add it to your profile. Recruiters may test you on it.</p>
+          <div className="skill-chips">
+            {missing.map((s) => (
+              <button key={s.id} type="button" className="skill-chip" disabled={adding} onClick={() => addSkill(s)}>+ Add {s.name}</button>
+            ))}
+          </div>
+        </section>
+      )}
+      {error && <p className="form-error" role="alert">{error}</p>}
       <div className="dash-grid">
         <Panel wide title="What you will do">
           <p className="long-text">{job.description || 'The company has not added a description.'}</p>

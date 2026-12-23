@@ -1,5 +1,6 @@
 import RecordSheet from '../components/RecordSheet'
 import axiosInstance from '../utils/axiosInstance'
+import { skillNames } from '../utils/studentProfile'
 
 const URLS = ['/api/students']
 const nameOf = (s) => s.user?.name || 'Student'
@@ -27,7 +28,7 @@ const ManageStudents = () => (
       ['Branch', s.branch],
       ['Graduation year', s.graduationYear],
       ['CGPA', s.cgpa],
-      ['Skills', (s.skills || []).map((k) => k.name).sort().join(', ')],
+      ['Skills', skillNames(s).join(', ')],
       ['Resume', s.resumeUrl],
     ]}
     extra={RESET}

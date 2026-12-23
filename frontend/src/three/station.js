@@ -7,22 +7,27 @@ const ARRIVE = 5
 const DEPART = 6
 const smooth = (v) => THREE.MathUtils.smoothstep(v, 0, 1)
 
-// A wide screen shows two coaches at each stop, a small one shows one
-const WIDE = { first: 3.4, coaches: 2, stay: 6, move: 2.6 }
-const SMALL = { first: 6.2, coaches: 1, stay: 4.5, move: 1.9 }
+// Two coaches move up at each stop, on every screen
+const FIRST = 3.4
+const COACHES = 2
+const STAY = 6
+const MOVE = 2.6
+
+// How far the camera sees to each side, so a phone shows as much of the train as a laptop
+const VIEW = 0.58
 
 /** Where the train is and how far its doors are open. It arrives, moves up until every coach was in view, and departs. */
-function timetable(time, count, { first, coaches, stay, move }) {
-  const stops = Math.ceil(count / coaches)
-  const leave = ARRIVE + stops * stay + (stops - 1) * move
+function timetable(time, count) {
+  const stops = Math.ceil(count / COACHES)
+  const leave = ARRIVE + stops * STAY + (stops - 1) * MOVE
   const t = time % (leave + DEPART + 1)
-  if (t < ARRIVE) return { x: first - 60 * (1 - t / ARRIVE) ** 3, doors: 0, moving: true }
-  const place = (stop) => first + stop * coaches * COACH
+  if (t < ARRIVE) return { x: FIRST - 60 * (1 - t / ARRIVE) ** 3, doors: 0, moving: true }
+  const place = (stop) => FIRST + stop * COACHES * COACH
   if (t >= leave) return { x: place(stops - 1) + 130 * ((t - leave) / DEPART) ** 2.4, doors: 0, moving: true }
-  const stop = Math.floor((t - ARRIVE) / (stay + move))
-  const here = t - ARRIVE - stop * (stay + move)
-  if (here >= stay) return { x: place(stop + smooth((here - stay) / move)), doors: 0, moving: true }
-  return { x: place(stop), doors: smooth((here - 0.3) / 1) * smooth((stay - 0.3 - here) / 1), moving: false }
+  const stop = Math.floor((t - ARRIVE) / (STAY + MOVE))
+  const here = t - ARRIVE - stop * (STAY + MOVE)
+  if (here >= STAY) return { x: place(stop + smooth((here - STAY) / MOVE)), doors: 0, moving: true }
+  return { x: place(stop), doors: smooth((here - 0.3) / 1) * smooth((STAY - 0.3 - here) / 1), moving: false }
 }
 
 function halo(color, inner = 0) {
@@ -91,32 +96,22 @@ export function startStation(canvas, { bubble, photo, playing, visit, onCoach })
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 600)
   const pointer = { x: 0, y: 0 }
   const eased = { x: 0, y: 0 }
-  const base = new THREE.Vector3()
-  const aim = new THREE.Vector3()
-  let wide = true
+  const base = new THREE.Vector3(6.4, 1.95, 8.6)
+  const aim = new THREE.Vector3(-2.4, 2.55, -1)
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas
     if (!w || !h) return
     renderer.setSize(w, h, false)
     camera.aspect = w / h
-    wide = camera.aspect >= 1.55
-    if (wide) {
-      camera.fov = 36
-      base.set(6.4, 1.95, 8.6)
-      aim.set(-2.4, 2.55, -1)
-    } else {
-      camera.fov = 44
-      base.set(8.6, 2.1, 9.4)
-      aim.set(0.4, 2.7, -1)
-    }
+    camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(VIEW / camera.aspect)), 36, 60)
     camera.updateProjectionMatrix()
 
-    // The students stand 8 metres away: left of the middle on a wide screen, in the middle on a small one
+    // The students stand 8 metres away on the left
     const forward = aim.clone().sub(base).setY(0).normalize()
     const right = new THREE.Vector3(-forward.z, 0, forward.x)
     const half = 8 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect
-    friends.position.copy(base).setY(0).addScaledVector(forward, 8).addScaledVector(right, wide ? 1.95 - half : 0.1)
+    friends.position.copy(base).setY(0).addScaledVector(forward, 8).addScaledVector(right, 1.95 - half)
     friends.rotation.y = Math.atan2(base.x - friends.position.x, base.z - friends.position.z)
   }
   const watcher = new ResizeObserver(() => { resize(); if (!playing) draw(0) })
@@ -176,7 +171,7 @@ export function startStation(canvas, { bubble, photo, playing, visit, onCoach })
     camera.position.set(base.x + eased.x * 0.5, base.y - eased.y * 0.18, base.z - eased.x * 0.3)
     camera.lookAt(aim)
 
-    const { x, doors, moving } = timetable(elapsed, visit.coaches.length, wide ? WIDE : SMALL)
+    const { x, doors, moving } = timetable(elapsed, visit.coaches.length)
     openDoors(doors)
     train.position.x = x
     train.position.y = moving ? Math.sin(elapsed * 22) * 0.004 : 0

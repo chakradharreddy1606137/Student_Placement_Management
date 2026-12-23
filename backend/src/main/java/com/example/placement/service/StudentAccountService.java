@@ -4,6 +4,7 @@ import com.example.placement.config.PasswordAutoEncoderRunner;
 import com.example.placement.dto.LoginResponse;
 import com.example.placement.dto.RegisterRequest;
 import com.example.placement.dto.StudentProfileRequest;
+import com.example.placement.model.Skill;
 import com.example.placement.model.Student;
 import com.example.placement.model.User;
 import com.example.placement.repository.ApplicationRepository;
@@ -18,6 +19,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.time.Year;
 import java.util.Locale;
 import java.util.NoSuchElementException;
@@ -27,6 +34,8 @@ import java.util.regex.Pattern;
 @Service
 public class StudentAccountService {
 
+    private static final int MAX_EXTRA_SKILLS = 15;
+    private static final Pattern SKILL_NAME = Pattern.compile("(?=.*\\p{L})[\\p{L}\\p{M}\\p{N} +#./&()-]+");
     private static final Pattern PHONE = Pattern.compile("^\\+?[0-9]{10,14}$");
     private static final Pattern WEB_LINK = Pattern.compile("^https?://[^\\s/]+\\S*$", Pattern.CASE_INSENSITIVE);
 
@@ -177,6 +186,35 @@ public class StudentAccountService {
         if (profile.skillIds() != null) {
             student.setSkills(skillRepository.require(profile.skillIds()));
         }
+        if (profile.extraSkills() != null) {
+            applyExtraSkills(student, profile.extraSkills());
+        }
+    }
+
+    /** A typed skill that is on the list after all becomes the listed one, so it counts for jobs. */
+    private void applyExtraSkills(Student student, List<String> names) {
+        Map<String, String> extra = new LinkedHashMap<>();
+        for (String name : names) {
+            String text = name == null ? "" : name.strip().replaceAll("\\s+", " ");
+            if (text.isEmpty() || text.length() > 40 || !SKILL_NAME.matcher(text).matches()) {
+                throw new IllegalArgumentException("A skill needs a letter and can have up to 40 letters, numbers, spaces and + # . / & ( ) -");
+            }
+            extra.putIfAbsent(text.toLowerCase(Locale.ROOT), text);
+        }
+        if (!extra.isEmpty()) {
+            Set<Skill> skills = new HashSet<>(student.getSkills());
+            Set<Long> has = skills.stream().map(Skill::getId).collect(Collectors.toSet());
+            for (Skill listed : skillRepository.findAll()) {
+                if (extra.remove(listed.getName().toLowerCase(Locale.ROOT)) != null && has.add(listed.getId())) {
+                    skills.add(listed);
+                }
+            }
+            student.setSkills(skills);
+        }
+        if (extra.size() > MAX_EXTRA_SKILLS) {
+            throw new IllegalArgumentException("You can add up to " + MAX_EXTRA_SKILLS + " skills of your own");
+        }
+        student.setExtraSkills(List.copyOf(extra.values()));
     }
 
     private static String required(String value, String field, int maxLength) {

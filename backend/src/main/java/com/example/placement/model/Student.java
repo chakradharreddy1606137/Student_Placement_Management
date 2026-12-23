@@ -2,10 +2,12 @@ package com.example.placement.model;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -57,11 +59,24 @@ public class Student {
     )
     private Set<Skill> skills = new HashSet<>();
 
+    /** Skills the student typed in because the placement office has not listed them. Jobs never ask for these. */
+    @Convert(converter = SkillNames.class)
+    @Column(name = "extra_skills", length = 700)
+    private List<String> extraSkills = List.of();
+
     /** Changes whenever the profile does, so an edit made on an outdated screen can be refused. */
     public String getProfileVersion() {
         return Integer.toHexString(Objects.hash(user == null ? null : user.getName(), college, degree, branch,
                 graduationYear, cgpa == null ? null : cgpa.stripTrailingZeros(), phone, resumeUrl,
-                skills == null ? null : skills.stream().map(Skill::getId).sorted().toList()));
+                skills == null ? null : skills.stream().map(Skill::getId).sorted().toList(), getExtraSkills()));
+    }
+
+    public List<String> getExtraSkills() {
+        return extraSkills == null ? List.of() : extraSkills;
+    }
+
+    public void setExtraSkills(List<String> extraSkills) {
+        this.extraSkills = extraSkills;
     }
 
     public Student() {

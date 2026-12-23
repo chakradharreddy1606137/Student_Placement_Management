@@ -13,6 +13,7 @@ public record StudentProfileRequest(
         BigDecimal cgpa,
         String phone,
         String resumeUrl,
-        List<Long> skillIds // null leaves the skills as they are
+        List<Long> skillIds, // null leaves the skills as they are
+        List<String> extraSkills // skills that are not on the list; null leaves them as they are
 ) {
 }

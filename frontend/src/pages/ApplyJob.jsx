@@ -5,6 +5,7 @@ import { FormError } from '../components/StudentFields'
 import axiosInstance from '../utils/axiosInstance'
 import { companyName, formatPackage } from '../utils/placement'
 import { errorText } from '../utils/session'
+import { skillNames } from '../utils/studentProfile'
 import useDashboardData from '../utils/useDashboardData'
 
 const ApplyJob = () => {
@@ -39,7 +40,7 @@ const ApplyJob = () => {
     ['College', student.college],
     ['Branch', student.branch],
     ['CGPA', student.cgpa],
-    ['Skills', (student.skills || []).map((s) => s.name).sort().join(', ')],
+    ['Skills', skillNames(student).join(', ')],
     ['Resume', student.resumeUrl ? 'Your resume link' : null],
   ]
 

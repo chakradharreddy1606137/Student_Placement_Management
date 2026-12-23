@@ -4,6 +4,7 @@ import { DashboardLayout, ShowMore } from '../components/Dashboard'
 import axiosInstance from '../utils/axiosInstance'
 import { newestFirst, STAGES, stageOf } from '../utils/placement'
 import { errorText } from '../utils/session'
+import { skillNames } from '../utils/studentProfile'
 import useDashboardData from '../utils/useDashboardData'
 
 const URLS = ['/api/applications', '/api/jobs']
@@ -12,11 +13,13 @@ const PAGE = 15
 const Candidate = ({ application, showJob, onMove }) => {
   const { student } = application
   const name = student?.user?.name || 'Student'
+  const skills = skillNames(student)
   return (
     <li className="candidate">
       <h3>{name}</h3>
       <p>{[student?.branch, `CGPA ${student?.cgpa ?? 'not given'}`].filter(Boolean).join(' · ')}</p>
       {student?.college && <p>{student.college}</p>}
+      {skills.length > 0 && <p>Skills: {skills.join(', ')}</p>}
       {showJob && <p>For {application.job?.title || 'a job'}</p>}
       <p className="candidate-links">
         {student?.user?.email && <a href={`mailto:${student.user.email}`}>{student.user.email}</a>}
@@ -47,7 +50,7 @@ const JobApplications = () => {
   const words = search.trim().toLowerCase()
   const applications = newestFirst(loaded.map((a) => changed[a.id] || a)).filter((a) => !id || (a.job?.id ?? a.jobId) === Number(id))
   const found = applications.filter((a) =>
-    [a.student?.user?.name, a.student?.branch, a.student?.college, a.job?.title].join(' ').toLowerCase().includes(words)
+    [a.student?.user?.name, a.student?.branch, a.student?.college, a.job?.title, ...skillNames(a.student)].join(' ').toLowerCase().includes(words)
   )
   const lanes = STAGES.map((stage) => ({ ...stage, items: found.filter((a) => stageOf(a).key === stage.key) }))
 
@@ -72,7 +75,7 @@ const JobApplications = () => {
       action={id && <Link className="dash-button" to="/company/applications">Applicants of all jobs</Link>}
     >
       <div className="list-tools">
-        <input type="search" aria-label="Search applicants" placeholder="Search a name, branch, college or job" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input type="search" aria-label="Search applicants" placeholder="Search a name, skill, branch, college or job" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       {message && <p className="form-success" role="status">{message}</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
