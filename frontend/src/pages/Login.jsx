@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { CodeField, Field } from '../components/StudentFields'
+import { Field } from '../components/StudentFields'
+import TicketCheck, { TicketSetup } from '../components/TicketCheck'
 import axiosInstance from '../utils/axiosInstance'
+import { errorText, saveSession } from '../utils/session'
+import { startTwoStep } from '../utils/twoStep'
 
 const PLATFORMS = {
   Student: { platform: 1, name: 'Student login', welcome: 'Your board is waiting.' },
@@ -9,86 +12,65 @@ const PLATFORMS = {
   Admin: { platform: 3, name: 'Placement office login', welcome: 'The whole season in one place.' },
 }
 
+/** Step 1 is the password, step 2 a code from the phone. The first login links the phone. */
 function Login({ role }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [needsCode, setNeedsCode] = useState(false)
-  const [code, setCode] = useState('')
+  const [second, setSecond] = useState(null) // { sampleCode } to check a code, { setup, pass } to link a phone
+  const [checked, setChecked] = useState(false)
   const navigate = useNavigate()
+
+  const wrongPortal = (account) =>
+    role && account.role.toUpperCase() !== role.toUpperCase()
+      ? `This is the ${role} login, but your account is a ${account.role.toLowerCase()} account.`
+      : null
+
+  const send = async (code) =>
+    (await axiosInstance.post('/api/auth/login', { email: email.trim(), password, requestedRole: role, code })).data
+
+  const enter = async (user) => {
+    saveSession(user)
+    setChecked(true)
+    await new Promise((resolve) => setTimeout(resolve, 700)) // time to see the stamp
+    navigate(`/${user.role.toLowerCase()}/dashboard`)
+  }
+
+  const startAgain = () => {
+    setSecond(null)
+    setPassword('')
+  }
 
   const handleLogin = async (e) => {
     e.preventDefault()
     setError('')
     setLoading(true)
-
-    const trimmedEmail = email.trim()
-    const trimmedPassword = password.trim()
-
-    if (!trimmedEmail) {
-      setError('Email address is required.')
-      setLoading(false)
-      return
-    }
-    if (!trimmedPassword) {
-      setError('Password is required.')
-      setLoading(false)
-      return
-    }
-
     try {
-      const response = await axiosInstance.post('/api/auth/login', {
-        email: trimmedEmail,
-        password: trimmedPassword,
-        requestedRole: role,
-        code: needsCode ? code : undefined,
-      })
-
-      if (response.data.twoStepRequired) {
-        setNeedsCode(true)
-        return
-      }
-
-      const user = response.data
-
-      // Strictly validate role match if role prop is passed
-      if (role && user.role.toUpperCase() !== role.toUpperCase()) {
-        setError(`Access Denied: This portal is strictly restricted to ${role} accounts only. Your account role is ${user.role}.`)
-        setLoading(false)
-        return
-      }
-
-      // Save user session in localStorage
-      localStorage.setItem('user', JSON.stringify(user))
-      if (user.token) {
-        localStorage.setItem('token', user.token)
-      }
-      if (user.role) {
-        localStorage.setItem('role', user.role)
-      }
-
-      // Redirect based on role
-      const userRole = user.role.toUpperCase()
-      if (userRole === 'STUDENT') {
-        navigate('/student/dashboard')
-      } else if (userRole === 'COMPANY') {
-        navigate('/company/dashboard')
-      } else if (userRole === 'ADMIN') {
-        navigate('/admin/dashboard')
-      } else {
-        navigate('/')
+      const data = await send()
+      if (data.twoStepRequired) {
+        setSecond({ sampleCode: data.sampleCode })
+      } else if (data.twoStepSetup) {
+        const problem = wrongPortal(data)
+        if (problem) setError(problem)
+        else setSecond({ pass: data.token, setup: await startTwoStep({ pass: data.token }) })
       }
     } catch (err) {
-      const message = err.response?.data?.message || err.response?.data?.error
-      if (message) {
-        setError(message)
-      } else {
-        setError('Invalid email or password. Access is restricted to authorized accounts only.')
-      }
+      setError(errorText(err, 'You could not be logged in. Please try again.'))
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleCode = async (code) => {
+    const user = await send(code)
+    const problem = wrongPortal(user)
+    if (problem) {
+      setError(problem)
+      startAgain()
+      return
+    }
+    await enter(user)
   }
 
   const { platform, name, welcome } = PLATFORMS[role] || PLATFORMS.Student
@@ -104,7 +86,21 @@ function Login({ role }) {
           </div>
         </div>
 
-        <form className="ticket-body" onSubmit={handleLogin}>
+        <ol className="ticket-steps">
+          <li className={second ? 'is-done' : 'is-now'}>Password</li>
+          <li className={checked ? 'is-done' : second ? 'is-now' : undefined}>Phone code</li>
+        </ol>
+
+        {checked && <p className="ticket-stamp" role="status">Checked. Welcome aboard.</p>}
+        {!checked && second?.setup && (
+          <div className="ticket-body">
+            <TicketSetup setup={second.setup} pass={second.pass} onDone={enter} onCancel={startAgain} />
+          </div>
+        )}
+        {!checked && second && !second.setup && (
+          <TicketCheck sampleCode={second.sampleCode} onCheck={handleCode} onCancel={startAgain} />
+        )}
+        {!second && <form className="ticket-body" onSubmit={handleLogin}>
           {error && (
             <p className="ticket-error" role="alert">
               {error}
@@ -116,7 +112,7 @@ function Login({ role }) {
             autoComplete="username"
             required
             value={email}
-            onChange={(e) => { setEmail(e.target.value); setNeedsCode(false) }}
+            onChange={(e) => setEmail(e.target.value)}
           />
           <Field
             label="Password"
@@ -124,22 +120,13 @@ function Login({ role }) {
             autoComplete="current-password"
             required
             value={password}
-            onChange={(e) => { setPassword(e.target.value); setNeedsCode(false) }}
+            onChange={(e) => setPassword(e.target.value)}
           />
-          {needsCode && (
-            <CodeField
-              label="Code from your authenticator app, or a recovery code"
-              inputMode="text"
-              value={code}
-              onChange={setCode}
-              autoFocus
-            />
-          )}
           <button type="submit" disabled={loading}>
-            {loading ? 'Logging in…' : 'Log in'}
+            {loading ? 'Checking…' : 'Next: phone code'}
           </button>
           <Link to="/forgot-password">Forgot your password?</Link>
-        </form>
+        </form>}
 
         <div className="ticket-stub">
           {role === 'Student' && (

@@ -39,3 +39,30 @@ export const countTickets = (jobs, skillIds, cgpa) => {
   for (const job of jobs.filter(isOpen)) counts[ticketStatus(job, skillIds, cgpa).kind]++
   return counts
 }
+
+/** How many students can apply for a job, and which single skill holds back others. The server counts the same way. */
+export const jobReach = (job, students) => {
+  const reach = { jobId: job.id, title: job.title, company: job.company?.companyName, deadline: job.deadline, cnf: 0, rac: 0, wl: 0, regret: 0 }
+  const gaps = new Map()
+  for (const student of students) {
+    const { kind, missing } = ticketStatus(job, new Set((student.skills || []).map((s) => s.id)), student.cgpa)
+    reach[kind]++
+    if (kind === 'rac') gaps.set(missing[0].name, (gaps.get(missing[0].name) || 0) + 1)
+  }
+  reach.gaps = [...gaps].map(([skill, count]) => ({ skill, students: count })).sort((a, b) => b.students - a.students)
+  return reach
+}
+
+/** The skill that would let the most students apply, over all jobs together. */
+export const bestWorkshop = (reach) => {
+  const skills = new Map()
+  for (const job of reach) {
+    for (const gap of job.gaps) {
+      const entry = skills.get(gap.skill) || { skill: gap.skill, chances: 0, jobs: [] }
+      entry.chances += gap.students
+      entry.jobs.push(job.title)
+      skills.set(gap.skill, entry)
+    }
+  }
+  return [...skills.values()].sort((a, b) => b.chances - a.chances || a.skill.localeCompare(b.skill))
+}

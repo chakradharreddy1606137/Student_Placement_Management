@@ -68,6 +68,10 @@ public class SecurityConfig {
                 // Admin only endpoints
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
 
+                // A setup pass (password right, no second step yet) opens these two and nothing else
+                .requestMatchers(HttpMethod.POST, "/api/account/two-step/start", "/api/account/two-step/finish")
+                    .hasAnyRole("SETUP", "STUDENT", "COMPANY", "ADMIN")
+
                 // Student endpoints
                 .requestMatchers(HttpMethod.GET, "/api/students/me").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.PUT, "/api/students/me").hasRole("STUDENT")
@@ -78,6 +82,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/skills/**").hasRole("ADMIN")
 
                 // Company endpoints
+                .requestMatchers(HttpMethod.GET, "/api/jobs/reach").hasAnyRole("COMPANY", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/companies/me").hasRole("COMPANY")
                 .requestMatchers(HttpMethod.PUT, "/api/companies/me").hasRole("COMPANY")
                 .requestMatchers(HttpMethod.POST, "/api/jobs/**").hasAnyRole("COMPANY", "ADMIN")
@@ -90,8 +95,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/jobs/**").hasAnyRole("STUDENT", "COMPANY", "ADMIN")
                 .requestMatchers("/api/applications/**").hasAnyRole("COMPANY", "ADMIN")
 
-                // All other endpoints require authentication
-                .anyRequest().authenticated()
+                // All other endpoints require a complete login
+                .anyRequest().hasAnyRole("STUDENT", "COMPANY", "ADMIN")
             )
             .userDetailsService(userDetailsService)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

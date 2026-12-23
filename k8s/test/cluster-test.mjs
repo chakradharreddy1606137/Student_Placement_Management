@@ -2,6 +2,7 @@
 // Usage: node cluster-test.mjs http://NODE:PORT   (needs kubectl and docker; only for a throwaway kind cluster)
 import http from 'node:http'
 import { execFile, execFileSync } from 'node:child_process'
+import { createHmac } from 'node:crypto'
 import { promisify } from 'node:util'
 import { retryDelay } from '../../frontend/src/utils/retry.js'
 
@@ -69,7 +70,26 @@ const summary = (results) => {
 }
 
 const profile = { name: 'Test', college: 'Test', degree: 'B.Tech', branch: 'CSE', graduationYear: 2027, cgpa: 9 }
-const login = async (email, password) => (await call('POST', '/api/auth/login', { email, password })).body.token
+
+/** What an authenticator app shows for this key right now. */
+const phoneCode = (secret) => {
+  const bits = [...secret].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('')
+  const key = Buffer.from(bits.match(/.{8}/g).map((byte) => parseInt(byte, 2)))
+  const step = Buffer.alloc(8)
+  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)))
+  const hash = createHmac('sha1', key).update(step).digest()
+  return String((hash.readUInt32BE(hash[19] & 15) & 0x7fffffff) % 1e6).padStart(6, '0')
+}
+
+/** Links a phone with the pass from a sign-up or first login, as every account must. Keeps the slowest time. */
+const linkPhone = async (first) => {
+  if (!first.body?.twoStepSetup) return first
+  const start = await call('POST', '/api/account/two-step/start', {}, first.body.token)
+  if (start.status !== 200) return start
+  const end = await call('POST', '/api/account/two-step/finish', { code: phoneCode(start.body.secret) }, first.body.token)
+  return { ...end, ms: Math.max(first.ms, start.ms, end.ms), secret: start.body.secret, token: end.body?.login?.token }
+}
+const login = async (email, password) => (await linkPhone(await call('POST', '/api/auth/login', { email, password }))).token
 const admin = await login('chakri@gmail.com', process.env.ADMIN_PASSWORD)
 const company = await login('rohan@example.com', process.env.DEMO_PASSWORD)
 const newJob = async (title) => (await call('POST', '/api/jobs', { title, deadline: '2099-01-01', minimumCgpa: 7 }, company)).body
@@ -96,9 +116,15 @@ const step = async (title, count, send, good, seconds = 0) => {
   report(results.every((r) => r.status === good), title, summary(results))
   return results
 }
-const accounts = await step('1000 sign up in 2 minutes', STUDENTS, (i) => call('POST', '/api/auth/register', { email: email(i), password: 'load-password', profile }), 201, 120)
-const tokens = accounts.map((a) => a.body?.token)
-await step('1000 log in in 2 minutes', STUDENTS, (i) => call('POST', '/api/auth/login', { email: email(i), password: 'load-password' }), 200, 120)
+const accounts = await step('1000 sign up and link a phone in 2 minutes', STUDENTS, async (i) => linkPhone(await call('POST', '/api/auth/register', { email: email(i), password: 'load-password', profile })), 200, 120)
+const tokens = accounts.map((a) => a.token)
+await step('1000 log in with password and phone code in 2 minutes', STUDENTS, async (i) => {
+  const details = { email: email(i), password: 'load-password' }
+  const first = await call('POST', '/api/auth/login', details)
+  if (!first.body?.twoStepRequired) return { ...first, status: `no second step (${first.status})` }
+  const second = await call('POST', '/api/auth/login', { ...details, code: phoneCode(accounts[i].secret || 'A') })
+  return second.status === 200 && !second.body?.token ? { ...second, status: 'no login' } : second
+}, 200, 120)
 const pages = ['/api/students/me', '/api/jobs', '/api/applications/my']
 await step('1000 open the dashboard in the same second (3000 requests)', STUDENTS * 3, (i) => call('GET', pages[i % 3], undefined, tokens[Math.floor(i / 3)]), 200)
 await step('1000 apply to one job in the same second', STUDENTS, (i) => call('POST', '/api/applications', { job: { id: job.id } }, tokens[i]), 201)

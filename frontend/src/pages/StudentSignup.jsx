@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AuthCard from '../components/AuthCard'
 import StudentFields, { CodeField, Field, FormError } from '../components/StudentFields'
+import { TicketSetup } from '../components/TicketCheck'
 import axiosInstance from '../utils/axiosInstance'
 import { errorText, saveSession } from '../utils/session'
+import { startTwoStep } from '../utils/twoStep'
 import { toFormValues, toProfileRequest } from '../utils/studentProfile'
 
 const StudentSignup = () => {
@@ -16,6 +18,7 @@ const StudentSignup = () => {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [link, setLink] = useState(null) // { setup, pass } while linking the phone
   const [sampleOnly, setSampleOnly] = useState(false)
 
   const run = async (action) => {
@@ -27,6 +30,15 @@ const StudentSignup = () => {
       setError(errorText(err, 'Your account could not be created. Please try again.'))
     } finally {
       setSaving(false)
+    }
+  }
+
+  // The account exists now. If the setup cannot start, the first login offers it again.
+  const linkPhone = async ({ token }) => {
+    try {
+      setLink({ pass: token, setup: await startTwoStep({ pass: token }) })
+    } catch {
+      navigate('/login/student')
     }
   }
 
@@ -42,9 +54,9 @@ const StudentSignup = () => {
       return
     }
     const { isSample, ...user } = data
+    if (!isSample) return linkPhone(user)
     saveSession(user)
-    if (isSample) setSampleOnly(true)
-    else navigate('/student/dashboard')
+    setSampleOnly(true)
   }
 
   const handleSubmit = (e) => {
@@ -60,9 +72,21 @@ const StudentSignup = () => {
     e.preventDefault()
     run(async () => {
       const { data } = await axiosInstance.post('/api/auth/register/confirm', { requestId, code })
-      saveSession(data)
-      navigate('/student/dashboard')
+      await linkPhone(data)
     })
+  }
+
+  if (link) {
+    return (
+      <AuthCard title="Your account is ready">
+        <TicketSetup
+          setup={link.setup}
+          pass={link.pass}
+          onDone={(user) => { saveSession(user); navigate('/student/dashboard') }}
+          onCancel={() => navigate('/login/student')}
+        />
+      </AuthCard>
+    )
   }
 
   if (sampleOnly) {
