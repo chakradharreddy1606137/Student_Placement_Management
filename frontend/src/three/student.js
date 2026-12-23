@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 
-const mat = (color, roughness = 0.7, extra) => new THREE.MeshPhysicalMaterial({ color, roughness, ...extra })
+export const mat = (color, roughness = 0.7, extra) => new THREE.MeshPhysicalMaterial({ color, roughness, ...extra })
 
-function mesh(parent, geometry, material, [x, y, z] = [0, 0, 0], [sx, sy, sz] = [1, 1, 1]) {
+export function mesh(parent, geometry, material, [x, y, z] = [0, 0, 0], [sx, sy, sz] = [1, 1, 1]) {
   const m = new THREE.Mesh(geometry, material)
   m.position.set(x, y, z)
   m.scale.set(sx, sy, sz)
@@ -12,15 +12,15 @@ function mesh(parent, geometry, material, [x, y, z] = [0, 0, 0], [sx, sy, sz] = 
   return m
 }
 
-const group = (parent, x, y, z) => {
+export const group = (parent, x, y, z) => {
   const g = new THREE.Group()
   g.position.set(x, y, z)
   parent.add(g)
   return g
 }
 
-const ball = new THREE.SphereGeometry(1, 40, 28)
-const HEAD = [0.4, 0.42, 0.38]
+export const ball = new THREE.SphereGeometry(1, 40, 28)
+export const HEAD = [0.4, 0.42, 0.38]
 
 /** The iris is painted once per colour: a dark ring, bright streaks and a deep pupil. */
 function irisTexture(color) {
@@ -78,7 +78,7 @@ const sweep = (head, hair, [x, y, z], [w, h, d], lean) => {
   mesh(head, ball, hair, [x, y, z], [w, h, d]).rotation.z = lean
 }
 
-const hairStyles = {
+export const hairStyles = {
   bun(head, hair) {
     cap(head, hair)
     for (const s of [-1, 1]) {

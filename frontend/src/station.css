@@ -408,75 +408,6 @@
   font: 700 32px/1.1 var(--sign-font);
 }
 
-.counters {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.counter {
-  display: flex;
-  gap: 16px;
-  padding: 20px;
-  border-radius: 10px;
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.counter:hover {
-  background: #fffaf0;
-  text-decoration: none;
-}
-
-.counter-number,
-.ticket-number {
-  flex-shrink: 0;
-  width: 52px;
-  height: 52px;
-  border-radius: 6px;
-  background: var(--ink);
-  color: var(--sign);
-  font: 700 38px/52px var(--sign-font);
-  text-align: center;
-}
-
-.counter strong {
-  display: block;
-  font: 700 24px/1.1 var(--sign-font);
-}
-
-.counter strong + span {
-  display: block;
-  margin-top: 4px;
-  color: var(--paper-soft);
-  line-height: 1.4;
-}
-
-.station-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.station-actions .station-button,
-.station-actions .station-button:hover {
-  background: var(--sign);
-  color: var(--ink);
-}
-
-.station-plain,
-.station-plain:hover {
-  padding: 12px 20px;
-  border: 1px solid #64748b;
-  background: transparent;
-  font-size: 15px;
-}
-
-.station-plain:hover {
-  background: #1e293b;
-}
-
 /* Login ticket */
 .station-login {
   display: grid;
@@ -666,8 +597,7 @@
     padding: 10px 16px;
   }
 
-  .station-controls,
-  .counters {
+  .station-controls {
     grid-template-columns: minmax(0, 1fr);
   }
 

@@ -2,21 +2,20 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { makeConfetti, makeLuggage } from './luggage'
 import { makeStudent } from './student'
-import { makeTrain } from './train'
+import { COACH, CREW, makeTrain } from './train'
 
 const FONT = "'Barlow Condensed', 'Arial Narrow', sans-serif"
 const ARRIVE = 5
 const LEAVE = 24
 const GONE = 30
 const ROUND = 31
-const TRAIN_X = 1.1
 const smooth = (v) => THREE.MathUtils.smoothstep(v, 0, 1)
 
-/** Where the train is `t` seconds into its visit, and how far its doors are open. */
-function timetable(t) {
-  if (t < ARRIVE) return { x: TRAIN_X - 46 * (1 - t / ARRIVE) ** 3, doors: 0 }
-  if (t < LEAVE) return { x: TRAIN_X, doors: smooth((t - ARRIVE - 0.4) / 1.2) * smooth((LEAVE - 0.6 - t) / 1.2) }
-  return { x: TRAIN_X + 70 * ((t - LEAVE) / (GONE - LEAVE)) ** 2.4, doors: 0 }
+/** Where the train is `t` seconds into its visit, when it stops at `stop`, and how far its doors are open. */
+function timetable(t, stop) {
+  if (t < ARRIVE) return { x: stop - 46 * (1 - t / ARRIVE) ** 3, doors: 0 }
+  if (t < LEAVE) return { x: stop, doors: smooth((t - ARRIVE - 0.4) / 1.2) * smooth((LEAVE - 0.6 - t) / 1.2) }
+  return { x: stop + 70 * ((t - LEAVE) / (GONE - LEAVE)) ** 2.4, doors: 0 }
 }
 
 function label(text, { width = 512, height = 128, color = '#ffffff', background, size = 0.78 } = {}) {
@@ -35,7 +34,7 @@ function label(text, { width = 512, height = 128, color = '#ffffff', background,
   c.fillText(text, width / 2, height * 0.54, width * 0.94)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 8
+  texture.anisotropy = 16
   return texture
 }
 
@@ -165,7 +164,7 @@ function makeSurroundings(scene) {
   const post = flat('#1a2540', 0.4)
   const light = halo('rgba(255,214,130,0.85)')
   const bulb = new THREE.MeshBasicMaterial({ color: '#fff1c9', toneMapped: false })
-  for (const x of [-9, -17, -25, -33]) {
+  for (const x of [-17, -25, -33]) {
     box(0.12, 4.6, 0.12, post, x, 2.3, 1.5).castShadow = true
     box(0.12, 0.1, 1.3, post, x, 4.6, 0.95)
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), bulb)
@@ -220,7 +219,8 @@ function makeClock(scene) {
   pole.position.set(7.5, 1.55, 0.55)
   pole.castShadow = true
   scene.add(clock, pole)
-  return () => {
+  const show = (on) => { clock.visible = pole.visible = on }
+  const tick = () => {
     const now = new Date()
     const seconds = now.getSeconds()
     const minutes = now.getMinutes() + seconds / 60
@@ -228,6 +228,7 @@ function makeClock(scene) {
     hands[1].rotation.z = -minutes * (Math.PI / 30)
     hands[2].rotation.z = -seconds * (Math.PI / 30)
   }
+  return { show, tick }
 }
 
 // Dressed for the interview: white shirt, black trousers, neatly combed hair
@@ -238,7 +239,7 @@ const STUDENTS = [
 ]
 
 /** Builds the station inside `canvas`. Throws when the browser cannot draw in 3D. */
-export function startStation(canvas, { companies, skills, bubble, playing, onSkill, onStudent }) {
+export function startStation(canvas, { skills, bubble, playing, onSkill, onStudent, onCoach }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
   renderer.toneMapping = THREE.NeutralToneMapping
@@ -266,16 +267,16 @@ export function startStation(canvas, { companies, skills, bubble, playing, onSki
   scene.add(key, key.target, rimLight)
 
   makeSurroundings(scene)
-  const tick = makeClock(scene)
+  const clockTower = makeClock(scene)
   const ticket = makeTicket()
-  const { train, wheels, openDoors, bring } = makeTrain(companies, label)
-  train.position.set(TRAIN_X, 0, -2)
+  const { train, wheels, lamps, openDoors, coachAt, update: updateCrew } = makeTrain(label)
+  train.position.z = -2
   scene.add(train)
   const beam = halo('rgba(255,244,205,0.9)')
-  for (const z of [0.55, -0.55]) {
+  for (const p of lamps) {
     const s = new THREE.Sprite(beam)
-    s.position.set(3.05, 0.55, z)
-    s.scale.setScalar(1.5)
+    s.position.copy(p)
+    s.scale.setScalar(1.7)
     train.add(s)
   }
 
@@ -303,6 +304,7 @@ export function startStation(canvas, { companies, skills, bubble, playing, onSki
   const base = new THREE.Vector3()
   const aim = new THREE.Vector3()
   const focus = new THREE.Vector3()
+  let wide = true
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas
@@ -310,7 +312,8 @@ export function startStation(canvas, { companies, skills, bubble, playing, onSki
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     // A phone or tablet looks straight at the students; a wide screen leaves the left side to the headline
-    const wide = camera.aspect >= 1.55
+    wide = camera.aspect >= 1.55
+    clockTower.show(!wide) // the login box hangs there on a wide screen
     if (!wide) {
       camera.fov = 40
       base.set(12.4, 3, 13)
@@ -349,22 +352,25 @@ export function startStation(canvas, { companies, skills, bubble, playing, onSki
     const [bag] = ray.intersectObject(luggage.root)
     if (bag) return { skill: bag.object.userData.skill }
     const student = students.findIndex((s) => ray.intersectObject(s.root).length > 0)
-    return student < 0 ? {} : { student }
+    if (student >= 0) return { student }
+    const [side] = ray.intersectObject(train)
+    const coach = side ? coachAt(train.worldToLocal(side.point)) : -1
+    return coach < 0 ? {} : { coach }
   }
   const onHover = (e) => {
     if (e.pointerType === 'touch') return
-    const { skill, student } = pick(e)
+    const { skill, student, coach } = pick(e)
     hovered = skill ?? null
-    canvas.style.cursor = skill !== undefined || student !== undefined ? 'pointer' : ''
+    canvas.style.cursor = [skill, student, coach].some((v) => v !== undefined) ? 'pointer' : ''
   }
   const onLeave = () => { hovered = null }
   const onClick = (e) => {
-    const { skill, student } = pick(e)
+    const { skill, student, coach } = pick(e)
     if (skill !== undefined) onSkill(skill)
     else if (student !== undefined) {
       if (playing) students[student].cheer()
       onStudent(student)
-    }
+    } else if (coach !== undefined) onCoach(CREW[coach].name, coach + 1)
   }
   canvas.addEventListener('pointermove', onHover)
   canvas.addEventListener('pointerleave', onLeave)
@@ -377,13 +383,12 @@ export function startStation(canvas, { companies, skills, bubble, playing, onSki
     students[speaker].crown(crown).project(camera)
     const half = bubble.offsetWidth / 2 + 12
     const x = THREE.MathUtils.clamp(((crown.x + 1) / 2) * w, half, w - half)
-    bubble.style.transform = `translate(${x}px, ${((1 - crown.y) / 2) * h}px) translate(-50%, -100%)`
+    bubble.style.transform = `translate(${x}px, ${canvas.offsetTop + ((1 - crown.y) / 2) * h}px) translate(-50%, -100%)`
   }
 
   const clock = new THREE.Timer()
   let elapsed = playing ? 0 : ARRIVE + 4
   let started = playing
-  let trip = 0
   let frame = 0
   let visible = true
 
@@ -396,23 +401,25 @@ export function startStation(canvas, { companies, skills, bubble, playing, onSki
     camera.lookAt(aim)
 
     const visit = elapsed % ROUND
-    if (Math.floor(elapsed / ROUND) !== trip) bring(++trip)
-    const { x, doors } = timetable(visit)
+    // A wide screen shows the whole train; on a small one every train stops one coach further on
+    const stop = wide ? 5.7 : 4.6 + (Math.floor(elapsed / ROUND) % CREW.length) * COACH
+    const { x, doors } = timetable(visit, stop)
     openDoors(doors)
     for (const w of wheels) w.rotation.z = -x / 0.36
     train.position.x = x
-    train.position.y = x === TRAIN_X ? 0 : Math.sin(elapsed * 22) * 0.008
+    train.position.y = x === stop ? 0 : Math.sin(elapsed * 22) * 0.008
 
     // Look at the visitor, shifted by where the pointer is
     focus.set(pointer.x * 3.4, -pointer.y * 2.2, 0).applyQuaternion(camera.quaternion).add(camera.position)
     students.forEach((s) => s.update(elapsed, delta || 1, focus))
+    updateCrew(elapsed, delta || 1, focus)
     luggage.update(elapsed, delta, hovered)
     confetti.update(delta)
     const fall = (elapsed % 9) / 1.1
     star.visible = fall < 1 && playing
     star.position.set(-10 - fall * 26, 27 - fall * 10, -44)
     star.material.opacity = Math.sin(Math.min(1, fall) * Math.PI)
-    tick()
+    clockTower.tick()
     placeBubble()
     renderer.render(scene, camera)
   }

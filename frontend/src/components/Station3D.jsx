@@ -1,10 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { HeroScene } from './StationScene'
 
-const COMPANIES = [
-  'Quillbanyan', 'Tamarind Orbit', 'Monsoonbyte', 'Copper Kite', 'Nimbu Cloud', 'Paperboat Pay',
-  'Pepperlane', 'Lotus Lantern', 'Bluepaddy', 'Saffron Gear', 'Teakwise', 'Ember Tide',
-]
 /** Motion is off for people who asked their device for less of it, until they press play. The choice is remembered. */
 const MOTION_KEY = 'station-motion'
 const wantsMotion = () => {
@@ -26,23 +22,24 @@ export default function Station3D({ jobs, skills, packed, onToggle, advice }) {
   const before = useRef(jobs)
   const [playing, setPlaying] = useState(wantsMotion)
   const [state, setState] = useState('loading')
-  const [talk, setTalk] = useState({ who: 0, text: 'Interview day! Pick up a bag. Each one is a skill.' })
+  const [talk, setTalk] = useState({ who: 0, text: 'Interview day! Pick up a bag. Each one is a skill.', short: true })
 
   const say = (who, text) => setTalk({ who, text, short: true })
   const onSkill = useEffectEvent((id) => onToggle(id))
   const onStudent = useEffectEvent((who) => {
     if (who === 0) say(0, jobs > 0 ? `My ticket is good for ${plural(jobs)} today.` : 'I am still on the waiting list.')
     else if (who === 1) say(1, advice ? `Next stop: ${advice.skill.name}. It opens ${advice.jobs.length} more ${advice.jobs.length === 1 ? 'job' : 'jobs'}.` : 'I am ready to board!')
-    else say(2, 'Every coach is a company. Another train is on its way.')
+    else say(2, 'Recruiters are on board. One seat is still free, and it is yours!')
   })
+  const onCoach = useEffectEvent((name, number) => say(number % 3, `${name} is in coach ${number}. I would love to meet them!`))
   const start = useEffectEvent((startStation) => {
     station.current = startStation(canvas.current, {
-      companies: COMPANIES,
       skills,
       bubble: bubble.current,
       playing,
       onSkill,
       onStudent,
+      onCoach,
     })
     station.current.setPacked(packed)
     station.current.setJobs(jobs)
@@ -97,7 +94,7 @@ export default function Station3D({ jobs, skills, packed, onToggle, advice }) {
         ref={canvas}
         className={`station-3d is-${state}`}
         role="img"
-        aria-label={`Three students wait on a platform at night while a train arrives. One holds a ticket: ${jobs} jobs to board.`}
+        aria-label={`Three students wait on a platform at night while a train with recruiters from Google, Amazon, KPMG, Microsoft and OpenAI arrives. One holds a ticket: ${jobs} jobs to board.`}
       />
       <p ref={bubble} className={`speech${state === 'ready' && talk.text ? '' : ' is-quiet'}`} aria-live="polite">
         {talk.text || '\u00a0'}
