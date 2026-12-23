@@ -14,6 +14,7 @@ import com.example.placement.service.StudentAccountService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -112,16 +113,27 @@ public class StudentAccountTest {
     @DisplayName("CGPA can be corrected until the first application, other details always")
     void cgpaLocksAfterApplying() {
         service.register(new RegisterRequest(EMAIL, "good-password", profile("7.5")));
-        service.updateProfile(EMAIL, profile("7.8"));
+        service.updateProfile(EMAIL, profile("7.8"), null);
         assertEquals(new BigDecimal("7.8"), students.get(EMAIL).getCgpa());
 
         applications.add(new Application());
-        assertThrows(IllegalArgumentException.class, () -> service.updateProfile(EMAIL, profile("9.9")));
+        assertThrows(IllegalArgumentException.class, () -> service.updateProfile(EMAIL, profile("9.9"), null));
 
         students.get(EMAIL).setCgpa(new BigDecimal("7.80")); // the transaction rolls back in the real app
-        service.updateProfile(EMAIL, profile("Asha R", 2028, null, "https://example.com/cv.pdf", "7.8"));
+        service.updateProfile(EMAIL, profile("Asha R", 2028, null, "https://example.com/cv.pdf", "7.8"), null);
         assertEquals("Asha R", students.get(EMAIL).getUser().getName());
         assertNull(students.get(EMAIL).getPhone());
+    }
+
+    @Test
+    @DisplayName("An edit made on an outdated screen is refused")
+    void outdatedEditIsRefused() {
+        service.register(new RegisterRequest(EMAIL, "good-password", profile("8.50")));
+        String version = students.get(EMAIL).getProfileVersion();
+
+        service.updateProfile(EMAIL, profile("8.6"), version);
+        assertThrows(OptimisticLockingFailureException.class, () -> service.updateProfile(EMAIL, profile("8.7"), version));
+        assertEquals(new BigDecimal("8.6"), students.get(EMAIL).getCgpa());
     }
 
     private void rejects(String message, String email, String password, StudentProfileRequest profile) {

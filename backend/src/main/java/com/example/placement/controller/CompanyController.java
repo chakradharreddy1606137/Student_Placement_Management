@@ -30,11 +30,11 @@ public class CompanyController {
     }
 
     @PutMapping("/me")
-    public ResponseEntity<Company> updateCurrentCompany(@RequestBody Company details, Authentication authentication) {
+    public ResponseEntity<Company> updateCurrentCompany(@RequestBody Company details, @RequestParam(required = false) String version, Authentication authentication) {
         if (authentication == null) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
-        return ResponseEntity.ok(companyService.updateProfile(authentication.getName(), details));
+        return ResponseEntity.ok(companyService.updateProfile(authentication.getName(), details, version));
     }
 
     @PostMapping

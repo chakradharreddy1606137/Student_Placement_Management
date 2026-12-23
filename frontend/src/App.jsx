@@ -4,6 +4,8 @@ import Login from './pages/Login'
 import StudentDashboard from './pages/StudentDashboard'
 import StudentProfile from './pages/StudentProfile'
 import StudentSignup from './pages/StudentSignup'
+import ForgotPassword from './pages/ForgotPassword'
+import AccountSecurity from './pages/AccountSecurity'
 import Jobs from './pages/Jobs'
 import JobDetails from './pages/JobDetails'
 import ApplyJob from './pages/ApplyJob'
@@ -27,6 +29,15 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login/student" element={<Login role="Student" />} />
         <Route path="/signup" element={<StudentSignup />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route
+          path="/account/security"
+          element={
+            <ProtectedRoute>
+              <AccountSecurity />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/login/company" element={<Login role="Company" />} />
         <Route path="/login/admin" element={<Login role="Admin" />} />
         {/* Student Routes */}

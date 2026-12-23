@@ -1,5 +1,6 @@
 package com.example.placement.config;
 
+import com.example.placement.repository.AccountSecurityRepository;
 import com.example.placement.repository.UserRepository;
 import com.example.placement.service.JwtService;
 import jakarta.servlet.FilterChain;
@@ -25,8 +26,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final AccountSecurityRepository securityRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository, AccountSecurityRepository securityRepository) {
+        this.securityRepository = securityRepository;
         this.jwtService = jwtService;
         this.userRepository = userRepository;
     }
@@ -80,11 +83,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         logger.debug("JwtAuthenticationFilter: completed processing request");
     }
 
-    /** Tokens last a day, so a deleted account (or one whose role changed) must be refused here. */
+    /** Tokens last a day, so refuse deleted accounts, changed roles and logins from before a password change. */
     private boolean accountStillExists(String token, String email, String role) {
         Long userId = jwtService.extractUserId(token);
         return userId != null && userRepository.findById(userId)
                 .filter(user -> user.getEmail().equalsIgnoreCase(email) && role.equalsIgnoreCase(user.getRole()))
-                .isPresent();
+                .isPresent()
+                && securityRepository.findLoginsValidFrom(userId).orElse(0L)
+                        <= jwtService.extractClaims(token).getIssuedAt().toInstant().getEpochSecond();
     }
 }
