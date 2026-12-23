@@ -73,7 +73,55 @@ public class StudentAccountTest {
                 encoder, jwt,
                 repo(SkillRepository.class, (proxy, method, args) -> method.isDefault()
                         ? InvocationHandler.invokeDefault(proxy, method, args)
+                        : method.getName().equals("findAll") ? List.of(named(1L, "Java"), named(2L, "C++"))
                         : ((Set<?>) args[0]).stream().filter(id -> (Long) id <= 3).map(id -> skill((Long) id)).toList()));
+    }
+
+    private static Skill named(Long id, String name) {
+        Skill skill = skill(id);
+        skill.setName(name);
+        return skill;
+    }
+
+    private static StudentProfileRequest withExtra(List<Long> ids, List<String> extra) {
+        return new StudentProfileRequest("Asha", "Sample Institute of Technology", "B.Tech", "CSE", 2027, new BigDecimal("8"), null, null, ids, extra);
+    }
+
+    @Test
+    @DisplayName("Students can add skills that are not on the list; listed ones count as listed")
+    void extraSkills() {
+        service.register(new RegisterRequest(EMAIL, "good-password", profile("8")));
+        service.updateProfile(EMAIL, withExtra(List.of(1L), List.of("  Spring   Security ", "spring security", "java", "c++", "R")), null);
+        Student student = students.get(EMAIL);
+        assertEquals(List.of("Spring Security", "R"), student.getExtraSkills());
+        assertEquals(Set.of(1L, 2L), student.getSkills().stream().map(Skill::getId).collect(java.util.stream.Collectors.toSet()));
+        assertEquals(2, student.getSkills().size());
+
+        String version = student.getProfileVersion();
+        service.updateProfile(EMAIL, withExtra(null, null), version);
+        assertEquals(List.of("Spring Security", "R"), student.getExtraSkills());
+        service.updateProfile(EMAIL, withExtra(null, List.of()), null);
+        assertTrue(student.getExtraSkills().isEmpty());
+        assertNotEquals(version, student.getProfileVersion());
+    }
+
+    @Test
+    @DisplayName("Skill names that are empty, too long, unsafe or too many are refused")
+    void badExtraSkills() {
+        for (String bad : new String[]{"", "   ", "123", "+++", "a,b", "<b>x</b>", "x".repeat(41), null}) {
+            rejects("A skill needs", EMAIL, "good-password", withExtra(null, java.util.Collections.singletonList(bad)));
+        }
+        rejects("up to 15", EMAIL, "good-password",
+                withExtra(null, java.util.stream.IntStream.range(0, 16).mapToObj(i -> "Skill " + i).toList()));
+    }
+
+    @Test
+    @DisplayName("Typed skills survive the way to the database and back")
+    void extraSkillsColumn() {
+        com.example.placement.model.SkillNames column = new com.example.placement.model.SkillNames();
+        assertEquals(List.of("Go", "Spring Security"), column.convertToEntityAttribute(column.convertToDatabaseColumn(List.of("Go", "Spring Security"))));
+        assertNull(column.convertToDatabaseColumn(List.of()));
+        assertEquals(List.of(), column.convertToEntityAttribute(null));
     }
 
     private static Skill skill(Long id) {
@@ -168,7 +216,7 @@ public class StudentAccountTest {
     }
 
     private static StudentProfileRequest withSkills(List<Long> ids) {
-        return new StudentProfileRequest("Asha", "Sample Institute of Technology", "B.Tech", "CSE", 2027, new BigDecimal("8"), null, null, ids);
+        return new StudentProfileRequest("Asha", "Sample Institute of Technology", "B.Tech", "CSE", 2027, new BigDecimal("8"), null, null, ids, null);
     }
 
     private void rejects(String message, String email, String password, StudentProfileRequest profile) {
@@ -186,7 +234,7 @@ public class StudentAccountTest {
     }
 
     private static StudentProfileRequest profile(String name, int year, String phone, String resume, String cgpa) {
-        return new StudentProfileRequest(name, "Sample Institute of Technology", "B.Tech", "CSE", year, new BigDecimal(cgpa), phone, resume, null);
+        return new StudentProfileRequest(name, "Sample Institute of Technology", "B.Tech", "CSE", year, new BigDecimal(cgpa), phone, resume, null, null);
     }
 
     private static <T> T repo(Class<T> type, InvocationHandler handler) {

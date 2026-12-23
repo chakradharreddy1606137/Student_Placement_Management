@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
 import DepartureBoard, { NextStop } from '../components/DepartureBoard'
 import { LineMap } from '../components/ReachBoard'
+import MySkills from '../components/MySkills'
 import SkillPicker from '../components/SkillPicker'
 import { countTickets, nextStops } from '../utils/board'
 import { countByStage, isEligible, isOpen, isPlaced, newestFirst, shortList, stageOf } from '../utils/placement'
@@ -13,7 +14,9 @@ const URLS = ['/api/students/me', '/api/jobs', '/api/applications/my', '/api/ski
 
 const StudentDashboard = () => {
   const state = useDashboardData(URLS)
-  const [student, jobs, applications, skills] = state.data || [{}, [], [], []]
+  const [loaded, jobs, applications, skills] = state.data || [{}, [], [], []]
+  const [saved, setSaved] = useState(null)
+  const student = saved || loaded
   const [trying, setTrying] = useState(() => new Set())
 
   const ownSkills = new Set((student.skills || []).map((s) => s.id))
@@ -74,6 +77,14 @@ const StudentDashboard = () => {
         </p>
       )}
       <DepartureBoard jobs={newJobs} skillIds={shownSkills} ownSkillIds={ownSkills} cgpa={student.cgpa} showCompany renderAction={actionFor} allLink={<Link to="/student/jobs">Search all jobs</Link>} />
+      <MySkills
+        student={student}
+        skills={skills}
+        onSaved={(next) => {
+          setSaved(next)
+          setTrying((prev) => new Set([...prev].filter((id) => !next.skills.some((s) => s.id === id))))
+        }}
+      />
       <section className="dash-panel try-skills">
         <SkillPicker
           legend="What if I learned…"

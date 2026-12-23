@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { DashboardLayout } from '../components/Dashboard'
+import AddSkill, { SkillTags } from '../components/AddSkill'
 import SkillPicker from '../components/SkillPicker'
 import StudentFields from '../components/StudentFields'
-import axiosInstance from '../utils/axiosInstance'
-import { toFormValues, toProfileRequest } from '../utils/studentProfile'
+import { saveProfile, skillNames, toFormValues, withSkill } from '../utils/studentProfile'
 import useDashboardData from '../utils/useDashboardData'
 
 const URLS = ['/api/students/me', '/api/applications/my', '/api/skills']
@@ -30,10 +30,7 @@ const StudentProfile = () => {
     setError('')
     setSaving(true)
     try {
-      const response = await axiosInstance.put('/api/students/me', toProfileRequest(values), {
-        params: { version: student.profileVersion },
-      })
-      setSaved(response.data)
+      setSaved(await saveProfile(student, values))
       setValues(null)
       setMessage('Profile saved.')
     } catch (err) {
@@ -52,7 +49,7 @@ const StudentProfile = () => {
         ['Graduation year', student.graduationYear],
         ['CGPA', student.cgpa],
         ['Phone number', student.phone],
-        ['Skills', (student.skills || []).map((s) => s.name).sort().join(', ')],
+        ['Skills', skillNames(student).join(', ')],
       ]
     : []
 
@@ -94,6 +91,16 @@ const StudentProfile = () => {
                   skillIds: prev.skillIds.includes(id) ? prev.skillIds.filter((s) => s !== id) : [...prev.skillIds, id],
                 }))
               }
+            />
+            {values.extraSkills.length > 0 && (
+              <SkillTags
+                items={values.extraSkills.map((name) => ({ key: name, name }))}
+                onRemove={(name) => setValues((prev) => ({ ...prev, extraSkills: prev.extraSkills.filter((s) => s !== name) }))}
+              />
+            )}
+            <AddSkill
+              skills={skills.filter((s) => !values.skillIds.includes(s.id))}
+              onAdd={(typed) => setValues(withSkill(values, skills, typed))}
             />
             {error && (
               <p className="form-error" role="alert">

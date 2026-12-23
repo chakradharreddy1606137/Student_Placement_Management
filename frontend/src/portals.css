@@ -988,15 +988,29 @@
 }
 
 @media (max-width: 960px) {
-  .station-hero.is-3d { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 465px; }
-  .is-3d .station-intro { padding: 24px 16px 16px; }
+  .station-hero.is-3d { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 24px; }
+  .is-3d .station-intro { grid-area: 1 / 1; padding: 20px 16px 8px; }
   .station:has(.is-3d) .station-bar { padding-right: 16px; padding-left: 16px; }
   .login-box { width: calc(100% - 32px); max-width: 420px; margin: 0 16px; }
 
-  .station-3d {
-    height: min(100%, 790px);
-    mask-image: linear-gradient(transparent, #000 90px);
+  /* The same picture as on a laptop, smaller, between the headline and the login */
+  .station-3d,
+  .is-3d > .hero-scene {
+    grid-area: 2 / 1;
+    position: relative;
+    height: min(60vw, 440px, 75svh);
+    mask-image: linear-gradient(transparent, #000 40px);
   }
+
+  .is-3d > .motion-switch, .is-3d > .motion-switch:hover {
+    grid-area: 2 / 1;
+    position: relative;
+    inset: auto;
+    place-self: end;
+    margin: 0 10px 10px;
+  }
+
+  .is-3d .login-box { grid-area: 3 / 1; margin-top: 16px; }
 }
 
 .speech {
@@ -1172,3 +1186,7 @@
 
 /* Without 3D the flat night drawing is behind the headline */
 .station-hero.is-3d:has(.hero-scene) :is(h1, .station-intro p) { color: #ffffff; text-shadow: 0 2px 16px rgb(5 10 28 / 80%); }
+
+@media (max-width: 960px) {
+  .station-hero.is-3d:has(.hero-scene) :is(h1, .station-intro p) { color: #0c1d3d; text-shadow: none; }
+}
