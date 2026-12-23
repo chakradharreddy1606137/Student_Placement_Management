@@ -1,0 +1,136 @@
+# Several copies of the backend behind one address. See README.md in this folder.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: placement-config
+data:
+  PORT: "8083"
+  # The health checks have their own port, so they still answer when the app is very busy
+  MANAGEMENT_PORT: "9090"
+  CORS_ORIGINS: https://chakradharreddy1606137.github.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: placement-backend
+spec:
+  # No "replicas" here: the autoscaler below decides, and applying this file must not undo it
+  selector:
+    matchLabels:
+      app: placement-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0 # never remove an old copy before a new one is ready
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: placement-backend
+    spec:
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      # Spread the copies over different machines when there are several
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: placement-backend
+      containers:
+        - name: backend
+          image: placement-backend
+          ports:
+            - name: http
+              containerPort: 8083
+            - name: health
+              containerPort: 9090
+          envFrom:
+            - configMapRef:
+                name: placement-config
+            - secretRef:
+                name: placement-secrets
+          resources:
+            requests:
+              cpu: 500m
+              memory: 768Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          # Up to 5 minutes to start
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: health
+            periodSeconds: 5
+            failureThreshold: 60
+          # Not ready: gets no visitors
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: health
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          # Stuck: restarted
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: health
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          lifecycle:
+            preStop:
+              exec:
+                # Time for the load balancer to stop sending new visitors here
+                command: [sleep, "10"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: placement-backend
+spec:
+  selector:
+    app: placement-backend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+# More copies when they are busy, fewer when it is quiet
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: placement-backend
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: placement-backend
+  minReplicas: 3
+  maxReplicas: 8 # each copy uses up to 5 database connections
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+# Keep at least 2 copies while machines are being maintained
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: placement-backend
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: placement-backend

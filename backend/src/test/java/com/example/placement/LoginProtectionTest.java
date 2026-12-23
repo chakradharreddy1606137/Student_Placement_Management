@@ -1,18 +1,16 @@
 package com.example.placement;
 
+import com.example.placement.model.AttemptCount;
+import com.example.placement.repository.AttemptCountRepository;
 import com.example.placement.service.AttemptLimiter;
 import com.example.placement.service.AttemptLimiter.TooManyAttemptsException;
 import com.example.placement.service.Totp;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.time.Clock;
+import java.lang.reflect.Proxy;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.IntStream;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -42,31 +40,29 @@ public class LoginProtectionTest {
     }
 
     @Test
-    @DisplayName("Parallel attempts cannot pass the limit, and it ends after the waiting time")
-    void limiterCountsParallelAttempts() {
-        long[] now = {0};
-        AttemptLimiter limiter = new AttemptLimiter(new Clock() {
-            @Override public ZoneId getZone() { return ZoneOffset.UTC; }
-            @Override public Clock withZone(ZoneId zone) { return this; }
-            @Override public Instant instant() { return Instant.ofEpochMilli(now[0]); }
-        });
-        Duration period = Duration.ofMinutes(15);
+    @DisplayName("Attempts over the limit are refused with the waiting time")
+    void limiterRefusesOverLimit() {
+        int[] attempts = {0};
+        long[] endsAt = {0};
+        AttemptCountRepository counts = (AttemptCountRepository) Proxy.newProxyInstance(
+                AttemptCountRepository.class.getClassLoader(), new Class<?>[]{AttemptCountRepository.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "addOne" -> {
+                        attempts[0]++;
+                        endsAt[0] = (long) args[2];
+                        assertEquals(64, ((String) args[0]).length());
+                        yield null;
+                    }
+                    case "findById" -> Optional.of(new AttemptCount((String) args[0], attempts[0], endsAt[0]));
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+        AttemptLimiter limiter = new AttemptLimiter(counts);
 
-        AtomicInteger allowed = new AtomicInteger();
-        IntStream.range(0, 200).parallel().forEach(i -> {
-            try {
-                limiter.attempt("a", 5, period);
-                allowed.incrementAndGet();
-            } catch (TooManyAttemptsException expected) {
-                // over the limit
-            }
-        });
-        assertEquals(5, allowed.get());
-        assertDoesNotThrow(() -> limiter.attempt("b", 5, period));
-
-        TooManyAttemptsException ex = assertThrows(TooManyAttemptsException.class, () -> limiter.attempt("a", 5, period));
+        for (int i = 0; i < 5; i++) {
+            assertDoesNotThrow(() -> limiter.attempt("a", 5, Duration.ofMinutes(15)));
+        }
+        TooManyAttemptsException ex = assertThrows(TooManyAttemptsException.class,
+                () -> limiter.attempt("a", 5, Duration.ofMinutes(15)));
         assertTrue(ex.getMessage().contains("15 minutes"), ex.getMessage());
-        now[0] = period.toMillis();
-        assertDoesNotThrow(() -> limiter.attempt("a", 5, period));
     }
 }

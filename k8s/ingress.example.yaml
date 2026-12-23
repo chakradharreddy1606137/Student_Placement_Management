@@ -1,0 +1,22 @@
+# Public address for the backend. Needs an ingress controller, a domain name and a TLS certificate:
+# the website is on https, so browsers refuse a backend without it.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: placement-backend
+  namespace: placement
+spec:
+  tls:
+    - hosts: [api.example.com]
+      secretName: placement-tls
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: placement-backend
+                port:
+                  name: http

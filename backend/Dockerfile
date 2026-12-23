@@ -17,4 +17,8 @@ ENV SERVER_PORT=8083
 ENV TZ=Asia/Kolkata
 EXPOSE 8083
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Do not run as root
+USER 10001
+
+# exec form: the app itself gets the stop signal and can finish running requests
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]
