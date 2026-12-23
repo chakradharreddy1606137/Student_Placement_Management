@@ -79,7 +79,9 @@ const ApplyJob = () => {
         err.response?.data?.error ||
         err.response?.data?.message ||
         'Failed to submit application.';
-      setError(backendError);
+      // Applied from another device or tab in the meantime
+      if (/already applied/i.test(backendError)) setAlreadyApplied(true);
+      else setError(backendError);
     } finally {
       setApplying(false);
     }

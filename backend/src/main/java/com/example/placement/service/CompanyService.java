@@ -60,6 +60,7 @@ public class CompanyService {
         companyRepository.findById(id).ifPresent(company -> {
             var jobs = jobRepository.findByCompanyId(id);
             for (var job : jobs) {
+                jobRepository.lockById(job.getId());
                 var apps = applicationRepository.findByJobId(job.getId());
                 if (!apps.isEmpty()) {
                     applicationRepository.deleteAllInBatch(apps);

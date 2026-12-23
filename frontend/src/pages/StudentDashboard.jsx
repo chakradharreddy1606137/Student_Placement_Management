@@ -1,15 +1,10 @@
 import { Link } from 'react-router-dom'
 import { Bars, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
 import { countByStage, daysLeft, formatDeadline, formatPackage, isEligible, isOpen, isPlaced, newestFirst, stageOf } from '../utils/placement'
+import { STUDENT_LINKS } from '../utils/studentProfile'
 import useDashboardData from '../utils/useDashboardData'
 
 const URLS = ['/api/students/me', '/api/jobs', '/api/applications/my']
-const LINKS = [
-  { to: '/student/dashboard', label: 'Dashboard' },
-  { to: '/student/jobs', label: 'Jobs' },
-  { to: '/student/applications', label: 'My applications' },
-  { to: '/student/profile', label: 'Profile' },
-]
 
 const StudentDashboard = () => {
   const state = useDashboardData(URLS)
@@ -29,7 +24,7 @@ const StudentDashboard = () => {
       portal="Student"
       title={student.user?.name ? `Welcome, ${student.user.name}` : 'Student dashboard'}
       subtitle={details.filter(Boolean).join(' · ') || 'Your placement season at a glance'}
-      links={LINKS}
+      links={STUDENT_LINKS}
       state={state}
       action={<Link className="dash-button" to="/student/jobs">Browse jobs</Link>}
     >

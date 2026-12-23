@@ -451,7 +451,11 @@ export const MockStore = {
     if (modified || !Array.isArray(stored) || stored.length !== DEFAULT_USERS.length) {
       saveToStorage(STORAGE_KEYS.USERS, merged)
     }
-    return merged
+    // Students who signed up in sample mode. Their real password is never stored.
+    const signedUp = MockStore.getStudents()
+      .filter((s) => !merged.some((u) => u.email.toLowerCase() === s.user?.email?.toLowerCase()))
+      .map((s) => ({ id: s.userId, name: s.user?.name, email: s.user?.email || '', role: 'STUDENT', password: DEMO_PASSWORD }))
+    return [...merged, ...signedUp]
   },
   getStudents: () => getFromStorage(STORAGE_KEYS.STUDENTS, DEFAULT_STUDENTS),
   saveStudents: (data) => saveToStorage(STORAGE_KEYS.STUDENTS, data),

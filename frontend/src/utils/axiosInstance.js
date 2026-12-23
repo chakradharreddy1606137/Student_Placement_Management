@@ -19,53 +19,83 @@ export const getActiveApiUrl = () => {
   return ''
 }
 
-let backendState = {
-  isAvailable: true,
-  lastChecked: 0,
+const SAMPLE_TOKEN = 'demo-' // real tokens start with "ey"
+
+const getSession = () => {
+  try {
+    return JSON.parse(localStorage.getItem('user'))
+  } catch {
+    return null
+  }
 }
 
-/** True while requests are being answered with sample data instead of the backend. */
-export const isDemoMode = () => !backendState.isAvailable
+/** True when the user logged in with sample data because the server was offline. */
+export const isDemoMode = () => {
+  const session = getSession()
+  return Boolean(session) && (!session.token || session.token.startsWith(SAMPLE_TOKEN))
+}
+
+// Whether the server can be used: null until the first check ends
+let serverUp = null
+let checking = null
+let lastCheck = 0
+
+/** Asks the server if it is ready. Also wakes it up when the host has put it to sleep. */
+export const checkServer = () => {
+  if (!checking) {
+    lastCheck = Date.now()
+    checking = axios
+      .get(`${getActiveApiUrl()}/api/health`, { timeout: 8000 })
+      .then((res) => res.data?.database === 'CONNECTED')
+      .catch(() => false)
+      .then((up) => {
+        serverUp = serverUp || up
+        checking = null
+      })
+  }
+  return checking
+}
+
+/** A real login always talks to the server, so nobody mistakes sample data for their own. */
+const shouldUseSample = async (config) => {
+  if (!getActiveApiUrl()) return true
+  const isAuth = config.url?.includes('/api/auth/')
+  if (!isAuth && getSession()) return isDemoMode()
+  if (serverUp === null) await checkServer()
+  else if (!serverUp && Date.now() - lastCheck > 10000) checkServer()
+  return !serverUp
+}
+
+const answerFromSample = async (config) => {
+  try {
+    return { ...handleMockRequest(config), isMock: true }
+  } catch (err) {
+    err.isMock = true
+    if (config.url?.includes('/api/auth/login') && err.response?.status === 401) {
+      err.response.data.message =
+        'The server is not responding, so only sample accounts work right now. If you have your own account, try again in a minute.'
+    }
+    throw err
+  }
+}
 
 const axiosInstance = axios.create({
   baseURL: getActiveApiUrl() || undefined,
-  timeout: 1200, // Fast 1.2s timeout to eliminate 5s UI hang
+  timeout: 45000, // on busy days hundreds of students log in together
 })
 
-axiosInstance.interceptors.request.use(
-  async (config) => {
-    // If backend was recently detected as unreachable, immediately serve via in-memory mock (0ms lag)
-    if (backendState.isAvailable === false && Date.now() - backendState.lastChecked < 20000) {
-      config.adapter = async () => {
-        return { ...handleMockRequest(config), isMock: true }
-      }
-      return config
-    }
-
-    const currentBaseUrl = getActiveApiUrl()
-    if (currentBaseUrl) {
-      config.baseURL = currentBaseUrl
-    }
-
-    const storedUser = localStorage.getItem('user')
-
-    if (storedUser) {
-      try {
-        const user = JSON.parse(storedUser)
-        if (user.token) {
-          config.headers.Authorization = `Bearer ${user.token}`
-        }
-      } catch (e) {
-        console.error('Error parsing stored user', e)
-      }
-    }
-
+axiosInstance.interceptors.request.use(async (config) => {
+  if (await shouldUseSample(config)) {
+    config.adapter = answerFromSample
     return config
-  },
-  (error) => {
-    return Promise.reject(error)
   }
-)
+  config.baseURL = getActiveApiUrl()
+  const token = getSession()?.token
+  if (token && !token.startsWith(SAMPLE_TOKEN)) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
 
 // Mock Response Handler for Live Demo Mode / Offline Backend
 function handleMockRequest(config) {
@@ -131,13 +161,40 @@ function handleMockRequest(config) {
         name: foundUser.name,
         email: foundUser.email,
         role: foundUser.role,
-        token: foundUser.token || `demo-token-${foundUser.id}`,
+        token: `${SAMPLE_TOKEN}${foundUser.id}`,
       },
       status: 200,
     }
   }
 
+  if (cleanUrl === '/api/auth/register' && method === 'post') {
+    const email = data.email.trim().toLowerCase()
+    if (MockStore.getUsers().some((u) => u.email.toLowerCase() === email)) {
+      const err = new Error('An account with this email already exists')
+      err.response = { status: 400, data: { error: 'An account with this email already exists' } }
+      throw err
+    }
+    const id = Date.now()
+    const { name, ...profile } = data.profile
+    MockStore.saveStudents([...MockStore.getStudents(), { ...profile, id, userId: id, user: { id, name, email } }])
+    return { data: { id, name, email, role: 'STUDENT', token: `${SAMPLE_TOKEN}${id}`, isSample: true }, status: 201 }
+  }
+
   // 2. Student Endpoints
+  if (cleanUrl === '/api/students/me' && method === 'put') {
+    const students = MockStore.getStudents()
+    const student = students.find((s) => s.user?.email?.toLowerCase() === currentUser?.email?.toLowerCase())
+    if (!student) {
+      const err = new Error('Student profile not found')
+      err.response = { status: 404, data: { error: 'Student profile not found' } }
+      throw err
+    }
+    const { name, ...profile } = data
+    Object.assign(student, profile, { user: { ...student.user, name } })
+    MockStore.saveStudents(students)
+    return { data: student, status: 200 }
+  }
+
   if ((cleanUrl === '/api/students/me' || cleanUrl.startsWith('/api/students/me')) && method === 'get') {
     const students = MockStore.getStudents()
     const student = students.find(
@@ -424,49 +481,27 @@ function handleMockRequest(config) {
   return { data: [], status: 200 }
 }
 
-// Interceptor: Fallback to interactive MockStore only if real backend is unreachable
 axiosInstance.interceptors.response.use(
-  (response) => {
-    // A sample-data answer says nothing about whether the backend is back
-    if (!response.isMock) {
-      backendState.isAvailable = true
-      backendState.lastChecked = Date.now()
-    }
-    return response
-  },
+  (response) => response,
   (error) => {
-    // If token is expired / 401 Unauthorized on a protected endpoint, clear session and redirect
-    if (error.response && error.response.status === 401 && !error.config?.url?.includes('/api/auth/login')) {
+    if (error.isMock) return Promise.reject(error)
+
+    // The login expired or the account was removed
+    if (error.response?.status === 401 && !error.config?.url?.includes('/api/auth/login')) {
       localStorage.removeItem('user')
       localStorage.removeItem('token')
       localStorage.removeItem('role')
-      if (typeof window !== 'undefined' && !window.location.hash.includes('/login')) {
-        window.location.href = '#/'
-      }
+      if (!window.location.hash.includes('/login')) window.location.href = '#/'
       return Promise.reject(error)
     }
 
-    // If backend returned explicit HTTP 400, 401 (login), or 403 auth/business errors, propagate directly to UI
-    if (error.response && (error.response.status === 400 || error.response.status === 401 || error.response.status === 403)) {
-      return Promise.reject(error)
-    }
-
-    // Only fallback to interactive MockStore if backend is offline/network error/unreachable (e.g. GitHub Pages)
-    if (
-      !getActiveApiUrl() ||
-      error.code === 'ERR_NETWORK' ||
-      error.code === 'ECONNABORTED' ||
-      !error.response ||
-      [502, 503, 504].includes(error.response.status)
-    ) {
-      backendState.isAvailable = false
-      backendState.lastChecked = Date.now()
-      try {
-        const mockResponse = handleMockRequest(error.config)
-        return Promise.resolve(mockResponse)
-      } catch (mockErr) {
-        return Promise.reject(mockErr)
-      }
+    // No answer, or the host answered for a server that is down
+    if (!error.response || [502, 503, 504].includes(error.response.status)) {
+      const isRead = (error.config?.method || 'get') === 'get'
+      const message = isRead
+        ? 'The server is not responding. Please try again in a minute.'
+        : 'The server is taking too long to answer. Your change may still have been saved, so check before you try again.'
+      error.response = { ...error.response, status: 503, data: { error: message, message } }
     }
     return Promise.reject(error)
   }
