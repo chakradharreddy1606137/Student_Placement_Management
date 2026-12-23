@@ -4,8 +4,15 @@ const STORAGE_KEYS = {
   USERS: 'spm_auth_v2_users',
   STUDENTS: 'spm_auth_v2_students',
   COMPANIES: 'spm_auth_v2_companies',
-  JOBS: 'spm_clean_production_v1_jobs',
-  APPLICATIONS: 'spm_clean_production_v1_applications',
+  JOBS: 'spm_demo_v2_jobs',
+  APPLICATIONS: 'spm_demo_v2_applications',
+}
+
+// Keeps the sample jobs open no matter when the demo is viewed
+const daysFromNow = (days) => {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 // Only for the in-browser demo data; it is public and must never be used on a real backend
@@ -129,7 +136,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0-2 years',
-    deadline: '2026-09-30',
+    deadline: daysFromNow(20),
     createdAt: '2026-08-01T10:00:00',
   },
   {
@@ -143,7 +150,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0-2 years',
-    deadline: '2026-10-15',
+    deadline: daysFromNow(35),
     createdAt: '2026-08-02T11:00:00',
   },
   {
@@ -157,7 +164,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0-2 years',
-    deadline: '2026-10-20',
+    deadline: daysFromNow(40),
     createdAt: '2026-08-03T09:30:00',
   },
   {
@@ -171,7 +178,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0-2 years',
-    deadline: '2026-09-25',
+    deadline: daysFromNow(15),
     createdAt: '2026-08-05T14:00:00',
   },
   {
@@ -185,7 +192,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0-2 years',
-    deadline: '2026-10-31',
+    deadline: daysFromNow(51),
     createdAt: '2026-08-06T10:15:00',
   },
   {
@@ -199,7 +206,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0-2 years',
-    deadline: '2026-09-28',
+    deadline: daysFromNow(18),
     createdAt: '2026-08-07T12:00:00',
   },
   {
@@ -213,7 +220,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.50,
     experienceRequired: '0-2 years',
-    deadline: '2026-11-15',
+    deadline: daysFromNow(66),
     createdAt: '2026-08-08T16:30:00',
   },
   {
@@ -227,7 +234,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0-2 years',
-    deadline: '2026-10-10',
+    deadline: daysFromNow(30),
     createdAt: '2026-08-10T10:00:00',
   },
   {
@@ -241,7 +248,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0-2 years',
-    deadline: '2026-11-30',
+    deadline: daysFromNow(81),
     createdAt: '2026-08-11T15:00:00',
   },
   {
@@ -255,7 +262,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0',
-    deadline: '2026-10-05',
+    deadline: daysFromNow(25),
     createdAt: '2026-08-12T09:00:00',
   },
   {
@@ -269,7 +276,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 6.50,
     experienceRequired: '0',
-    deadline: '2026-10-12',
+    deadline: daysFromNow(32),
     createdAt: '2026-08-12T11:30:00',
   },
   {
@@ -283,7 +290,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 8.00,
     experienceRequired: '0',
-    deadline: '2026-11-05',
+    deadline: daysFromNow(56),
     createdAt: '2026-08-13T14:00:00',
   },
   {
@@ -297,7 +304,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.50,
     experienceRequired: '0',
-    deadline: '2026-10-25',
+    deadline: daysFromNow(45),
     createdAt: '2026-08-14T10:00:00',
   },
   {
@@ -311,7 +318,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 6.50,
     experienceRequired: '0',
-    deadline: '2026-10-18',
+    deadline: daysFromNow(38),
     createdAt: '2026-08-15T13:00:00',
   },
   {
@@ -325,7 +332,7 @@ const DEFAULT_JOBS = [
     jobType: 'FULL_TIME',
     minimumCgpa: 7.00,
     experienceRequired: '0',
-    deadline: '2026-11-20',
+    deadline: daysFromNow(71),
     createdAt: '2026-08-16T16:00:00',
   },
 ]

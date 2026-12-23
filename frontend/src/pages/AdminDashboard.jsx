@@ -1,60 +1,83 @@
-import { Link } from 'react-router-dom';
-import { logout } from '../utils/auth';
+import { Bars, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
+import { countByStage, formatPackage, isOpen, isPlaced, newestFirst } from '../utils/placement'
+import useDashboardData from '../utils/useDashboardData'
+
+const URLS = ['/api/students', '/api/companies', '/api/jobs', '/api/applications']
+const LINKS = [
+  { to: '/admin/dashboard', label: 'Dashboard' },
+  { to: '/admin/students', label: 'Students' },
+  { to: '/admin/companies', label: 'Companies' },
+  { to: '/admin/jobs', label: 'Jobs' },
+  { to: '/admin/applications', label: 'Applications' },
+]
+
+const percent = (value) => `${Math.round(value)}%`
 
 const AdminDashboard = () => {
+  const state = useDashboardData(URLS)
+  const [students, companies, jobs, applications] = state.data || [[], [], [], []]
+
+  const offers = applications.filter(isPlaced)
+  const placedIds = new Set(offers.map((a) => a.student?.id ?? a.studentId))
+  const placed = students.filter((s) => placedIds.has(s.id))
+  const packages = offers.map((a) => Number(a.job?.salary)).filter((salary) => salary > 0)
+  const average = packages.length ? packages.reduce((sum, p) => sum + p, 0) / packages.length : 0
+
+  const branches = [...new Set(students.map((s) => s.branch || 'Not given'))]
+    .map((branch) => {
+      const all = students.filter((s) => (s.branch || 'Not given') === branch)
+      const hired = all.filter((s) => placedIds.has(s.id)).length
+      return { label: branch, value: (hired / all.length) * 100, detail: `${branch}: ${hired} of ${all.length} students placed` }
+    })
+    .sort((a, b) => b.value - a.value)
+
+  const byCompany = companies
+    .map((company) => ({
+      label: company.companyName,
+      value: applications.filter((a) => a.job?.company?.id === company.id).length,
+    }))
+    .sort((a, b) => b.value - a.value)
+
   return (
-    <div className="page-container">
-      <div className="center-card" style={{ maxWidth: '720px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid #334155', paddingBottom: '16px' }}>
-          <div>
-            <h1 style={{ margin: 0 }}>🔑 Admin Dashboard</h1>
-            <p style={{ margin: '4px 0 0 0' }}>System administration and control</p>
-          </div>
-          <button 
-            onClick={logout} 
-            style={{ backgroundColor: '#ef4444', padding: '8px 16px', fontSize: '13px' }}
-          >
-            Logout
-          </button>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '16px', marginTop: '20px' }}>
-          <Link to="/admin/students" style={{ textDecoration: 'none' }}>
-            <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', padding: '20px 14px', textAlign: 'center', cursor: 'pointer' }}>
-              <div style={{ fontSize: '28px', marginBottom: '8px' }}>👨‍🎓</div>
-              <h3 style={{ margin: '0 0 4px 0', color: '#f8fafc', fontSize: '15px' }}>Students</h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>Manage records</p>
-            </div>
-          </Link>
-
-          <Link to="/admin/companies" style={{ textDecoration: 'none' }}>
-            <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', padding: '20px 14px', textAlign: 'center', cursor: 'pointer' }}>
-              <div style={{ fontSize: '28px', marginBottom: '8px' }}>🏢</div>
-              <h3 style={{ margin: '0 0 4px 0', color: '#f8fafc', fontSize: '15px' }}>Companies</h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>Manage partners</p>
-            </div>
-          </Link>
-
-          <Link to="/admin/jobs" style={{ textDecoration: 'none' }}>
-            <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', padding: '20px 14px', textAlign: 'center', cursor: 'pointer' }}>
-              <div style={{ fontSize: '28px', marginBottom: '8px' }}>💼</div>
-              <h3 style={{ margin: '0 0 4px 0', color: '#f8fafc', fontSize: '15px' }}>Jobs</h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>All postings</p>
-            </div>
-          </Link>
-
-          <Link to="/admin/applications" style={{ textDecoration: 'none' }}>
-            <div style={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '12px', padding: '20px 14px', textAlign: 'center', cursor: 'pointer' }}>
-              <div style={{ fontSize: '28px', marginBottom: '8px' }}>📋</div>
-              <h3 style={{ margin: '0 0 4px 0', color: '#f8fafc', fontSize: '15px' }}>Applications</h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>All submissions</p>
-            </div>
-          </Link>
-        </div>
+    <DashboardLayout
+      portal="Placement office"
+      title="Placement overview"
+      subtitle={`${companies.length} companies recruiting · ${jobs.filter(isOpen).length} of ${jobs.length} jobs open`}
+      links={LINKS}
+      state={state}
+    >
+      <Stats
+        items={[
+          { label: 'Students placed', value: students.length ? percent((placed.length / students.length) * 100) : '0%', hint: `${placed.length} of ${students.length} students` },
+          { label: 'Highest package', value: packages.length ? formatPackage(Math.max(...packages)) : 'None yet', hint: 'Among selected students' },
+          { label: 'Average package', value: packages.length ? formatPackage(average) : 'None yet', hint: `${offers.length} ${offers.length === 1 ? 'offer' : 'offers'}` },
+          { label: 'Applications', value: applications.length, hint: 'Across all companies' },
+        ]}
+      />
+      <div className="dash-grid">
+        <Panel title="Placement rate by branch" note="Share of each branch with an offer">
+          <Bars items={branches} max={100} format={percent} empty="No students registered yet." />
+        </Panel>
+        <Panel title="Applications by stage">
+          <Bars items={countByStage(applications)} />
+        </Panel>
+        <Panel title="Applications by company" note={byCompany.length > 6 ? 'Top 6 companies' : undefined}>
+          <Bars items={byCompany.slice(0, 6)} empty="No companies registered yet." />
+        </Panel>
+        <Panel title="Latest applications">
+          <Rows
+            empty="No applications yet."
+            items={newestFirst(applications).slice(0, 4).map((a) => ({
+              id: a.id,
+              title: a.student?.user?.name || 'Student',
+              meta: `${a.job?.title || 'Job'} · ${a.job?.company?.companyName || 'Company'}`,
+              side: <StageBadge application={a} />,
+            }))}
+          />
+        </Panel>
       </div>
-    </div>
-  );
-};
+    </DashboardLayout>
+  )
+}
 
-export default AdminDashboard;
-
+export default AdminDashboard
