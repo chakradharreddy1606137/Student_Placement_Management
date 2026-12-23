@@ -1,6 +1,8 @@
 import { NavLink } from 'react-router-dom'
 import { ControlHero } from './ControlScene'
 import { HallHero } from './HallScene'
+import students from '../assets/students.webp'
+import Inside3D from './Inside3D'
 import { HeroScene, SideTracks } from './StationScene'
 import { logout } from '../utils/auth'
 import { stageOf } from '../utils/placement'
@@ -12,8 +14,9 @@ const SCENES = { student: HeroScene, company: HallHero, admin: ControlHero }
 export function DashboardLayout({ role, title, subtitle, action, state, overview, children }) {
   const { name, links } = PORTALS[role]
   const Scene = SCENES[role]
+  const photo = role === 'student' && overview
   return (
-    <div className={`dash is-${role}${overview ? ' is-overview' : ''}`}>
+    <div className={`dash is-${role}${overview ? ' is-overview' : ''}${photo ? ' has-photo' : ''}`}>
       <header className="dash-bar">
         <span className="dash-brand">
           Platform {PORTALS[role].platform} <span>{name}</span>
@@ -35,7 +38,11 @@ export function DashboardLayout({ role, title, subtitle, action, state, overview
 
       <main>
         <div className="dash-scene">
-          <Scene />
+          {photo ? (
+            <img className="dash-photo" src={students} width="852" height="626" alt="Five students in black suits talk and smile with their papers in hand" />
+          ) : (
+            <Inside3D kind={role} title={125} flat={<Scene />} />
+          )}
           <div className="dash-hero">
             <div>
               <h1>{title}</h1>
