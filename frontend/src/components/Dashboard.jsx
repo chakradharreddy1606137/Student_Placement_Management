@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { logout } from '../utils/auth'
 import { stageOf } from '../utils/placement'
 
@@ -16,6 +16,9 @@ export function DashboardLayout({ portal, title, subtitle, links, action, state,
             </NavLink>
           ))}
         </nav>
+        <Link className="dash-security" to="/account/security">
+          Security
+        </Link>
         <button className="dash-logout" onClick={logout}>
           Log out
         </button>

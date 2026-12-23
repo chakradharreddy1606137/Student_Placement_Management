@@ -10,6 +10,7 @@ import com.example.placement.repository.ApplicationRepository;
 import com.example.placement.repository.StudentRepository;
 import com.example.placement.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,34 +47,45 @@ public class StudentAccountService {
         this.jwtService = jwtService;
     }
 
-    /** Creates the login and the profile together. The role is always STUDENT. */
+    /** A checked sign-up. The password is already hashed. */
+    public record NewStudent(String email, String passwordHash, StudentProfileRequest profile) {
+    }
+
     @Transactional
     public LoginResponse register(RegisterRequest request) {
+        return create(prepare(request));
+    }
+
+    /** Checks everything about a sign-up without saving it. */
+    public NewStudent prepare(RegisterRequest request) {
         String email = required(request.email(), "Email", 150).toLowerCase(Locale.ROOT);
         if (!UserService.EMAIL_PATTERN.matcher(email).matches()) {
             throw new IllegalArgumentException("Enter a valid email address");
         }
-        String password = request.password() == null ? "" : request.password();
-        // BCrypt only reads the first 72 bytes
-        if (password.isBlank() || password.length() < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("Password must be 8 to 72 characters long");
-        }
-        if (!password.equals(password.trim())) {
-            throw new IllegalArgumentException("Password cannot start or end with a space");
-        }
+        String password = checkPassword(request.password());
+        Student draft = new Student();
+        draft.setUser(new User());
+        applyProfile(draft, request.profile());
         String passwordHash = passwordEncoder.encode(password); // slow, so done before the first query
         if (PasswordAutoEncoderRunner.isBuiltIn(email) || userRepository.findByEmail(email).isPresent()) {
             throw new IllegalArgumentException("An account with this email already exists");
         }
 
+        return new NewStudent(email, passwordHash, request.profile());
+    }
+
+    /** Creates the login and the profile together. The role is always STUDENT. */
+    @Transactional
+    public LoginResponse create(NewStudent account) {
+        String email = account.email();
         User user = new User();
         user.setEmail(email);
-        user.setPassword(passwordHash);
+        user.setPassword(account.passwordHash());
         user.setRole("STUDENT");
 
         Student student = new Student();
         student.setUser(user);
-        applyProfile(student, request.profile());
+        applyProfile(student, account.profile());
 
         try {
             user = userRepository.save(user);
@@ -87,11 +99,27 @@ public class StudentAccountService {
         return new LoginResponse("Account created", user.getRole(), email, user.getId(), token);
     }
 
+    public static String checkPassword(String password) {
+        // BCrypt only reads the first 72 bytes
+        if (password == null || password.isBlank() || password.length() < 8
+                || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("Password must be 8 to 72 characters long");
+        }
+        if (!password.equals(password.trim())) {
+            throw new IllegalArgumentException("Password cannot start or end with a space");
+        }
+        return password;
+    }
+
+    /** Refuses the edit if the profile changed since {@code expectedVersion} was loaded (null skips this check). */
     @Transactional
-    public Student updateProfile(String email, StudentProfileRequest profile) {
+    public Student updateProfile(String email, StudentProfileRequest profile, String expectedVersion) {
         studentRepository.lockByUserEmail(email); // an application must not slip in between the checks
         Student student = studentRepository.findByUserEmail(email)
                 .orElseThrow(() -> new NoSuchElementException("Student profile not found"));
+        if (expectedVersion != null && !expectedVersion.equals(student.getProfileVersion())) {
+            throw new OptimisticLockingFailureException("The profile was changed on another device");
+        }
         BigDecimal previous = student.getCgpa();
 
         applyProfile(student, profile);

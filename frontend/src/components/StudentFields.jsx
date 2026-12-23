@@ -10,6 +10,30 @@ export function Field({ label, hint, ...input }) {
   )
 }
 
+/** Input for a code from an email or an authenticator app. */
+export function CodeField({ value, onChange, label = '6-digit code', ...input }) {
+  return (
+    <Field
+      label={label}
+      required
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      maxLength={12}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      {...input}
+    />
+  )
+}
+
+export function FormError({ children }) {
+  return children ? (
+    <p className="form-error" role="alert">
+      {children}
+    </p>
+  ) : null
+}
+
 /** Profile inputs shared by sign-up and profile editing. */
 export default function StudentFields({ values, onChange, cgpaLocked }) {
   const bind = (name) => ({ name, value: values[name], onChange: (e) => onChange(name, e.target.value) })

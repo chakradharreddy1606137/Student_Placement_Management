@@ -167,6 +167,12 @@ function handleMockRequest(config) {
     }
   }
 
+  if (['/api/auth/forgot-password', '/api/auth/reset-password', '/api/auth/register/confirm'].includes(cleanUrl) || cleanUrl.endsWith('/two-step')) {
+    const err = new Error('Not available offline')
+    err.response = { status: 503, data: { error: 'This needs the real server, which is not responding. Please try again in a minute.' } }
+    throw err
+  }
+
   if (cleanUrl === '/api/auth/register' && method === 'post') {
     const email = data.email.trim().toLowerCase()
     if (MockStore.getUsers().some((u) => u.email.toLowerCase() === email)) {

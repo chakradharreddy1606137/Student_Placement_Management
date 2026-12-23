@@ -3,6 +3,7 @@ package com.example.placement;
 import com.example.placement.config.JwtAuthenticationFilter;
 import com.example.placement.model.Application;
 import com.example.placement.model.User;
+import com.example.placement.repository.AccountSecurityRepository;
 import com.example.placement.repository.ApplicationRepository;
 import com.example.placement.repository.UserRepository;
 import com.example.placement.service.ApplicationService;
@@ -60,6 +61,15 @@ public class ClashTest {
         assertFalse(isLoggedIn(user("a@uni.com", "COMPANY")));
     }
 
+    @Test
+    @DisplayName("A password change ends older logins")
+    void passwordChangeEndsOlderLogins() throws Exception {
+        validFrom = System.currentTimeMillis() / 1000 + 5;
+        assertFalse(isLoggedIn(user("a@uni.com", "STUDENT")));
+    }
+
+    private long validFrom = 0;
+
     private boolean isLoggedIn(User stored) throws Exception {
         SecurityContextHolder.clearContext();
         JwtService jwt = new JwtService();
@@ -67,7 +77,8 @@ public class ClashTest {
         jwt.init();
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/jobs");
         request.addHeader("Authorization", "Bearer " + jwt.generateToken(7L, "a@uni.com", "STUDENT"));
-        new JwtAuthenticationFilter(jwt, repo(UserRepository.class, (proxy, method, args) -> Optional.ofNullable(stored)))
+        new JwtAuthenticationFilter(jwt, repo(UserRepository.class, (proxy, method, args) -> Optional.ofNullable(stored)),
+                repo(AccountSecurityRepository.class, (proxy, method, args) -> Optional.of(validFrom)))
                 .doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
         return SecurityContextHolder.getContext().getAuthentication() != null;
     }

@@ -2,6 +2,7 @@ package com.example.placement.model;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import jakarta.persistence.Column;
@@ -55,6 +56,12 @@ public class Student {
         inverseJoinColumns = @JoinColumn(name = "skill_id")
     )
     private Set<Skill> skills = new HashSet<>();
+
+    /** Changes whenever the profile does, so an edit made on an outdated screen can be refused. */
+    public String getProfileVersion() {
+        return Integer.toHexString(Objects.hash(user == null ? null : user.getName(), college, degree, branch,
+                graduationYear, cgpa == null ? null : cgpa.stripTrailingZeros(), phone, resumeUrl));
+    }
 
     public Student() {
     }

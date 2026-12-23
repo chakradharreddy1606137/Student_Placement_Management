@@ -3,38 +3,58 @@ package com.example.placement.controller;
 import com.example.placement.dto.LoginRequest;
 import com.example.placement.dto.LoginResponse;
 import com.example.placement.dto.RegisterRequest;
-import com.example.placement.service.AuthService;
-import com.example.placement.service.StudentAccountService;
-
+import com.example.placement.service.AccountService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5174"})
 public class AuthController {
 
-    private final AuthService authService;
-    private final StudentAccountService studentAccountService;
+    public record CodeRequest(String requestId, String code, String newPassword) {
+    }
 
-    public AuthController(AuthService authService, StudentAccountService studentAccountService) {
-        this.authService = authService;
-        this.studentAccountService = studentAccountService;
+    public record EmailRequest(String email) {
+    }
+
+    private final AccountService accountService;
+
+    public AuthController(AccountService accountService) {
+        this.accountService = accountService;
     }
 
     /** Students sign up themselves; company and admin accounts are created by an admin. */
     @PostMapping("/register")
-    public ResponseEntity<LoginResponse> register(@RequestBody RegisterRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(studentAccountService.register(request));
+    public ResponseEntity<Object> register(@RequestBody RegisterRequest request, HttpServletRequest http) {
+        Object result = accountService.register(request, http.getRemoteAddr());
+        return ResponseEntity.status(result instanceof LoginResponse ? HttpStatus.CREATED : HttpStatus.ACCEPTED).body(result);
+    }
+
+    @PostMapping("/register/confirm")
+    public ResponseEntity<LoginResponse> confirmSignUp(@RequestBody CodeRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(accountService.confirmSignUp(request.requestId(), request.code()));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(
-            @RequestBody LoginRequest request) {
+    public Object login(@RequestBody LoginRequest request, HttpServletRequest http) {
+        return accountService.login(request, http.getRemoteAddr());
+    }
 
-        LoginResponse response = authService.login(request);
+    @PostMapping("/forgot-password")
+    public Map<String, String> forgotPassword(@RequestBody EmailRequest request) {
+        return accountService.forgotPassword(request.email());
+    }
 
-        return ResponseEntity.ok(response);
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@RequestBody CodeRequest request) {
+        accountService.resetPassword(request.requestId(), request.code(), request.newPassword());
+        return ResponseEntity.noContent().build();
     }
 }
