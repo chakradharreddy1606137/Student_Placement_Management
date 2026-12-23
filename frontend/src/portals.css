@@ -863,8 +863,6 @@
 .is-admin .ticket-number { background: #050d0a; color: #3ddc84; }
 .station-login .ticket button:not(.ticket-link) { background: var(--ink); color: #ffffff; }
 .station-login .ticket label { color: var(--ink); }
-.counter:nth-child(2) .counter-number { background: #7a1f2b; color: #ffe9b0; }
-.counter:nth-child(3) .counter-number { background: #0c211b; color: #3ddc84; }
 
 .scene-pulse { animation: pulse 16s linear infinite; }
 
@@ -918,17 +916,18 @@
 }
 
 /* The opening page in 3D */
-.is-3d .station-plain,
-.is-3d .station-plain:hover { background: #111d3d; }
-
 .station-hero.is-3d {
-  min-height: min(88vh, 860px);
-  background: linear-gradient(#0b1533, #1c2f5c);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 368px;
+  align-items: start;
+  min-height: clamp(640px, 88vh, 860px);
+  background: #0b1533;
 }
 
 .station-3d {
   position: absolute;
-  inset: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   opacity: 0;
@@ -937,15 +936,66 @@
 
 .station-3d.is-ready { opacity: 1; }
 
-.is-3d .station-intro { padding: 56px 24px 24px; pointer-events: none; }
-.is-3d .station-intro > * { max-width: 560px; }
-.is-3d .station-intro :is(a, button) { pointer-events: auto; }
-.is-3d .station-intro h1 { font-size: clamp(40px, 5.4vw, 72px); text-shadow: 0 2px 24px rgb(5 10 28 / 70%); }
+.is-3d .station-intro {
+  margin: 0;
+  padding: 32px 24px 24px max(24px, calc((100vw - 1500px) / 2));
+  pointer-events: none;
+}
+
+.is-3d .station-intro h1 { max-width: 640px; font-size: clamp(38px, 4vw, 60px); text-shadow: 0 2px 24px rgb(5 10 28 / 70%); }
 .is-3d .station-intro p { text-shadow: 0 1px 12px rgb(5 10 28 / 90%); }
 
+.station:has(.is-3d) .station-bar { padding-right: 24px; padding-left: max(24px, calc((100vw - 1500px) / 2)); }
+
+/* The login on the opening page */
+.login-box { z-index: 1; width: auto; margin: 16px 24px 16px 0; }
+.login-box .ticket-body { gap: 8px; padding: 12px 18px; }
+.login-box .ticket-body label { font-size: 14px; }
+.login-box .ticket-body input { padding: 9px 12px; }
+.login-box .ticket-steps li { padding: 10px 18px; }
+.login-box .ticket-stub { gap: 6px; padding: 12px 18px 14px; font-size: 15px; }
+.ticket.login-box form > button[type='submit'] { padding: 11px; background: var(--ink); color: #ffffff; }
+
+.login-roles { display: grid; grid-template-columns: 1fr 1fr; }
+
+.ticket .login-roles button,
+.ticket .login-roles button:hover {
+  padding: 12px;
+  border-radius: 0;
+  background: #e6dcc0;
+  color: var(--ink);
+  transform: none;
+}
+
+.ticket .login-roles button[aria-pressed='true'] { background: var(--sign); font-weight: 700; }
+
+.train-note {
+  position: absolute;
+  bottom: 10px;
+  left: 16px;
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 13px;
+  text-shadow: 0 1px 6px rgb(5 10 28 / 90%);
+  pointer-events: none;
+}
+
+@media (max-width: 1400px) {
+  .station-hero.is-3d { grid-template-columns: minmax(0, 1fr) 328px; }
+  .login-box { margin: 12px 12px 12px 0; }
+}
+
 @media (max-width: 1100px) {
-  .station-hero.is-3d { min-height: 0; }
-  .is-3d .station-intro { padding: 28px 16px 440px; }
+  .station-hero.is-3d { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 440px; }
+  .is-3d .station-intro { padding: 24px 16px 16px; }
+  .station:has(.is-3d) .station-bar { padding-right: 16px; padding-left: 16px; }
+  .train-note { max-width: calc(100% - 210px); }
+  .login-box { width: calc(100% - 32px); max-width: 420px; margin: 0 16px; }
+
+  .station-3d {
+    height: min(100%, 790px);
+    mask-image: linear-gradient(transparent, #000 90px);
+  }
 }
 
 .speech {
@@ -982,8 +1032,8 @@
 .motion-switch,
 .motion-switch:hover {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  right: 12px;
+  bottom: 12px;
   z-index: 1;
   padding: 9px 14px;
   border: 1px solid #64748b;
@@ -1000,15 +1050,6 @@
   border: solid currentColor;
   border-width: 0 3px;
   content: '';
-}
-
-@media (min-width: 1101px) and (max-width: 1500px) {
-  .is-3d .station-intro p { max-width: min(38vw, 480px); }
-  .speech { max-width: 200px; }
-}
-
-@media (max-width: 1100px) {
-  .motion-switch, .motion-switch:hover { top: auto; right: 12px; bottom: 12px; }
 }
 
 .motion-switch.is-paused,

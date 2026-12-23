@@ -1,13 +1,16 @@
 import * as THREE from 'three'
+import { makeRecruiter } from './recruiter'
 
-const HALF_WIDTH = 1.25
-const HALF_HEIGHT = 1.42
-const CENTRE = 1.32
-const COACH = 7.4
-const COACHES = 6
-const NOSE = 3.4
+const HALF_WIDTH = 1.35
+const HALF_HEIGHT = 2
+const CENTRE = 1.85
+export const COACH = 3.8
+const NOSE = 4.2
+// The side of a coach is a flat wall; roof and floor curve away above and below it
+const WALL = { from: 0.504, half: 1.55, z: 1.29 }
+const WINDOW = { x: -2.5, width: 2.3, bottom: 1.62, top: 3.02 }
 
-const soft = (v) => Math.sign(v) * Math.sqrt(Math.abs(v))
+const soft = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.35)
 
 /** A point on the skin of the train. `t` runs from the cab (0) to the tip of the nose (1), `a` around the body. */
 function skinPoint(t, a, puff, out) {
@@ -39,34 +42,62 @@ function skin([t0, t1], [a0, a1], puff = 1, rows = 40, columns = 72) {
   return g
 }
 
-function coachBody() {
-  const shape = new THREE.Shape()
-  for (let i = 0; i <= 80; i++) {
-    const a = (i / 80) * Math.PI * 2
-    const x = soft(Math.cos(a)) * HALF_WIDTH
-    const y = soft(Math.sin(a)) * HALF_HEIGHT
-    if (i) shape.lineTo(x, y)
-    else shape.moveTo(x, y)
+/** Everything of a coach but the wall beside the platform. */
+function shell() {
+  const positions = []
+  const index = []
+  const steps = 64
+  for (let i = 0; i <= steps; i++) {
+    const a = WALL.from + ((Math.PI * 2 - WALL.from * 2) * i) / steps
+    for (const x of [0, -COACH + 0.1]) positions.push(x, CENTRE + soft(Math.sin(a)) * HALF_HEIGHT, soft(Math.cos(a)) * HALF_WIDTH)
+    const k = i * 2
+    if (i < steps) index.push(k, k + 1, k + 2, k + 1, k + 3, k + 2)
   }
-  const g = new THREE.ExtrudeGeometry(shape, { depth: COACH - 0.16, bevelEnabled: false, curveSegments: 4 })
-  g.rotateY(-Math.PI / 2)
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
   return g
 }
 
-function roundedPanel(width, height, radius) {
-  const s = new THREE.Shape()
-  const [w, h] = [width / 2, height / 2]
-  s.moveTo(-w + radius, -h)
-  s.lineTo(w - radius, -h).quadraticCurveTo(w, -h, w, -h + radius)
-  s.lineTo(w, h - radius).quadraticCurveTo(w, h, w - radius, h)
-  s.lineTo(-w + radius, h).quadraticCurveTo(-w, h, -w, h - radius)
-  s.lineTo(-w, -h + radius).quadraticCurveTo(-w, -h, -w + radius, -h)
-  return new THREE.ShapeGeometry(s, 6)
+function rounded(path, width, height, radius, x = 0, y = 0) {
+  const [l, r, b, t] = [x - width / 2, x + width / 2, y - height / 2, y + height / 2]
+  path.moveTo(l + radius, b)
+  path.lineTo(r - radius, b).quadraticCurveTo(r, b, r, b + radius)
+  path.lineTo(r, t - radius).quadraticCurveTo(r, t, r - radius, t)
+  path.lineTo(l + radius, t).quadraticCurveTo(l, t, l, t - radius)
+  path.lineTo(l, b + radius).quadraticCurveTo(l, b, l + radius, b)
+  return path
 }
+const panel = (width, height, radius) => new THREE.ShapeGeometry(rounded(new THREE.Shape(), width, height, radius), 8)
 
-/** The night express. Its nose points along +x and `coaches` name the companies on board. */
-export function makeTrain(companies, label) {
-  const names = companies.map((name) => label(name, { width: 620, height: 88 }))
+/** One company in every coach, first coach first. */
+export const CREW = [
+  { name: 'Google', people: [
+    { suit: '#475569', skin: '#c98a5e', hair: '#1d1412', style: 'ponytail', holds: 'laptop' },
+    { suit: '#1f6f5c', tie: '#facc15', skin: '#dba67c', hair: '#3a2017', style: 'combed', glasses: true },
+  ] },
+  { name: 'Amazon', people: [
+    { suit: '#1f2937', tie: '#f59e0b', skin: '#8d5a3a', hair: '#15100f', style: 'combed' },
+    { suit: '#374151', skin: '#dba67c', hair: '#2a1810', style: 'ponytail', holds: 'folder' },
+  ] },
+  { name: 'KPMG', people: [
+    { suit: '#1e3a8a', tie: '#e2e8f0', skin: '#dba67c', hair: '#1d1412', style: 'combed', glasses: true },
+    { suit: '#1e3a8a', tie: '#b91c1c', skin: '#a86a43', hair: '#15100f', style: 'combed' },
+  ] },
+  { name: 'Microsoft', people: [
+    { suit: '#64748b', skin: '#a86a43', hair: '#15100f', style: 'ponytail', waves: true },
+    { suit: '#52525b', tie: '#0ea5e9', skin: '#c98a5e', hair: '#3a2017', style: 'combed' },
+  ] },
+  // The free seat is for the visitor
+  { name: 'OpenAI', people: [
+    { suit: '#111827', tie: '#10b981', skin: '#c98a5e', hair: '#1d1412', style: 'combed', waves: true },
+    { suit: '#334155', skin: '#a86a43', hair: '#15100f', style: 'ponytail' },
+  ], free: true },
+]
+
+/** The night express. Its nose points along +x; recruiters look out of every coach. */
+export function makeTrain(label) {
   const train = new THREE.Group()
   const add = (geometry, material, x = 0, y = 0, z = 0) => {
     const m = new THREE.Mesh(geometry, material)
@@ -78,73 +109,99 @@ export function makeTrain(companies, label) {
   const yellow = new THREE.MeshPhysicalMaterial({ color: '#ffcc1a', roughness: 0.35, clearcoat: 0.8, side: THREE.DoubleSide })
   const dark = new THREE.MeshStandardMaterial({ color: '#0a0f1d', roughness: 0.6 })
   const glass = new THREE.MeshPhysicalMaterial({ color: '#050b18', roughness: 0.05, metalness: 0.4, clearcoat: 1, side: THREE.DoubleSide })
+  const pane = new THREE.MeshBasicMaterial({ color: '#dbeafe', transparent: true, opacity: 0.1, depthWrite: false })
   const glow = new THREE.MeshBasicMaterial({ color: '#ffdf94' })
   const lamp = new THREE.MeshBasicMaterial({ color: '#fffbe8', toneMapped: false })
 
   add(skin([0, 1], [0, Math.PI * 2]), paint).castShadow = true
   add(skin([0.2, 0.62], [Math.PI * 0.2, Math.PI * 0.8], 1.012), glass)
   // One yellow line runs from the tip along every coach
-  for (const [a, b] of [[-0.2455, -0.145], [Math.PI + 0.145, Math.PI + 0.2455]]) add(skin([0, 0.97], [a, b], 1.01, 40, 8), yellow)
-  const p = new THREE.Vector3()
-  for (const a of [-0.02, Math.PI + 0.02]) {
-    skinPoint(0.86, a, 1, p)
-    add(new THREE.SphereGeometry(0.12, 20, 14), lamp, p.x, p.y, p.z)
-  }
+  for (const [a, b] of [[-0.133, -0.063], [Math.PI + 0.063, Math.PI + 0.133]]) add(skin([0, 0.97], [a, b], 1.01, 40, 8), yellow)
+  const lamps = [-0.01, Math.PI + 0.01].map((a) => {
+    const p = skinPoint(0.86, a, 1, new THREE.Vector3())
+    add(new THREE.SphereGeometry(0.15, 20, 14), lamp, p.x, p.y, p.z)
+    return p
+  })
 
-  const body = coachBody()
-  const windowShape = roundedPanel(0.92, 0.78, 0.16)
-  const doorway = roundedPanel(0.86, 1.95, 0.08)
-  const leaf = roundedPanel(0.43, 1.95, 0.05)
-  const leafGlass = roundedPanel(0.24, 0.8, 0.06)
+  const body = shell()
+  const windowHeight = WINDOW.top - WINDOW.bottom
+  const windowMiddle = (WINDOW.top + WINDOW.bottom) / 2
+  const long = COACH - 0.1
+  const wallShape = new THREE.Shape([[-long, CENTRE - WALL.half], [0, CENTRE - WALL.half], [0, CENTRE + WALL.half], [-long, CENTRE + WALL.half]].map(([x, y]) => new THREE.Vector2(x, y)))
+  wallShape.holes.push(rounded(new THREE.Path(), WINDOW.width, windowHeight, 0.2, WINDOW.x, windowMiddle))
+  const wall = new THREE.ShapeGeometry(wallShape, 8)
+  const frameShape = rounded(new THREE.Shape(), WINDOW.width + 0.14, windowHeight + 0.14, 0.25)
+  frameShape.holes.push(rounded(new THREE.Path(), WINDOW.width, windowHeight, 0.2))
+  const frame = new THREE.ExtrudeGeometry(frameShape, { depth: 0.05, bevelEnabled: false, curveSegments: 8 })
+  const frameMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.5, roughness: 0.35 })
+  const windowPane = panel(WINDOW.width, windowHeight, 0.2)
+  const roomBox = new THREE.BoxGeometry(COACH - 0.3, 2.1, 1.75)
+  const roomMat = new THREE.MeshBasicMaterial({ color: '#f6dca6', side: THREE.BackSide })
+  const seat = new THREE.BoxGeometry(2.9, 0.75, 0.16)
+  const seatMat = new THREE.MeshStandardMaterial({ color: '#b4532a', roughness: 0.8 })
+  const strip = new THREE.BoxGeometry(2.4, 0.05, 0.3)
+  const doorway = panel(0.8, 2.5, 0.08)
+  const leaf = panel(0.4, 2.5, 0.05)
+  const leafGlass = panel(0.22, 1.1, 0.06)
   const inside = new THREE.MeshBasicMaterial({ color: '#ffe9b8' })
-  const person = new THREE.MeshBasicMaterial({ color: '#8a6430' })
-  const face = new THREE.CircleGeometry(0.13, 20)
-  const shoulders = new THREE.CircleGeometry(0.24, 24, 0, Math.PI)
+  const board = new THREE.BoxGeometry(2.5, 0.46, 0.12)
   const wheel = new THREE.CylinderGeometry(0.36, 0.36, 0.18, 24)
   wheel.rotateX(Math.PI / 2)
-  const stripe = new THREE.PlaneGeometry(COACH - 0.16, 0.16)
-  const side = HALF_WIDTH + 0.012
+  const stripe = new THREE.PlaneGeometry(long, 0.226)
   const wheels = []
   const leaves = []
-  const plates = []
+  const crew = []
 
-  Array.from({ length: COACHES }, (_, i) => {
+  CREW.forEach(({ name, people, free }, i) => {
     const end = -i * COACH
-    const middle = end - COACH / 2
-    add(body, paint, end - 0.0, CENTRE, 0).castShadow = true
-    add(new THREE.BoxGeometry(COACH - 1, 0.35, 1.7), dark, middle, -0.12, 0)
-    add(stripe, yellow, middle + 0.08, CENTRE - 0.62, side)
-    for (let w = 0; w < 4; w++) {
-      const x = end - 2 - w * 1.13
-      add(windowShape, glow, x, CENTRE + 0.32, side)
-      if ((i * 3 + w * 5) % 4 < 2) {
-        add(face, person, x + 0.12, CENTRE + 0.3, side + 0.004)
-        add(shoulders, person, x + 0.12, CENTRE - 0.06, side + 0.004)
-      }
+    const middle = end + WINDOW.x
+    add(body, paint, end).castShadow = true
+    add(wall, paint, end, 0, WALL.z)
+    add(new THREE.BoxGeometry(0.1, 3, 2.3), dark, end - COACH + 0.05, CENTRE, 0)
+    add(new THREE.BoxGeometry(COACH - 1, 0.35, 1.7), dark, end - COACH / 2, -0.05, 0)
+    add(stripe, yellow, end - long / 2, 0.977, WALL.z + 0.008)
+
+    add(roomBox, roomMat, end - COACH / 2, 2.22, WALL.z - 0.9)
+    add(seat, seatMat, middle, 1.75, WALL.z - 1.3)
+    add(strip, lamp, middle, 3.2, WALL.z - 0.8)
+    add(windowPane, pane, middle, windowMiddle, WALL.z + 0.01)
+    add(frame, frameMat, middle, windowMiddle, WALL.z)
+    // Far coaches are seen from the side, so their people stand further back along the window
+    const shift = -0.06 - i * 0.13
+    people.forEach((look, k) => {
+      const person = makeRecruiter(look)
+      person.root.position.set(middle + shift + (k ? 0.47 : -0.47), 1.1, WALL.z - 0.42)
+      person.root.scale.setScalar(0.85)
+      person.root.rotation.y = 0.35 + i * 0.1
+      train.add(person.root)
+      crew.push(person)
+    })
+    if (free) add(new THREE.PlaneGeometry(2.3, 0.4), new THREE.MeshBasicMaterial({ map: label('1 seat free', { width: 1000, height: 174, color: '#111827', background: '#ffcc1a', size: 0.84 }) }), middle, 1.33, WALL.z + 0.02)
+
+    const door = end - 0.62
+    add(doorway, inside, door, 1.75, WALL.z + 0.004)
+    for (const s of [-1, 1]) {
+      const x = door + s * 0.2
+      leaves.push({ parts: [add(leaf, yellow, x, 1.75, WALL.z + 0.014), add(leafGlass, glow, x, 2.2, WALL.z + 0.02)], x, s })
     }
-    for (const x of [end - 0.95, end - COACH + 0.95]) {
-      add(doorway, inside, x, CENTRE - 0.2, side + 0.002)
-      for (const s of [-1, 1]) {
-        const panel = add(leaf, yellow, x + s * 0.215, CENTRE - 0.2, side + 0.012)
-        const pane = add(leafGlass, glow, x + s * 0.215, CENTRE + 0.25, side + 0.016)
-        leaves.push({ panel, pane, x: x + s * 0.215, s })
-      }
-    }
-    const plate = add(new THREE.PlaneGeometry(3.1, 0.44), new THREE.MeshBasicMaterial({ map: names[i % names.length], transparent: true }), middle, CENTRE - 0.24, side + 0.006)
-    plate.renderOrder = 1
-    plates.push(plate)
-    for (const x of [end - 1.2, end - 2.2, end - COACH + 1.2, end - COACH + 2.2]) wheels.push(add(wheel, dark, x, -0.12, 0.85))
+    // A white board above the window, like the destination sign of a real train
+    const sign = new THREE.MeshBasicMaterial({ map: label(name, { width: 1000, height: 184, color: '#0b1533', background: '#ffffff', size: 0.86 }) })
+    add(board, [frameMat, frameMat, frameMat, frameMat, sign, frameMat], middle, 3.36, WALL.z + 0.07)
+    for (const x of [end - 0.8, end - COACH + 0.8]) wheels.push(add(wheel, dark, x, -0.08, 0.95))
   })
 
   return {
     train,
     wheels,
+    lamps,
     openDoors(amount) {
-      for (const { panel, pane, x, s } of leaves) panel.position.x = pane.position.x = x + s * 0.4 * amount
+      for (const { parts, x, s } of leaves) for (const m of parts) m.position.x = x + s * 0.36 * amount
     },
-    /** Every train that pulls in brings other companies. */
-    bring(trip) {
-      plates.forEach((p, i) => { p.material.map = names[(trip * COACHES + i) % names.length] })
+    /** The recruiters look at the visitor. */
+    update(time, delta, focus) {
+      for (const person of crew) person.update(time, delta, focus)
     },
+    /** The coach at a point of the train, or -1 for the nose. */
+    coachAt: (point) => (point.x > 0 ? -1 : Math.min(CREW.length - 1, Math.floor(-point.x / COACH))),
   }
 }
