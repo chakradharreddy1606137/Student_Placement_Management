@@ -920,7 +920,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 368px;
   align-items: start;
-  min-height: clamp(640px, 88vh, 860px);
+  min-height: clamp(640px, calc(100vh - 100px), 1000px);
   background: #0b1533;
 }
 
@@ -969,6 +969,18 @@
 
 .ticket .login-roles button[aria-pressed='true'] { background: var(--sign); font-weight: 700; }
 
+.station-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding: 12px 24px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.station-foot a { color: #ffffff; font-weight: 600; }
+
 .train-note {
   position: absolute;
   bottom: 10px;
@@ -999,6 +1011,7 @@
 }
 
 .speech {
+  text-align: center;
   text-wrap: balance;
   position: absolute;
   top: 0;

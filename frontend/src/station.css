@@ -55,13 +55,6 @@
   position: relative;
 }
 
-.station-main {
-  position: relative;
-  max-width: 1144px;
-  margin: 0 auto;
-  padding: 32px 24px 64px;
-}
-
 /* Page titles stand in the night sky above the train */
 .station-hero,
 .dash-scene {
@@ -132,13 +125,6 @@
   line-height: 1.5;
 }
 
-.station-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 32px;
-  align-items: start;
-}
-
 /* Skill buttons */
 .skill-picker {
   min-width: 0;
@@ -147,13 +133,11 @@
   border: 0;
 }
 
-.station-controls .skill-picker,
 .try-skills .skill-picker {
   margin: 0;
 }
 
-.skill-picker legend,
-.cgpa-slider > span {
+.skill-picker legend {
   padding: 0;
   color: #f8fafc;
   font-size: 15px;
@@ -197,28 +181,6 @@
 .skill-chip:disabled {
   opacity: 1;
   cursor: default;
-}
-
-.cgpa-slider {
-  display: block;
-}
-
-.cgpa-slider > span {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.cgpa-slider output {
-  font: 700 28px/1 var(--sign-font);
-  font-variant-numeric: tabular-nums;
-}
-
-.cgpa-slider input {
-  width: 100%;
-  height: 32px;
-  padding: 0;
-  accent-color: var(--sign);
 }
 
 /* Next stop: a yellow station sign */
@@ -396,10 +358,6 @@
 
 .board-more:hover {
   background: #141821;
-}
-
-.station-small {
-  margin: 12px 0 0;
 }
 
 /* Platforms */
@@ -589,20 +547,8 @@
 }
 
 @media (max-width: 860px) {
-  .station-main {
-    padding: 28px 16px 48px;
-  }
-
   .station-bar {
     padding: 10px 16px;
-  }
-
-  .station-controls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .station-controls {
-    gap: 20px;
   }
 
   .next-stop {
