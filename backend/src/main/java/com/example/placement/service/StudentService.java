@@ -65,6 +65,7 @@ public class StudentService {
 
     @Transactional
     public void deleteStudent(Long id) {
+        studentRepository.lockById(id);
         studentRepository.findById(id).ifPresent(student -> {
             var apps = applicationRepository.findByStudentId(id);
             if (!apps.isEmpty()) {

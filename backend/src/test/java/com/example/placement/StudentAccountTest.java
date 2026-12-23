@@ -1,0 +1,148 @@
+package com.example.placement;
+
+import com.example.placement.dto.LoginResponse;
+import com.example.placement.dto.RegisterRequest;
+import com.example.placement.dto.StudentProfileRequest;
+import com.example.placement.model.Application;
+import com.example.placement.model.Student;
+import com.example.placement.model.User;
+import com.example.placement.repository.ApplicationRepository;
+import com.example.placement.repository.StudentRepository;
+import com.example.placement.repository.UserRepository;
+import com.example.placement.service.JwtService;
+import com.example.placement.service.StudentAccountService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class StudentAccountTest {
+
+    private static final String EMAIL = "new.student@uni.com";
+
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
+    private final Map<String, User> users = new HashMap<>();
+    private final Map<String, Student> students = new HashMap<>();
+    private final List<Application> applications = new ArrayList<>();
+    private StudentAccountService service;
+
+    @BeforeEach
+    void setUp() {
+        JwtService jwt = new JwtService();
+        ReflectionTestUtils.setField(jwt, "expirationTime", 60_000L);
+        jwt.init();
+
+        service = new StudentAccountService(
+                repo(UserRepository.class, (proxy, method, args) -> switch (method.getName()) {
+                    case "findByEmail" -> Optional.ofNullable(users.get((String) args[0]));
+                    case "save" -> {
+                        User user = (User) args[0];
+                        if (user.getId() == null) user.setId(100L + users.size());
+                        users.put(user.getEmail(), user);
+                        yield user;
+                    }
+                    default -> throw new UnsupportedOperationException(method.getName());
+                }),
+                repo(StudentRepository.class, (proxy, method, args) -> switch (method.getName()) {
+                    case "lockByUserEmail" -> null;
+                    case "findByUserEmail" -> Optional.ofNullable(students.get((String) args[0]));
+                    case "save" -> {
+                        Student student = (Student) args[0];
+                        students.put(student.getUser().getEmail(), student);
+                        yield student;
+                    }
+                    default -> throw new UnsupportedOperationException(method.getName());
+                }),
+                repo(ApplicationRepository.class, (proxy, method, args) -> applications),
+                encoder, jwt);
+    }
+
+    @Test
+    @DisplayName("Sign-up creates a student login and profile and signs the student in")
+    void registerCreatesStudent() {
+        LoginResponse response = service.register(new RegisterRequest(" New.Student@Uni.com ", "good-password", profile("8.25")));
+
+        assertEquals("STUDENT", response.getRole());
+        assertNotNull(response.getToken());
+        assertTrue(encoder.matches("good-password", users.get(EMAIL).getPassword()));
+        assertEquals("Asha", students.get(EMAIL).getUser().getName());
+        assertEquals("9876543210", students.get(EMAIL).getPhone());
+    }
+
+    @Test
+    @DisplayName("Sign-up rejects duplicate, built-in and invalid accounts without saving anything")
+    void registerRejectsBadAccounts() {
+        rejects("already exists", "chakri@gmail.com", "good-password", profile("8"));
+        rejects("valid email", "not-an-email", "good-password", profile("8"));
+        rejects("8 to 72", EMAIL, "short", profile("8"));
+        rejects("space", EMAIL, " good-password", profile("8"));
+        rejects("Profile details", EMAIL, "good-password", null);
+        assertTrue(users.isEmpty());
+
+        service.register(new RegisterRequest(EMAIL, "good-password", profile("8")));
+        rejects("already exists", EMAIL.toUpperCase(), "good-password", profile("8"));
+    }
+
+    @Test
+    @DisplayName("Profile details are validated")
+    void profileValidation() {
+        rejects("CGPA must be", EMAIL, "good-password", profile("10.01"));
+        rejects("CGPA must be", EMAIL, "good-password", profile("-1"));
+        rejects("2 decimal", EMAIL, "good-password", profile("8.123"));
+        rejects("http", EMAIL, "good-password", profile("Asha", 2027, "9876543210", "javascript:alert(1)"));
+        rejects("phone", EMAIL, "good-password", profile("Asha", 2027, "12ab", null));
+        rejects("Graduation year", EMAIL, "good-password", profile("Asha", 1890, null, null));
+        rejects("Name is required", EMAIL, "good-password", profile("  ", 2027, null, null));
+        assertTrue(users.isEmpty());
+    }
+
+    @Test
+    @DisplayName("CGPA can be corrected until the first application, other details always")
+    void cgpaLocksAfterApplying() {
+        service.register(new RegisterRequest(EMAIL, "good-password", profile("7.5")));
+        service.updateProfile(EMAIL, profile("7.8"));
+        assertEquals(new BigDecimal("7.8"), students.get(EMAIL).getCgpa());
+
+        applications.add(new Application());
+        assertThrows(IllegalArgumentException.class, () -> service.updateProfile(EMAIL, profile("9.9")));
+
+        students.get(EMAIL).setCgpa(new BigDecimal("7.80")); // the transaction rolls back in the real app
+        service.updateProfile(EMAIL, profile("Asha R", 2028, null, "https://example.com/cv.pdf", "7.8"));
+        assertEquals("Asha R", students.get(EMAIL).getUser().getName());
+        assertNull(students.get(EMAIL).getPhone());
+    }
+
+    private void rejects(String message, String email, String password, StudentProfileRequest profile) {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> service.register(new RegisterRequest(email, password, profile)));
+        assertTrue(ex.getMessage().contains(message), ex.getMessage());
+    }
+
+    private static StudentProfileRequest profile(String cgpa) {
+        return profile("Asha", 2027, "98765 43210", "https://example.com/cv.pdf", cgpa);
+    }
+
+    private static StudentProfileRequest profile(String name, int year, String phone, String resume) {
+        return profile(name, year, phone, resume, "8");
+    }
+
+    private static StudentProfileRequest profile(String name, int year, String phone, String resume, String cgpa) {
+        return new StudentProfileRequest(name, "Sample Institute of Technology", "B.Tech", "CSE", year, new BigDecimal(cgpa), phone, resume);
+    }
+
+    private static <T> T repo(Class<T> type, InvocationHandler handler) {
+        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler));
+    }
+}

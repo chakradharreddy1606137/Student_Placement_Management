@@ -169,7 +169,7 @@ public class AdminAuthorizationTest {
                 return Optional.ofNullable(appStore.get(id));
             }
             @Override
-            public Application updateApplicationStatus(Long id, String status, String companyEmail) {
+            public Application updateApplicationStatus(Long id, String status, String companyEmail, String expectedStatus) {
                 Application app = appStore.get(id);
                 if (app == null) throw new NoSuchElementException("Application not found");
                 app.setStatus(status);
