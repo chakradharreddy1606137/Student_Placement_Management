@@ -55,7 +55,9 @@ const CompanyProfile = () => {
         location: editData.location,
         website: editData.website,
       };
-      const response = await axiosInstance.put('/api/companies/me', payload);
+      const response = await axiosInstance.put('/api/companies/me', payload, {
+        params: { version: company?.profileVersion },
+      });
       setCompany(response.data);
       setIsEditing(false);
       setSaveSuccess('Company profile updated successfully!');

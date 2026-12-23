@@ -145,6 +145,14 @@ Authentication is handled via **JWT (JSON Web Tokens)**, with every API endpoint
 | `STUDENT` | Diya | `diya@example.com` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
 
 > 🛡️ **Passwords are not stored in this repository.** The backend reads them from `ADMIN_PASSWORD` (admin accounts) and `DEMO_PASSWORD` (company and student accounts). Accounts stay locked until these are set.
+
+### Account protection
+
+- Sign-up needs a code sent by email (when an email server is set up). Codes work for 10 minutes, once, with 5 tries.
+- 5 wrong passwords from one device, or 30 for one account, mean a 15-minute wait. These counts are kept in memory.
+- **Security** page (all roles): change password, and optional 2-step verification with an authenticator app and 8 recovery codes.
+- Changing or resetting a password logs out all other devices.
+- An admin can turn off 2-step verification for a student who lost their phone (Manage Students).
 >
 > The [Live Demo](https://chakradharreddy1606137.github.io/Student_Placement_Management/) falls back to sample data in your browser when the backend is offline. In that mode every account uses the password `demo-only`.
 
@@ -193,7 +201,10 @@ Student 1──* Skill
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | POST | `/api/auth/login` | Login and receive JWT |
-| POST | `/api/auth/register` | Student sign-up (creates login and profile) |
+| POST | `/api/auth/register` | Student sign-up; emails a code when an email server is set up |
+| POST | `/api/auth/register/confirm` | Finish sign-up with the emailed code |
+| POST | `/api/auth/forgot-password` | Email a password reset code |
+| POST | `/api/auth/reset-password` | Choose a new password with the code |
 
 ### Students
 | Method | Endpoint | Access | Description |
@@ -624,6 +635,7 @@ VITE_API_URL=https://your-backend.railway.app npm run build
 - [ ] Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` environment variables
 - [ ] Set `JWT_SECRET` to a strong random 256-bit key
 - [ ] Set `ADMIN_PASSWORD` and `DEMO_PASSWORD` to private values
+- [ ] Set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM`. **Without them new accounts are not verified by email and forgotten passwords cannot be reset**
 - [ ] Set `CORS_ORIGINS` to your production frontend URL
 - [ ] Set `SHOW_SQL=false` for production
 - [ ] Set `VITE_API_URL` to your production backend URL before building frontend

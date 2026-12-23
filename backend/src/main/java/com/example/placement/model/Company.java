@@ -1,5 +1,7 @@
 package com.example.placement.model;
 
+import java.util.Objects;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,6 +34,11 @@ public class Company {
 
     @Column
     private String location;
+
+    /** Changes whenever the profile does, so an edit made on an outdated screen can be refused. */
+    public String getProfileVersion() {
+        return Integer.toHexString(Objects.hash(companyName, description, website, location));
+    }
 
     public Company() {
     }

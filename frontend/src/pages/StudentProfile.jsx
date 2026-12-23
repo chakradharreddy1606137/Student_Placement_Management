@@ -29,7 +29,9 @@ const StudentProfile = () => {
     setError('')
     setSaving(true)
     try {
-      const response = await axiosInstance.put('/api/students/me', toProfileRequest(values))
+      const response = await axiosInstance.put('/api/students/me', toProfileRequest(values), {
+        params: { version: student.profileVersion },
+      })
       setSaved(response.data)
       setValues(null)
       setMessage('Profile saved.')

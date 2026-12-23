@@ -566,3 +566,37 @@ a:hover {
     display: none;
   }
 }
+
+.form-stack {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.form-stack .form-actions,
+.form-stack .form-error,
+.form-stack .form-success {
+  margin-top: 0;
+}
+
+.dash-security {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.qr-code {
+  display: block;
+  max-width: 100%;
+  margin: 16px 0;
+  border-radius: 8px;
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: ui-monospace, Consolas, monospace;
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { CodeField } from '../components/StudentFields'
 import axiosInstance from '../utils/axiosInstance'
 
 function Login({ role }) {
@@ -7,6 +8,8 @@ function Login({ role }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [needsCode, setNeedsCode] = useState(false)
+  const [code, setCode] = useState('')
   const navigate = useNavigate()
 
   const handleLogin = async (e) => {
@@ -33,7 +36,13 @@ function Login({ role }) {
         email: trimmedEmail,
         password: trimmedPassword,
         requestedRole: role,
+        code: needsCode ? code : undefined,
       })
+
+      if (response.data.twoStepRequired) {
+        setNeedsCode(true)
+        return
+      }
 
       const user = response.data
 
@@ -65,8 +74,9 @@ function Login({ role }) {
         navigate('/')
       }
     } catch (err) {
-      if (err.response && err.response.data && err.response.data.message) {
-        setError(err.response.data.message)
+      const message = err.response?.data?.message || err.response?.data?.error
+      if (message) {
+        setError(message)
       } else {
         setError('Invalid email or password. Access is restricted to authorized accounts only.')
       }
@@ -146,7 +156,7 @@ function Login({ role }) {
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); setNeedsCode(false) }}
               placeholder="e.g. user@example.com"
               required
               style={{
@@ -178,7 +188,7 @@ function Login({ role }) {
             <input
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); setNeedsCode(false) }}
               placeholder="Enter your password"
               required
               style={{
@@ -194,6 +204,18 @@ function Login({ role }) {
               }}
             />
           </div>
+
+          {needsCode && (
+            <div style={{ marginBottom: '24px' }}>
+              <CodeField
+                label="Code from your authenticator app, or a recovery code"
+                inputMode="text"
+                value={code}
+                onChange={setCode}
+                autoFocus
+              />
+            </div>
+          )}
 
           <button
             type="submit"
@@ -215,6 +237,10 @@ function Login({ role }) {
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
+
+        <p style={{ textAlign: 'center', margin: '20px 0 0' }}>
+          <Link to="/forgot-password">Forgot your password?</Link>
+        </p>
 
         {role === 'Student' && (
           <p style={{ textAlign: 'center', margin: '20px 0 0' }}>

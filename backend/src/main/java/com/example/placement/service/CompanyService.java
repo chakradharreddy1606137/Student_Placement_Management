@@ -33,9 +33,14 @@ public class CompanyService {
     }
 
     /** Updates only the editable profile fields; the id and the linked user never change. */
-    public Company updateProfile(String email, Company details) {
+    @Transactional
+    public Company updateProfile(String email, Company details, String expectedVersion) {
+        companyRepository.lockByUserEmail(email);
         Company existing = companyRepository.findByUserEmail(email)
                 .orElseThrow(() -> new NoSuchElementException("Company profile not found"));
+        if (expectedVersion != null && !expectedVersion.equals(existing.getProfileVersion())) {
+            throw new org.springframework.dao.OptimisticLockingFailureException("The profile was changed on another device");
+        }
         existing.setCompanyName(details.getCompanyName());
         existing.setDescription(details.getDescription());
         existing.setLocation(details.getLocation());
