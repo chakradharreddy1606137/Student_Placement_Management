@@ -70,61 +70,82 @@ function eye(head, side, skin, iris) {
   return { look, lid }
 }
 
+const cap = (head, hair) => {
+  mesh(head, new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), hair, [0, 0.05, -0.035], [0.43, 0.42, 0.41]).rotation.x = -0.44
+}
+/** Hair combed from the parting to one side. */
+const sweep = (head, hair, [x, y, z], [w, h, d], lean) => {
+  mesh(head, ball, hair, [x, y, z], [w, h, d]).rotation.z = lean
+}
+
 const hairStyles = {
-  long(head, hair) {
-    mesh(head, new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), hair, [0, 0.05, -0.035], [0.435, 0.43, 0.42]).rotation.x = -0.42
-    mesh(head, ball, hair, [0, -0.2, -0.24], [0.4, 0.55, 0.2])
+  bun(head, hair) {
+    cap(head, hair)
     for (const s of [-1, 1]) {
-      mesh(head, ball, hair, [s * 0.37, -0.16, -0.03], [0.09, 0.42, 0.13])
-      mesh(head, ball, hair, [s * 0.17, 0.33, 0.21], [0.23, 0.09, 0.13]).rotation.z = s * -0.5
+      sweep(head, hair, [s * 0.19, 0.31, 0.17], [0.24, 0.085, 0.17], s * -0.52)
+      sweep(head, hair, [s * 0.375, 0.08, 0.02], [0.05, 0.17, 0.12], 0)
     }
+    mesh(head, ball, hair, [0, 0.5, -0.17], [0.17, 0.15, 0.17])
+    mesh(head, new THREE.TorusGeometry(0.115, 0.025, 10, 28), mat('#ffcc1a'), [0, 0.42, -0.14]).rotation.x = Math.PI / 2 - 0.3
   },
-  short(head, hair) {
-    mesh(head, new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.5), hair, [0, 0.05, -0.04], [0.43, 0.42, 0.41]).rotation.x = -0.48
-    const tufts = [[-0.24, 0.35, 0.16, 0.5], [-0.1, 0.42, 0.2, 0.25], [0.06, 0.43, 0.2, -0.1], [0.21, 0.37, 0.17, -0.5]]
-    tufts.forEach(([x, y, z, r]) => { mesh(head, ball, hair, [x, y, z], [0.14, 0.11, 0.16]).rotation.z = r })
-    for (const s of [-1, 1]) mesh(head, ball, hair, [s * 0.375, 0.08, 0.02], [0.05, 0.14, 0.1])
+  combed(head, hair) {
+    cap(head, hair)
+    sweep(head, hair, [0.09, 0.365, 0.15], [0.31, 0.1, 0.2], -0.2)
+    sweep(head, hair, [-0.28, 0.29, 0.13], [0.13, 0.08, 0.18], 0.75)
+    for (const s of [-1, 1]) sweep(head, hair, [s * 0.38, 0.07, 0.01], [0.04, 0.15, 0.1], 0)
   },
-  ponytail(head, hair, accent) {
-    mesh(head, new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), hair, [0, 0.05, -0.035], [0.43, 0.42, 0.41]).rotation.x = -0.42
-    mesh(head, ball, hair, [0.1, 0.35, 0.19], [0.28, 0.09, 0.14]).rotation.z = -0.3
-    mesh(head, ball, hair, [-0.24, 0.29, 0.2], [0.13, 0.08, 0.1]).rotation.z = 0.8
-    mesh(head, new THREE.TorusGeometry(0.09, 0.035, 10, 20), mat(accent), [0.05, 0.34, -0.36])
-    mesh(head, ball, hair, [0.1, 0.1, -0.52], [0.15, 0.36, 0.14]).rotation.x = 0.25
+  ponytail(head, hair) {
+    cap(head, hair)
+    sweep(head, hair, [-0.08, 0.345, 0.17], [0.3, 0.085, 0.17], 0.22)
+    sweep(head, hair, [0.27, 0.28, 0.15], [0.13, 0.075, 0.16], -0.75)
+    mesh(head, new THREE.TorusGeometry(0.075, 0.028, 10, 20), mat('#e2475b'), [0.36, -0.14, -0.2]).rotation.x = Math.PI / 2
+    mesh(head, ball, hair, [0.36, -0.42, -0.14], [0.1, 0.32, 0.11])
+    mesh(head, ball, hair, [0.24, 0.02, -0.28], [0.2, 0.2, 0.14])
   },
 }
 
-/** A small toy-like student. `pose` is 'ticket', 'wave' or 'phone'. */
-export function makeStudent({ skin, hair, iris, shirt, trousers, bag, style, pose, glasses, ticket }) {
+/** A small toy-like student in interview clothes. `pose` is 'ticket', 'wave' or 'folder'. */
+export function makeStudent({ skin, hair, iris, style, pose, glasses, tie, ticket, resume }) {
   const root = new THREE.Group()
   const body = group(root, 0, 0, 0)
   const skinMat = mat(skin, 0.5, { sheen: 0.6, sheenColor: '#ff9d7a' })
   const hairMat = mat(hair, 0.35, { clearcoat: 0.4, clearcoatRoughness: 0.35 })
-  const shirtMat = mat(shirt, 0.85)
-  const legMat = mat(trousers, 0.9)
-  const white = mat('#f8fafc', 0.5)
+  const shirtMat = mat('#ffffff', 0.8)
+  const legMat = mat('#15171d', 0.85)
+  const leather = mat('#0d0e12', 0.25, { clearcoat: 0.8 })
 
   for (const s of [-1, 1]) {
     mesh(body, new THREE.CapsuleGeometry(0.095, 0.4, 8, 20), legMat, [s * 0.13, 0.37, 0])
-    mesh(body, ball, white, [s * 0.135, 0.075, 0.05], [0.115, 0.08, 0.18])
-    mesh(body, ball, mat(bag, 0.5), [s * 0.135, 0.12, 0.03], [0.1, 0.07, 0.13])
+    mesh(body, ball, leather, [s * 0.135, 0.085, 0.05], [0.11, 0.085, 0.18])
   }
   mesh(body, new THREE.CapsuleGeometry(0.235, 0.32, 10, 28), shirtMat, [0, 0.86, 0], [1, 1, 0.82])
   mesh(body, new THREE.CylinderGeometry(0.235, 0.245, 0.2, 28), shirtMat, [0, 0.66, 0], [1, 1, 0.82])
-  mesh(body, new THREE.TorusGeometry(0.13, 0.045, 10, 28), shirtMat, [0, 1.17, 0.01]).rotation.x = Math.PI / 2
   mesh(body, new THREE.CylinderGeometry(0.085, 0.1, 0.16, 18), skinMat, [0, 1.2, 0])
-  // College bag with straps
-  mesh(body, new THREE.CapsuleGeometry(0.22, 0.24, 8, 20), mat(bag, 0.8), [0, 0.88, -0.27], [1, 1, 0.6])
+  mesh(body, new THREE.CylinderGeometry(0.248, 0.25, 0.055, 32), leather, [0, 0.575, 0], [1, 1, 0.83])
+  mesh(body, new THREE.BoxGeometry(0.07, 0.05, 0.02), mat('#e0b04a', 0.3), [0, 0.575, 0.207])
+  mesh(body, ball, legMat, [0, 0.51, 0], [0.252, 0.12, 0.212])
+  // Collar, button line and the tie
   for (const s of [-1, 1]) {
-    const strap = mesh(body, new THREE.TorusGeometry(0.21, 0.026, 8, 24, Math.PI), mat(bag, 0.8), [s * 0.14, 0.93, 0], [1, 1, 1])
-    strap.rotation.set(0, -Math.PI / 2, 0)
+    const flap = mesh(body, new THREE.BoxGeometry(0.13, 0.075, 0.025), shirtMat, [s * 0.07, 1.115, 0.135])
+    flap.rotation.set(-0.55, s * 0.35, s * 0.5)
+  }
+  const seam = mat('#cbd5e1', 0.9)
+  mesh(body, new THREE.BoxGeometry(0.012, 0.42, 0.01), seam, [0.03, 0.8, 0.193]).castShadow = false
+  for (const y of [0.68, 0.8, 0.92]) mesh(body, ball, seam, [0, y, 0.196], [0.013, 0.013, 0.008])
+  if (tie) {
+    const silk = mat(tie, 0.4)
+    mesh(body, ball, silk, [0, 1.075, 0.172], [0.035, 0.03, 0.025])
+    const blade = mesh(body, new THREE.ConeGeometry(0.062, 0.36, 4), silk, [0, 0.87, 0.2], [1, 1, 0.3])
+    blade.rotation.set(0.03, 0, 0)
+    mesh(body, new THREE.ConeGeometry(0.0625, 0.06, 4), silk, [0, 0.66, 0.206], [1, 1, 0.3]).rotation.z = Math.PI
   }
 
   const arm = (s) => {
     const shoulder = group(body, s * 0.25, 1.06, 0)
     mesh(shoulder, new THREE.CapsuleGeometry(0.075, 0.2, 8, 16), shirtMat, [0, -0.13, 0])
     const elbow = group(shoulder, 0, -0.27, 0)
-    mesh(elbow, new THREE.CapsuleGeometry(0.058, 0.2, 8, 16), skinMat, [0, -0.11, 0])
+    mesh(elbow, new THREE.CapsuleGeometry(0.066, 0.17, 8, 16), shirtMat, [0, -0.1, 0])
+    mesh(elbow, new THREE.CylinderGeometry(0.074, 0.074, 0.05, 20), shirtMat, [0, -0.205, 0])
     const hand = group(elbow, 0, -0.27, 0)
     mesh(hand, ball, skinMat, [0, 0, 0], [0.078, 0.085, 0.062])
     return { shoulder, elbow, hand }
@@ -162,7 +183,7 @@ export function makeStudent({ skin, hair, iris, shirt, trousers, bag, style, pos
     for (const s of [-1, 1]) mesh(head, new THREE.TorusGeometry(0.135, 0.013, 10, 40), frame, [s * 0.158, 0, 0.392])
     mesh(head, new THREE.BoxGeometry(0.05, 0.014, 0.014), frame, [0, 0.02, 0.395])
   }
-  hairStyles[style](head, hairMat, bag)
+  hairStyles[style](head, hairMat)
 
   if (pose === 'ticket') {
     right.shoulder.rotation.set(-0.95, 0, 0.3)
@@ -171,14 +192,18 @@ export function makeStudent({ skin, hair, iris, shirt, trousers, bag, style, pos
     t.rotation.set(2.3, 0, 0)
     t.userData.isTicket = true
   }
-  if (pose === 'phone') {
+  if (pose === 'folder') {
     left.shoulder.rotation.set(-0.7, 0, -0.1)
     left.elbow.rotation.x = -1.3
-    mesh(left.hand, new THREE.BoxGeometry(0.13, 0.24, 0.02), mat('#0f172a', 0.2), [0, -0.1, 0.05])
+    const cover = mat('#1e3a8a', 0.6)
+    mesh(left.hand, new THREE.BoxGeometry(0.32, 0.4, 0.03), [cover, cover, cover, cover, resume, cover], [0.05, -0.13, 0.07]).rotation.x = 2
   }
 
-  // The hand that is free: tickets and phones stay where they are
+  // The hand that is free: tickets and folders stay where they are
   const [raised, raisedSide] = pose === 'ticket' ? [left, -1] : [right, 1]
+  let paper = null
+  root.traverse((o) => { if (o.userData.isTicket) paper = o })
+  let flip = 0
   const target = new THREE.Vector3()
   const seed = Math.random() * 5
   let cheer = 0
@@ -186,10 +211,18 @@ export function makeStudent({ skin, hair, iris, shirt, trousers, bag, style, pos
   return {
     root,
     cheer: () => { cheer = 1 },
+    flipTicket: () => { flip = 1 },
+    /** Where a speech bubble belongs. */
+    crown: (out) => out.set(0, style === 'bun' ? 2.34 : 2.2, 0).add(root.position),
     /** Breathes, blinks, and turns head and eyes to the point the visitor looks at. */
     update(time, delta, focus) {
       const t = time + seed
       cheer = Math.max(0, cheer - delta / 1.6)
+      if (paper) {
+        flip = Math.max(0, flip - delta / 0.8)
+        paper.rotation.set(2.3, 0, 0)
+        paper.rotateY(flip * flip * Math.PI * 4)
+      }
       const hop = Math.abs(Math.sin(cheer * Math.PI * 3)) * cheer
       body.position.y = hop * 0.28
       body.scale.y = 1 + Math.sin(t * 1.9) * 0.008 - hop * 0.02

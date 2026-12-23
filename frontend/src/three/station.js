@@ -1,11 +1,23 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { makeConfetti, makeLuggage } from './luggage'
 import { makeStudent } from './student'
 import { makeTrain } from './train'
 
 const FONT = "'Barlow Condensed', 'Arial Narrow', sans-serif"
 const ARRIVE = 5
+const LEAVE = 24
+const GONE = 30
+const ROUND = 31
 const TRAIN_X = 1.1
+const smooth = (v) => THREE.MathUtils.smoothstep(v, 0, 1)
+
+/** Where the train is `t` seconds into its visit, and how far its doors are open. */
+function timetable(t) {
+  if (t < ARRIVE) return { x: TRAIN_X - 46 * (1 - t / ARRIVE) ** 3, doors: 0 }
+  if (t < LEAVE) return { x: TRAIN_X, doors: smooth((t - ARRIVE - 0.4) / 1.2) * smooth((LEAVE - 0.6 - t) / 1.2) }
+  return { x: TRAIN_X + 70 * ((t - LEAVE) / (GONE - LEAVE)) ** 2.4, doors: 0 }
+}
 
 function label(text, { width = 512, height = 128, color = '#ffffff', background, size = 0.78 } = {}) {
   const canvas = document.createElement('canvas')
@@ -218,14 +230,15 @@ function makeClock(scene) {
   }
 }
 
+// Dressed for the interview: white shirt, black trousers, neatly combed hair
 const STUDENTS = [
-  { at: [5.35, 0, 2.6], turn: 0.72, skin: '#c98a5e', hair: '#1d1412', iris: '#6b3f1d', shirt: '#ffcc1a', trousers: '#27355a', bag: '#e2475b', style: 'long', pose: 'ticket' },
-  { at: [6.65, 0, 1.75], turn: 0.42, skin: '#a86a43', hair: '#15100f', iris: '#4a2a14', shirt: '#2fa57a', trousers: '#374151', bag: '#f59e0b', style: 'short', pose: 'wave', glasses: true },
-  { at: [3.75, 0, 3.0], turn: 0.85, skin: '#dba67c', hair: '#3a2017', iris: '#3f6b3a', shirt: '#7c6cf0', trousers: '#1f2937', bag: '#22b8cf', style: 'ponytail', pose: 'phone' },
+  { at: [5.35, 0, 2.6], turn: 0.72, skin: '#c98a5e', hair: '#1d1412', iris: '#6b3f1d', style: 'bun', pose: 'ticket' },
+  { at: [6.65, 0, 1.75], turn: 0.42, skin: '#a86a43', hair: '#15100f', iris: '#4a2a14', style: 'combed', pose: 'wave', glasses: true, tie: '#1e3a8a' },
+  { at: [3.75, 0, 3.0], turn: 0.85, skin: '#dba67c', hair: '#3a2017', iris: '#3f6b3a', style: 'ponytail', pose: 'folder' },
 ]
 
 /** Builds the station inside `canvas`. Throws when the browser cannot draw in 3D. */
-export function startStation(canvas, { coaches, still }) {
+export function startStation(canvas, { companies, skills, bubble, playing, onSkill, onStudent }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
   renderer.toneMapping = THREE.NeutralToneMapping
@@ -255,7 +268,7 @@ export function startStation(canvas, { coaches, still }) {
   makeSurroundings(scene)
   const tick = makeClock(scene)
   const ticket = makeTicket()
-  const { train, wheels } = makeTrain(coaches, label)
+  const { train, wheels, openDoors, bring } = makeTrain(companies, label)
   train.position.set(TRAIN_X, 0, -2)
   scene.add(train)
   const beam = halo('rgba(255,244,205,0.9)')
@@ -266,13 +279,23 @@ export function startStation(canvas, { coaches, still }) {
     train.add(s)
   }
 
+  const resume = new THREE.MeshStandardMaterial({ map: label('RESUME', { width: 300, height: 380, background: '#1e3a8a', size: 0.2 }), roughness: 0.6 })
   const students = STUDENTS.map(({ at, turn, ...look }) => {
-    const student = makeStudent({ ...look, ticket: ticket.material })
+    const student = makeStudent({ ...look, ticket: ticket.material, resume })
     student.root.position.set(...at)
     student.root.rotation.y = turn
     scene.add(student.root)
     return student
   })
+
+  const luggage = makeLuggage(skills, label)
+  const confetti = makeConfetti()
+  scene.add(luggage.root, confetti.mesh)
+
+  // A shooting star crosses the sky now and then
+  const star = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.07), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, fog: false, depthWrite: false }))
+  star.rotation.z = 0.42
+  scene.add(star)
 
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 140)
   const pointer = { x: 0, y: 0 }
@@ -286,27 +309,81 @@ export function startStation(canvas, { coaches, still }) {
     if (!w || !h) return
     renderer.setSize(w, h, false)
     camera.aspect = w / h
-    // A phone looks straight at the students; a wide screen leaves the left side to the headline
-    if (camera.aspect < 1) {
+    // A phone or tablet looks straight at the students; a wide screen leaves the left side to the headline
+    const wide = camera.aspect >= 1.55
+    if (!wide) {
       camera.fov = 40
       base.set(12.4, 3, 13)
-      aim.set(4.7, 3.7, 1.6)
+      aim.set(4.7, 3.1, 1.6)
     } else {
       camera.fov = 34
       base.set(9.9, 2.5, 9.7)
       aim.set(2.6, 2.5, 0)
     }
     camera.updateProjectionMatrix()
+
+    // The bags stand in front: left of the students on a wide screen, below them on a smaller one
+    const forward = aim.clone().sub(base).setY(0).normalize()
+    const right = new THREE.Vector3(-forward.z, 0, forward.x)
+    const depth = wide ? 9.2 : 10.3
+    const edge = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect * depth
+    const size = Math.min(1, edge * (wide ? 0.215 : 0.54))
+    const center = base.clone().setY(0).addScaledVector(forward, depth).addScaledVector(right, wide ? -edge * 0.59 : 0)
+    luggage.arrange(center, Math.atan2(-forward.x, -forward.z), size)
   }
-  const watcher = new ResizeObserver(() => { resize(); if (still) draw(0) })
+  const watcher = new ResizeObserver(() => { resize(); if (!playing) draw(0) })
 
   const onPointer = (e) => {
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1
     pointer.y = (e.clientY / window.innerHeight) * 2 - 1
   }
 
+  // Which suitcase or student is under the pointer
+  const ray = new THREE.Raycaster()
+  const spot = new THREE.Vector2()
+  let hovered = null
+  const pick = (e) => {
+    const box = canvas.getBoundingClientRect()
+    spot.set(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2)
+    ray.setFromCamera(spot, camera)
+    const [bag] = ray.intersectObject(luggage.root)
+    if (bag) return { skill: bag.object.userData.skill }
+    const student = students.findIndex((s) => ray.intersectObject(s.root).length > 0)
+    return student < 0 ? {} : { student }
+  }
+  const onHover = (e) => {
+    if (e.pointerType === 'touch') return
+    const { skill, student } = pick(e)
+    hovered = skill ?? null
+    canvas.style.cursor = skill !== undefined || student !== undefined ? 'pointer' : ''
+  }
+  const onLeave = () => { hovered = null }
+  const onClick = (e) => {
+    const { skill, student } = pick(e)
+    if (skill !== undefined) onSkill(skill)
+    else if (student !== undefined) {
+      if (playing) students[student].cheer()
+      onStudent(student)
+    }
+  }
+  canvas.addEventListener('pointermove', onHover)
+  canvas.addEventListener('pointerleave', onLeave)
+  canvas.addEventListener('click', onClick)
+
+  let speaker = 0
+  const crown = new THREE.Vector3()
+  const placeBubble = () => {
+    const { clientWidth: w, clientHeight: h } = canvas
+    students[speaker].crown(crown).project(camera)
+    const half = bubble.offsetWidth / 2 + 12
+    const x = THREE.MathUtils.clamp(((crown.x + 1) / 2) * w, half, w - half)
+    bubble.style.transform = `translate(${x}px, ${((1 - crown.y) / 2) * h}px) translate(-50%, -100%)`
+  }
+
   const clock = new THREE.Timer()
-  let elapsed = still ? ARRIVE : 0
+  let elapsed = playing ? 0 : ARRIVE + 4
+  let started = playing
+  let trip = 0
   let frame = 0
   let visible = true
 
@@ -315,19 +392,28 @@ export function startStation(canvas, { coaches, still }) {
     const ease = Math.min(1, delta * 3)
     eased.x += (pointer.x - eased.x) * ease
     eased.y += (pointer.y - eased.y) * ease
-    camera.position.set(base.x + eased.x * 0.7, base.y - eased.y * 0.35, base.z - eased.x * 0.7)
+    camera.position.set(base.x + eased.x * 1.1, base.y - eased.y * 0.45, base.z - eased.x * 1.1)
     camera.lookAt(aim)
 
-    const left = Math.max(0, 1 - elapsed / ARRIVE)
-    const x = TRAIN_X - 46 * left * left * left
+    const visit = elapsed % ROUND
+    if (Math.floor(elapsed / ROUND) !== trip) bring(++trip)
+    const { x, doors } = timetable(visit)
+    openDoors(doors)
     for (const w of wheels) w.rotation.z = -x / 0.36
     train.position.x = x
-    train.position.y = left > 0 ? Math.sin(elapsed * 22) * 0.012 * left : 0
+    train.position.y = x === TRAIN_X ? 0 : Math.sin(elapsed * 22) * 0.008
 
     // Look at the visitor, shifted by where the pointer is
     focus.set(pointer.x * 3.4, -pointer.y * 2.2, 0).applyQuaternion(camera.quaternion).add(camera.position)
     students.forEach((s) => s.update(elapsed, delta || 1, focus))
+    luggage.update(elapsed, delta, hovered)
+    confetti.update(delta)
+    const fall = (elapsed % 9) / 1.1
+    star.visible = fall < 1 && playing
+    star.position.set(-10 - fall * 26, 27 - fall * 10, -44)
+    star.material.opacity = Math.sin(Math.min(1, fall) * Math.PI)
     tick()
+    placeBubble()
     renderer.render(scene, camera)
   }
 
@@ -338,7 +424,7 @@ export function startStation(canvas, { coaches, still }) {
   }
   const run = () => {
     cancelAnimationFrame(frame)
-    if (!still && visible && !document.hidden) {
+    if (playing && visible && !document.hidden) {
       clock.reset()
       frame = requestAnimationFrame(loop)
     }
@@ -349,19 +435,44 @@ export function startStation(canvas, { coaches, still }) {
   watcher.observe(canvas)
   screen.observe(canvas)
   document.addEventListener('visibilitychange', run)
-  if (still) draw(0)
-  else window.addEventListener('pointermove', onPointer, { passive: true })
+  if (!playing) draw(0)
+  window.addEventListener('pointermove', onPointer, { passive: true })
 
   let shown = null
   return {
     /** Prints the number on the ticket; the students cheer when it goes up. */
     setJobs(jobs) {
-      if (shown !== null && jobs > shown) students.forEach((s) => s.cheer())
+      if (playing && shown !== null && jobs !== shown) students[0].flipTicket()
+      if (playing && shown !== null && jobs > shown) {
+        students.forEach((s) => s.cheer())
+        confetti.burst(students[0].crown(crown))
+      }
       shown = jobs
       ticket.draw(jobs)
-      if (still) draw(0)
+      if (!playing) draw(0)
+    },
+    setPacked(ids) {
+      luggage.setPacked(ids)
+      if (!playing) draw(0)
+    },
+    /** The first time it plays, the train pulls in from the start. */
+    setPlaying(on) {
+      if (on === playing) return
+      playing = on
+      if (on && !started) {
+        started = true
+        elapsed = 0
+      }
+      run()
+    },
+    speak(student) {
+      speaker = student
+      placeBubble()
     },
     stop() {
+      canvas.removeEventListener('pointermove', onHover)
+      canvas.removeEventListener('pointerleave', onLeave)
+      canvas.removeEventListener('click', onClick)
       cancelAnimationFrame(frame)
       watcher.disconnect()
       screen.disconnect()
