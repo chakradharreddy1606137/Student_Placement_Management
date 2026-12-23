@@ -52,7 +52,7 @@ export default function TicketCheck({ sampleCode, onCheck, onCancel }) {
     try {
       await onCheck(entered)
     } catch (err) {
-      setError(errorText(err, 'The code could not be checked. Please try again.'))
+      setError(errorText(err, sampleCode ? err.message : 'The code could not be checked. Please try again.'))
       setCode('')
       setBusy(false)
     }
@@ -74,7 +74,7 @@ export default function TicketCheck({ sampleCode, onCheck, onCancel }) {
       </div>
       {sampleCode && (
         <p className="ticket-sample">
-          The server is offline, so this is only a sample. Type <strong>{sampleCode}</strong>. A real login needs the code from your own phone.
+          This is a sample account, so the code is not secret. Type <strong>{sampleCode}</strong>. A real login needs the code from your own phone.
         </p>
       )}
       {recovery ? (

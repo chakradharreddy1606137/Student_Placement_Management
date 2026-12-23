@@ -19,7 +19,7 @@ import java.util.UUID;
  * any plain text passwords in the database (e.g. manually updated in MySQL) using BCrypt.
  */
 @Component
-@Order(2)
+@Order(3)
 public class PasswordAutoEncoderRunner implements CommandLineRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(PasswordAutoEncoderRunner.class);

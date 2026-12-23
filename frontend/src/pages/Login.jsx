@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import StationScene from '../components/StationScene'
 import { Field } from '../components/StudentFields'
 import TicketCheck, { TicketSetup } from '../components/TicketCheck'
 import axiosInstance from '../utils/axiosInstance'
+import { SAMPLE_CODE, SAMPLE_SESSIONS } from '../utils/mockData'
 import { errorText, saveSession } from '../utils/session'
 import { startTwoStep } from '../utils/twoStep'
 
@@ -18,7 +20,7 @@ function Login({ role }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [second, setSecond] = useState(null) // { sampleCode } to check a code, { setup, pass } to link a phone
+  const [second, setSecond] = useState(null) // { sampleCode, sample } to check a code, { setup, pass } to link a phone
   const [checked, setChecked] = useState(false)
   const navigate = useNavigate()
 
@@ -63,6 +65,11 @@ function Login({ role }) {
   }
 
   const handleCode = async (code) => {
+    if (second.sample) {
+      if (code !== SAMPLE_CODE) throw new Error(`That code is wrong. The sample code is ${SAMPLE_CODE}.`)
+      await enter(second.sample)
+      return
+    }
     const user = await send(code)
     const problem = wrongPortal(user)
     if (problem) {
@@ -77,6 +84,7 @@ function Login({ role }) {
 
   return (
     <div className="station station-login">
+      <StationScene platform={platform} />
       <main className="ticket">
         <div className="ticket-sign">
           <span className="ticket-number" aria-hidden="true">{platform}</span>
@@ -133,6 +141,15 @@ function Login({ role }) {
             <p>
               New here? <Link to="/signup">Create a student account</Link>
             </p>
+          )}
+          {!second && (
+            <button
+              type="button"
+              className="ticket-link"
+              onClick={() => { setError(''); setSecond({ sampleCode: SAMPLE_CODE, sample: SAMPLE_SESSIONS[role] || SAMPLE_SESSIONS.Student }) }}
+            >
+              Just looking? Try a sample account
+            </button>
           )}
           <Link to="/">Back to the departure board</Link>
         </div>

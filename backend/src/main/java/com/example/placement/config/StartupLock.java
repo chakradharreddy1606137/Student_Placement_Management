@@ -41,7 +41,7 @@ public class StartupLock {
     }
 
     @Bean
-    @Order(3)
+    @Order(4)
     CommandLineRunner releaseStartupLock() {
         return args -> {
             try (Connection held = connection; Statement statement = held.createStatement()) {
