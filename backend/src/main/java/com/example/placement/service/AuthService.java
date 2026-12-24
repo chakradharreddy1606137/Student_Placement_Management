@@ -17,6 +17,8 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    /** Checked when the email is unknown, so the waiting time does not reveal which emails have an account. */
+    private final String nobodysPassword;
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
@@ -24,6 +26,7 @@ public class AuthService {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.nobodysPassword = passwordEncoder.encode(java.util.UUID.randomUUID().toString());
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -35,20 +38,21 @@ public class AuthService {
         }
 
         String email = request.getEmail().trim();
-        logger.debug("AuthService: login attempt for email {}", email);
+        logger.debug("AuthService: login attempt");
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> {
-                    logger.warn("User not found for email {}", email);
+                    passwordEncoder.matches(request.getPassword(), nobodysPassword);
+                    logger.warn("Login refused: unknown email");
                     return new RuntimeException("Invalid email or password");
                 });
         logger.debug("User found with ID {} and role {}", user.getId(), user.getRole());
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            logger.warn("Password mismatch for email {}", request.getEmail());
+            logger.warn("Login refused: wrong password for user ID {}", user.getId());
             throw new RuntimeException("Invalid email or password");
         }
-        logger.debug("Password match successful for email {}", request.getEmail());
+        logger.debug("Password match successful for user ID {}", user.getId());
 
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
         logger.debug("Generated JWT token for user ID {}", user.getId());

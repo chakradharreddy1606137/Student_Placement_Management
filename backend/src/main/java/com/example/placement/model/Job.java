@@ -27,6 +27,8 @@ public class Job {
 
     @ManyToOne
     @JoinColumn(name = "company_id", nullable = false)
+    // Every student can read jobs, and the recruiter's login email is not theirs to see
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(value = "user", allowSetters = true)
     private Company company;
 
     @Column(nullable = false, length = 150)

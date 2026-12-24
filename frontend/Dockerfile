@@ -1,8 +1,8 @@
 # Multi-stage Dockerfile for React Frontend
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 COPY . .
 # GitHub Pages serves the site from a subfolder, this image from /
 RUN npm run build -- --base=/

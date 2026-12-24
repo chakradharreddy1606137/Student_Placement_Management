@@ -7,10 +7,12 @@ services:
     container_name: placement-mysql
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      # For local use only. A new value counts only while the mysql_data volume is still empty.
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
       MYSQL_DATABASE: placement_management
     ports:
-      - "3306:3306"
+      # 127.0.0.1: reachable from this computer only, not from the Wi-Fi
+      - "127.0.0.1:3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
@@ -30,7 +32,7 @@ services:
     environment:
       DB_URL: jdbc:mysql://mysql-db:3306/placement_management?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USERNAME: root
-      DB_PASSWORD: root
+      DB_PASSWORD: ${DB_PASSWORD:-root}
       PORT: 8083
       JWT_SECRET: ${JWT_SECRET:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
@@ -42,7 +44,7 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       CORS_ORIGINS: "http://localhost:5173,http://localhost:5174,http://localhost:5175,https://chakradharreddy1606137.github.io"
     ports:
-      - "8083:8083"
+      - "127.0.0.1:8083:8083"
     networks:
       - placement-network
 
@@ -56,7 +58,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     networks:
       - placement-network
 

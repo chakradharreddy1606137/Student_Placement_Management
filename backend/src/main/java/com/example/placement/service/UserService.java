@@ -60,7 +60,8 @@ public class UserService {
             throw new IllegalArgumentException("Role must be STUDENT, COMPANY or ADMIN");
         }
         user.setRole(role);
-        if (!user.getPassword().startsWith("$2a$")) {
+        // Only a complete hash counts as one; anything else would be stored readable
+        if (!user.getPassword().matches("\\$2[aby]\\$\\d\\d\\$[./A-Za-z0-9]{53}")) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
         user.setEmail(email);

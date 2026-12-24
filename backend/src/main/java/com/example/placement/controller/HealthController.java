@@ -36,7 +36,8 @@ public class HealthController {
             response.put("databaseProduct", conn.getMetaData().getDatabaseProductName());
         } catch (Exception e) {
             response.put("database", "DISCONNECTED");
-            response.put("databaseError", e.getMessage());
+            // The reason can name the database server and user, so it goes to the log and not to visitors
+            org.slf4j.LoggerFactory.getLogger(HealthController.class).warn("The database cannot be reached: {}", e.getMessage());
         }
 
         return ResponseEntity.ok(response);

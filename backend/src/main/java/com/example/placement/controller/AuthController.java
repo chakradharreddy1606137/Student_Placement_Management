@@ -47,8 +47,8 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password")
-    public Map<String, String> forgotPassword(@RequestBody EmailRequest request) {
-        return accountService.forgotPassword(request.email());
+    public Map<String, String> forgotPassword(@RequestBody EmailRequest request, HttpServletRequest http) {
+        return accountService.forgotPassword(request.email(), http.getRemoteAddr());
     }
 
     @PostMapping("/reset-password")

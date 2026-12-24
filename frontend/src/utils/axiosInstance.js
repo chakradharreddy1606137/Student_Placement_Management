@@ -5,10 +5,6 @@ import { daysLeft, isOpen, MAX_OPEN_DAYS } from './placement'
 import { retryDelay } from './retry'
 
 export const getActiveApiUrl = () => {
-  if (typeof window !== 'undefined') {
-    const custom = localStorage.getItem('spm_custom_api_url')
-    if (custom) return custom.trim().replace(/\/+$/, '')
-  }
   if (import.meta.env.VITE_API_URL) {
     return import.meta.env.VITE_API_URL.trim().replace(/\/+$/, '')
   }

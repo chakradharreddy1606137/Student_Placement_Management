@@ -23,7 +23,7 @@ const Candidate = ({ application, showJob, onMove }) => {
       {showJob && <p>For {application.job?.title || 'a job'}</p>}
       <p className="candidate-links">
         {student?.user?.email && <a href={`mailto:${student.user.email}`}>{student.user.email}</a>}
-        {student?.resumeUrl ? <a href={student.resumeUrl} target="_blank" rel="noreferrer">Open resume</a> : <span>No resume added</span>}
+        {/^https?:/i.test(student?.resumeUrl || '') ? <a href={student.resumeUrl} target="_blank" rel="noreferrer">Open resume</a> : <span>No resume added</span>}
       </p>
       <label>
         <span>Move to</span>

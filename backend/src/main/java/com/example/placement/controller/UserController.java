@@ -18,6 +18,9 @@ public class UserController {
 
     @PostMapping
     public User createUser(@RequestBody User user) {
+        // Always create: a client-supplied id would overwrite an existing account
+        user.setId(null);
+        com.example.placement.service.StudentAccountService.checkPassword(user.getPassword());
         return userService.saveUser(user);
     }
 

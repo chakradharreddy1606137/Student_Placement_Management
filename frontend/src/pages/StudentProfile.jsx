@@ -127,7 +127,7 @@ const StudentProfile = () => {
             <div>
               <dt>Resume</dt>
               <dd>
-                {student?.resumeUrl ? (
+                {/^https?:/i.test(student?.resumeUrl || '') ? (
                   <a href={student.resumeUrl} target="_blank" rel="noreferrer">
                     Open resume
                   </a>

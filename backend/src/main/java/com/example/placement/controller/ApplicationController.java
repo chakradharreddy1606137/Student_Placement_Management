@@ -27,6 +27,8 @@ public class ApplicationController {
         String email = authentication != null ? authentication.getName() : null;
         // Always create: a client-supplied id would overwrite an existing application
         application.setId(null);
+        // The server decides when it was sent, so nobody can look earlier than they were
+        application.setAppliedAt(null);
         if (authentication != null
                 && authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_STUDENT"))) {
             // Students can only apply as themselves; the service resolves the student from the caller

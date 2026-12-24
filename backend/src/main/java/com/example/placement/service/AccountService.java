@@ -62,6 +62,7 @@ public class AccountService {
     private final ObjectMapper json;
     private final TransactionTemplate transaction;
     private final int signUpsPerNetwork;
+    private final int failedLoginsPerNetwork;
 
     public AccountService(UserRepository userRepository,
                           AccountSecurityRepository securityRepository,
@@ -74,7 +75,8 @@ public class AccountService {
                           AttemptLimiter limiter,
                           ObjectMapper json,
                           PlatformTransactionManager transactionManager,
-                          @Value("${app.signups-per-network-per-hour:1500}") int signUpsPerNetwork) {
+                          @Value("${app.signups-per-network-per-hour:1500}") int signUpsPerNetwork,
+                          @Value("${app.failed-logins-per-network:600}") int failedLoginsPerNetwork) {
         this.userRepository = userRepository;
         this.securityRepository = securityRepository;
         this.codeRepository = codeRepository;
@@ -87,6 +89,7 @@ public class AccountService {
         this.json = json;
         this.transaction = new TransactionTemplate(transactionManager);
         this.signUpsPerNetwork = signUpsPerNetwork;
+        this.failedLoginsPerNetwork = failedLoginsPerNetwork;
     }
 
     // ---- login ----
@@ -108,6 +111,7 @@ public class AccountService {
         if (request.getCode() == null || request.getCode().isBlank()) {
             limiter.undo(perDevice(email, ip));
             limiter.undo(perAccount(email));
+            limiter.undo(perNetwork(ip));
             return Map.of("twoStepRequired", true);
         }
         useSecondStep(security, request.getCode());
@@ -120,8 +124,12 @@ public class AccountService {
                 "token", jwtService.generateSetupToken(account.getUserId(), account.getEmail()));
     }
 
-    /** Strict per device, looser per account: a stranger's guesses should not easily lock the owner out. */
+    /**
+     * Strict per device, looser per account: a stranger's guesses should not easily lock the owner out.
+     * The network limit stops one computer from trying a common password on many accounts.
+     */
     private void countLoginAttempt(String email, String ip) {
+        limiter.attempt(perNetwork(ip), failedLoginsPerNetwork, LOGIN_WINDOW);
         limiter.attempt(perDevice(email, ip), 5, LOGIN_WINDOW);
         limiter.attempt(perAccount(email), 30, LOGIN_WINDOW);
     }
@@ -129,6 +137,11 @@ public class AccountService {
     private void loginSucceeded(String email, String ip) {
         limiter.clear(perDevice(email, ip));
         limiter.undo(perAccount(email));
+        limiter.undo(perNetwork(ip));
+    }
+
+    private static String perNetwork(String ip) {
+        return "login-network|" + ip;
     }
 
     private static String perDevice(String email, String ip) {
@@ -172,10 +185,11 @@ public class AccountService {
     // ---- passwords ----
 
     /** Gives the same answer whether or not the account exists. */
-    public Map<String, String> forgotPassword(String rawEmail) {
+    public Map<String, String> forgotPassword(String rawEmail, String ip) {
         if (!emailService.isEnabled()) {
             throw new EmailNotSetUpException();
         }
+        limiter.attempt("forgot|" + ip, signUpsPerNetwork, HOUR);
         String email = normalize(rawEmail);
         if (!UserService.EMAIL_PATTERN.matcher(email).matches()) {
             throw new IllegalArgumentException("Enter a valid email address");
@@ -191,11 +205,12 @@ public class AccountService {
     }
 
     public void resetPassword(String requestId, String code, String newPassword) {
-        String hash = passwordEncoder.encode(StudentAccountService.checkPassword(newPassword));
+        StudentAccountService.checkPassword(newPassword);
+        // Hashing is slow on purpose, so only somebody with the right code can make the server do it
         String email = useCode(requestId, EmailCode.RESET, code).getEmail();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("This account no longer exists"));
-        savePassword(user, hash);
+        savePassword(user, passwordEncoder.encode(newPassword));
         codeRepository.deleteAllFor(email, EmailCode.RESET);
         limiter.clear(perAccount(email));
     }

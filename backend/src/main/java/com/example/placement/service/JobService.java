@@ -46,6 +46,8 @@ public class JobService {
         if (job.getTitle() == null || job.getTitle().trim().isEmpty()) {
             throw new IllegalArgumentException("Job title is required");
         }
+        checkSize(job.getSalary());
+        checkSize(job.getMinimumCgpa());
         if (job.getSalary() != null && job.getSalary().compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Salary cannot be negative");
         }
@@ -77,6 +79,13 @@ public class JobService {
         }
 
         return jobRepository.save(job);
+    }
+
+    /** A few letters such as 1e999999999 would become a text of a gigabyte on the way to the database. */
+    private static void checkSize(BigDecimal number) {
+        if (number != null && (number.precision() > 30 || Math.abs((long) number.scale()) > 30)) {
+            throw new IllegalArgumentException("That number is too long");
+        }
     }
 
     private static void checkDeadline(LocalDate deadline) {
@@ -122,6 +131,8 @@ public class JobService {
         if (details.getLocation() != null) {
             existing.setLocation(details.getLocation());
         }
+        checkSize(details.getSalary());
+        checkSize(details.getMinimumCgpa());
         if (details.getSalary() != null) {
             if (details.getSalary().compareTo(BigDecimal.ZERO) < 0) {
                 throw new IllegalArgumentException("Salary cannot be negative");
