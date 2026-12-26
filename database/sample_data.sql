@@ -17,12 +17,12 @@ ON DUPLICATE KEY UPDATE name=VALUES(name), email=VALUES(email), role=VALUES(role
 
 -- 2. Students
 INSERT INTO students (id, user_id, college, degree, branch, graduation_year, cgpa, phone, resume_url) VALUES
-(1, 6, 'Sample Institute of Technology', 'B.Tech', 'CSE', 2025, 8.50, '9000000001', 'https://example.com/resume'),
-(2, 8, 'Sample Engineering College', 'B.Tech', 'ECE', 2026, 7.15, '9000000002', 'https://example.com/resume'),
-(3, 7, 'Sample College of Engineering', 'B.Tech', 'ECE', 2026, 8.29, '9000000003', 'https://example.com/resume'),
-(4, 9, 'Sample Technical University', 'BTech', 'CSE', 2026, 7.50, '9000000004', 'https://example.com/resume'),
-(5, 5, 'Sample Institute of Technology', 'B.Tech', 'CSE', 2025, 9.00, '9000000005', 'https://example.com/resume')
-ON DUPLICATE KEY UPDATE college=VALUES(college), phone=VALUES(phone), cgpa=VALUES(cgpa), resume_url=VALUES(resume_url);
+(1, 6, 'Neelakurinji Institute of Technology', 'B.Tech', 'CSE', 2027, 8.50, '9000000001', 'https://example.com/resume'),
+(2, 8, 'Vennelapuram Engineering College', 'B.Tech', 'ECE', 2027, 7.15, '9000000002', 'https://example.com/resume'),
+(3, 7, 'Suryatara College of Engineering', 'B.Tech', 'ECE', 2027, 8.29, '9000000003', 'https://example.com/resume'),
+(4, 9, 'Chandravanka Institute of Engineering', 'B.Tech', 'CSE', 2027, 7.50, '9000000004', 'https://example.com/resume'),
+(5, 5, 'Neelakurinji Institute of Technology', 'B.Tech', 'CSE', 2027, 9.00, '9000000005', 'https://example.com/resume')
+ON DUPLICATE KEY UPDATE college=VALUES(college), degree=VALUES(degree), graduation_year=VALUES(graduation_year), phone=VALUES(phone), cgpa=VALUES(cgpa), resume_url=VALUES(resume_url);
 
 -- 3. Companies
 INSERT INTO companies (id, user_id, company_name, description, website, location) VALUES
@@ -33,28 +33,28 @@ ON DUPLICATE KEY UPDATE company_name=VALUES(company_name), location=VALUES(locat
 
 -- 4. Jobs (All 15 Jobs from MySQL Workbench)
 INSERT INTO jobs (id, company_id, title, description, location, salary, job_type, minimum_cgpa, experience_required, deadline) VALUES
-(1, 1, 'Java Backend Developer', 'Design and develop scalable microservices, REST APIs, and distributed architectures.', 'Hyderabad', 1450000.00, 'FULL_TIME', 7.50, '0-2 years', '2026-09-30'),
-(2, 1, 'React Frontend Developer', 'Build modern, responsive, and high-performance UI components with React.', 'Hyderabad', 1300000.00, 'FULL_TIME', 7.00, '0-2 years', '2026-08-30'),
-(3, 1, 'Full Stack Developer', 'Develop end-to-end web applications combining Spring Boot backends and React frontends.', 'Hyderabad', 1600000.00, 'FULL_TIME', 8.00, '0-2 years', '2026-08-30'),
-(4, 1, 'Python Developer', 'Create data-driven backends, automation pipelines, and scalable microservices.', 'Hyderabad', 1350000.00, 'FULL_TIME', 7.50, '0-2 years', '2026-08-10'),
-(5, 1, 'Software Engineer', 'Write clean, efficient, and maintainable software for high-scale enterprise systems.', 'Hyderabad', 1500000.00, 'FULL_TIME', 8.00, '0-2 years', '2026-08-30'),
-(6, 1, 'Data Analyst', 'Extract, transform, and visualize complex business datasets with SQL and BI dashboards.', 'Hyderabad', 1150000.00, 'FULL_TIME', 7.00, '0-2 years', '2026-08-10'),
-(7, 1, 'Machine Learning Engineer', 'Design, train, and deploy predictive ML models and neural architectures.', 'Hyderabad', 2100000.00, 'FULL_TIME', 8.50, '0-2 years', '2026-08-30'),
-(8, 1, 'DevOps Engineer', 'Manage CI/CD pipelines, container orchestration with Docker/K8s, and cloud infra.', 'Bengaluru', 1750000.00, 'FULL_TIME', 7.50, '0-2 years', '2026-08-10'),
-(9, 1, 'Cloud Engineer', 'Architect, deploy, and maintain secure, highly available Azure cloud infrastructure.', 'Hyderabad', 1800000.00, 'FULL_TIME', 8.00, '0-2 years', '2026-08-30'),
-(10, 2, 'Database Administrator', 'Optimize relational database performance, manage high-availability clusters and backups.', 'Hyd', 1200000.00, 'FULL_TIME', 7.00, '0', '2026-09-05'),
-(11, 3, 'QA Automation Engineer', 'Develop automated testing frameworks using Selenium, JUnit, and Cypress.', 'Hyd', 1050000.00, 'FULL_TIME', 6.50, '0', '2026-09-05'),
-(12, 3, 'Cybersecurity Analyst', 'Perform vulnerability assessments, network security audits, and penetration testing.', 'Hyd', 1900000.00, 'FULL_TIME', 8.00, '0', '2026-08-14'),
-(13, 3, 'Mobile App Developer', 'Build native and cross-platform mobile applications using Flutter and React Native.', 'Hyd', 1400000.00, 'FULL_TIME', 7.50, '0', '2026-09-05'),
-(14, 3, 'UI/UX Designer', 'Create wireframes, user journeys, interactive prototypes, and design systems in Figma.', 'Hyd', 1100000.00, 'FULL_TIME', 6.50, '0', '2026-09-05'),
-(15, 3, 'System Engineer', 'Configure, maintain, and monitor enterprise server infrastructure and networks.', 'Hyd', 1250000.00, 'FULL_TIME', 7.00, '0', '2026-09-05')
+(1, 1, 'Java Backend Developer', 'Design and develop scalable microservices, REST APIs, and distributed architectures.', 'Hyderabad', 1450000.00, 'FULL_TIME', 7.50, '0-2 years', CURDATE() + INTERVAL 60 DAY),
+(2, 1, 'React Frontend Developer', 'Build modern, responsive, and high-performance UI components with React.', 'Hyderabad', 1300000.00, 'FULL_TIME', 7.00, '0-2 years', CURDATE() + INTERVAL 40 DAY),
+(3, 1, 'Full Stack Developer', 'Develop end-to-end web applications combining Spring Boot backends and React frontends.', 'Hyderabad', 1600000.00, 'FULL_TIME', 8.00, '0-2 years', CURDATE() + INTERVAL 40 DAY),
+(4, 1, 'Python Developer', 'Create data-driven backends, automation pipelines, and scalable microservices.', 'Hyderabad', 1350000.00, 'FULL_TIME', 7.50, '0-2 years', CURDATE() + INTERVAL 20 DAY),
+(5, 1, 'Software Engineer', 'Write clean, efficient, and maintainable software for high-scale enterprise systems.', 'Hyderabad', 1500000.00, 'FULL_TIME', 8.00, '0-2 years', CURDATE() + INTERVAL 40 DAY),
+(6, 1, 'Data Analyst', 'Extract, transform, and visualize complex business datasets with SQL and BI dashboards.', 'Hyderabad', 1150000.00, 'FULL_TIME', 7.00, '0-2 years', CURDATE() + INTERVAL 20 DAY),
+(7, 1, 'Machine Learning Engineer', 'Design, train, and deploy predictive ML models and neural architectures.', 'Hyderabad', 2100000.00, 'FULL_TIME', 8.50, '0-2 years', CURDATE() + INTERVAL 40 DAY),
+(8, 1, 'DevOps Engineer', 'Manage CI/CD pipelines, container orchestration with Docker/K8s, and cloud infra.', 'Bengaluru', 1750000.00, 'FULL_TIME', 7.50, '0-2 years', CURDATE() + INTERVAL 20 DAY),
+(9, 1, 'Cloud Engineer', 'Architect, deploy, and maintain secure, highly available Azure cloud infrastructure.', 'Hyderabad', 1800000.00, 'FULL_TIME', 8.00, '0-2 years', CURDATE() + INTERVAL 40 DAY),
+(10, 2, 'Database Administrator', 'Optimize relational database performance, manage high-availability clusters and backups.', 'Hyd', 1200000.00, 'FULL_TIME', 7.00, '0', CURDATE() + INTERVAL 46 DAY),
+(11, 3, 'QA Automation Engineer', 'Develop automated testing frameworks using Selenium, JUnit, and Cypress.', 'Hyd', 1050000.00, 'FULL_TIME', 6.50, '0', CURDATE() + INTERVAL 46 DAY),
+(12, 3, 'Cybersecurity Analyst', 'Perform vulnerability assessments, network security audits, and penetration testing.', 'Hyd', 1900000.00, 'FULL_TIME', 8.00, '0', CURDATE() + INTERVAL 24 DAY),
+(13, 3, 'Mobile App Developer', 'Build native and cross-platform mobile applications using Flutter and React Native.', 'Hyd', 1400000.00, 'FULL_TIME', 7.50, '0', CURDATE() + INTERVAL 46 DAY),
+(14, 3, 'UI/UX Designer', 'Create wireframes, user journeys, interactive prototypes, and design systems in Figma.', 'Hyd', 1100000.00, 'FULL_TIME', 6.50, '0', CURDATE() + INTERVAL 46 DAY),
+(15, 3, 'System Engineer', 'Configure, maintain, and monitor enterprise server infrastructure and networks.', 'Hyd', 1250000.00, 'FULL_TIME', 7.00, '0', CURDATE() + INTERVAL 46 DAY)
 ON DUPLICATE KEY UPDATE title=VALUES(title);
 
 -- 5. Applications
 INSERT INTO applications (id, student_id, job_id, status) VALUES
 (1, 1, 1, 'SELECTED'),
 (2, 1, 3, 'SHORTLISTED'),
-(3, 2, 8, 'SELECTED'),
+(3, 2, 6, 'SELECTED'),
 (4, 3, 4, 'PENDING'),
 (5, 4, 14, 'SHORTLISTED'),
 (6, 5, 1, 'PENDING')

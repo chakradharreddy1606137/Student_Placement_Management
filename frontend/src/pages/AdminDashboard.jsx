@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 import ReachBoard, { LineMap } from '../components/ReachBoard'
 import NetworkMap from '../components/NetworkMap'
-import { Bars, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
+import { Bars, Columns, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
 import { bestWorkshop } from '../utils/board'
-import { countByStage, formatPackage, isOpen, isPlaced, newestFirst, shortList } from '../utils/placement'
+import { countByStage, formatPackage, growthByMonth, isOpen, isPlaced, newestFirst, shortList } from '../utils/placement'
 import useDashboardData from '../utils/useDashboardData'
 
 const URLS = ['/api/students', '/api/companies', '/api/jobs', '/api/applications', '/api/jobs/reach']
@@ -29,6 +29,9 @@ const AdminDashboard = () => {
     })
     .sort((a, b) => b.value - a.value)
 
+  const closed = jobs.filter((j) => !isOpen(j)).length
+  const growth = growthByMonth(jobs, applications)
+
   const byCompany = companies
     .map((company) => ({
       label: company.companyName,
@@ -41,15 +44,39 @@ const AdminDashboard = () => {
       role="admin"
       overview
       title="Placement overview"
-      subtitle={`${companies.length} companies recruiting · ${jobs.filter(isOpen).length} jobs open · ${jobs.filter((j) => !isOpen(j)).length} closed`}
+      subtitle={`${companies.length} companies recruiting · ${jobs.filter(isOpen).length} jobs open · ${closed} closed`}
       state={state}
     >
       <Stats
         items={[
-          { label: 'Students placed', value: students.length ? percent((placed.length / students.length) * 100) : '0%', hint: `${placed.length} of ${students.length} students` },
+          { label: 'Total students', value: students.length, hint: `In ${branches.length} ${branches.length === 1 ? 'branch' : 'branches'}` },
+          { label: 'Drives completed', value: closed, hint: `${jobs.length - closed} more open now` },
+          { label: 'Students selected', value: placed.length, hint: 'With at least one offer' },
+          { label: 'Selection rate', value: students.length ? percent((placed.length / students.length) * 100) : '0%', hint: `${placed.length} of ${students.length} students` },
+        ]}
+      />
+      <h2 className="station-heading">Placement analytics and graphs</h2>
+      <div className="dash-grid">
+        <Panel title="Placement rate by branch" note="Share of each branch with an offer">
+          <Bars items={branches} max={100} format={percent} empty="No students registered yet." />
+        </Panel>
+        <Panel title="Drives and selections growth" note="Running total at the end of each month">
+          {growth.length === 0 ? (
+            <p className="dash-empty">No drive has closed yet.</p>
+          ) : (
+            <>
+              <Columns title="Students selected" items={growth.map((g) => ({ key: g.month, label: g.label, value: g.selected }))} />
+              <Columns title="Drives completed" items={growth.map((g) => ({ key: g.month, label: g.label, value: g.drives }))} />
+            </>
+          )}
+        </Panel>
+      </div>
+      <Stats
+        items={[
           { label: 'Highest package', value: packages.length ? formatPackage(Math.max(...packages)) : 'None yet', hint: 'Among selected students' },
           { label: 'Average package', value: packages.length ? formatPackage(average) : 'None yet', hint: `${offers.length} ${offers.length === 1 ? 'offer' : 'offers'}` },
           { label: 'Applications', value: applications.length, hint: 'Across all companies' },
+          { label: 'Companies', value: companies.length, hint: 'On the network' },
         ]}
       />
       <h2 className="station-heading">Network right now</h2>
@@ -71,9 +98,6 @@ const AdminDashboard = () => {
       <h2 className="station-heading">Who can board which job</h2>
       <ReachBoard reach={reach} showCompany allLink={<Link to="/admin/jobs">Search all jobs</Link>} />
       <div className="dash-grid reach-below">
-        <Panel title="Placement rate by branch" note="Share of each branch with an offer">
-          <Bars items={branches} max={100} format={percent} empty="No students registered yet." />
-        </Panel>
         <Panel title="Applications by stage">
           <LineMap stages={countByStage(applications)} />
         </Panel>

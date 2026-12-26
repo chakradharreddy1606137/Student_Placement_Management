@@ -22,6 +22,44 @@ export const countByStage = (applications) =>
     value: applications.filter((a) => stageOf(a).key === stage.key).length,
   }))
 
+const monthOf = (date) => date.slice(0, 7)
+
+const nextMonth = (month) => {
+  const [y, m] = month.split('-').map(Number)
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`
+}
+
+/**
+ * Running totals for the last months of the season: drives that have closed, and students selected.
+ * A drive counts in the month it closed. A student counts once, in the month of the first drive that
+ * selected them (this month when that drive is still open).
+ */
+export const growthByMonth = (jobs, applications, months = 6) => {
+  const now = dateIn(0).slice(0, 7)
+  const drives = jobs.filter((job) => job.deadline && !isOpen(job)).map((job) => monthOf(job.deadline))
+  const firstOffer = new Map()
+  applications.filter(isPlaced).forEach((a) => {
+    const closed = a.job?.deadline ? monthOf(a.job.deadline) : now
+    const month = closed < now ? closed : now
+    const student = a.student?.id ?? a.studentId
+    if (!firstOffer.has(student) || month < firstOffer.get(student)) firstOffer.set(student, month)
+  })
+  const selected = [...firstOffer.values()]
+  const all = [...drives, ...selected].sort()
+  if (all.length === 0) return []
+
+  const rows = []
+  for (let month = all[0]; month <= now; month = nextMonth(month)) {
+    rows.push({
+      month,
+      label: new Date(`${month}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'short' }),
+      drives: drives.filter((m) => m <= month).length,
+      selected: selected.filter((m) => m <= month).length,
+    })
+  }
+  return rows.slice(-months)
+}
+
 export const daysLeft = (deadline) => {
   if (!deadline) return null
   const [y, m, d] = deadline.split('-').map(Number)

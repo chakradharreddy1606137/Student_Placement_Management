@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 // Must run before PasswordAutoEncoderRunner, which creates the same users without profiles
@@ -24,6 +25,18 @@ public class DataSeeder implements CommandLineRunner {
     private static final List<String> STARTER_SKILLS = List.of("Java", "Spring Boot", "Python", "JavaScript", "React",
             "SQL", "Data Structures", "Machine Learning", "Docker", "Kubernetes", "AWS", "Azure", "Linux", "Networking",
             "Cybersecurity", "Selenium", "Flutter", "Figma", "Power BI", "C++", "C");
+
+    static final int BATCH = 2027;
+
+    /** The placeholder colleges of earlier versions and the made-up ones used now. */
+    private static final Map<String, String> RENAMED_COLLEGES = Map.of(
+            "Sample Institute of Technology", "Neelakurinji Institute of Technology",
+            "Sample Engineering College", "Vennelapuram Engineering College",
+            "Sample College of Engineering", "Suryatara College of Engineering",
+            "Sample Technical University", "Chandravanka Institute of Engineering");
+
+    private static final List<String> SAMPLE_STUDENTS = List.of("swati@example.com", "praval@example.com",
+            "abhinav@example.com", "srita@example.com", "nitya@example.com");
 
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
@@ -80,6 +93,8 @@ public class DataSeeder implements CommandLineRunner {
             }).toList());
         }
 
+        moveSampleStudentsToThisSeason();
+
         if (companyRepository.findByUserEmail("ram@example.com").isPresent()) {
             return; // Already initialized with main dataset
         }
@@ -133,11 +148,11 @@ public class DataSeeder implements CommandLineRunner {
         companyRepository.save(monsoonbyteCompany);
 
         // 3. STUDENTS with made-up phone numbers
-        createStudent("Swati", "swati@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
-        createStudent("Praval", "praval@example.com", "Sample Engineering College", "B.Tech", "ECE", 2026, "7.15", "9000000002", "https://example.com/resume", "Python", "Linux");
-        createStudent("Abhinav", "abhinav@example.com", "Sample College of Engineering", "B.Tech", "ECE", 2026, "8.29", "9000000003", "https://example.com/resume", "Python", "AWS", "Docker");
-        createStudent("Srita", "srita@example.com", "Sample Technical University", "BTech", "CSE", 2026, "7.50", "9000000004", "https://example.com/resume", "JavaScript", "Figma");
-        createStudent("Nitya", "nitya@example.com", "Sample Institute of Technology", "B.Tech", "CSE", 2025, "9.00", "9000000005", "https://example.com/resume", "Java", "Spring Boot", "React");
+        createStudent("Swati", "swati@example.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
+        createStudent("Praval", "praval@example.com", "Vennelapuram Engineering College", "B.Tech", "ECE", BATCH, "7.15", "9000000002", "https://example.com/resume", "Python", "Linux");
+        createStudent("Abhinav", "abhinav@example.com", "Suryatara College of Engineering", "B.Tech", "ECE", BATCH, "8.29", "9000000003", "https://example.com/resume", "Python", "AWS", "Docker");
+        createStudent("Srita", "srita@example.com", "Chandravanka Institute of Engineering", "B.Tech", "CSE", BATCH, "7.50", "9000000004", "https://example.com/resume", "JavaScript", "Figma");
+        createStudent("Nitya", "nitya@example.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "9.00", "9000000005", "https://example.com/resume", "Java", "Spring Boot", "React");
 
         // 4. JOBS
         Job job1 = new Job();
@@ -148,7 +163,7 @@ public class DataSeeder implements CommandLineRunner {
         job1.setSalary(new BigDecimal("2400000.00"));
         job1.setJobType("FULL_TIME");
         job1.setMinimumCgpa(new BigDecimal("7.50"));
-        job1.setExperienceRequired("Fresher (2026 Batch)");
+        job1.setExperienceRequired("Fresher (" + BATCH + " Batch)");
         job1.setDeadline(LocalDate.now().plusDays(40));
         job1.setCreatedAt(LocalDateTime.now());
         job1.setSkills(skills("Java", "Spring Boot", "React"));
@@ -215,6 +230,20 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         System.out.println("[DataSeeder] Successfully initialized database with Chakri, Ram, Venki, Prasanna, Nitya, Swati, Abhinav, Praval, and Srita!");
+    }
+
+    /** For databases filled by an earlier version. A sample profile that somebody edited is left alone. */
+    private void moveSampleStudentsToThisSeason() {
+        for (String email : SAMPLE_STUDENTS) {
+            studentRepository.findByUserEmail(email).ifPresent(student -> {
+                String college = student.getCollege() == null ? null : RENAMED_COLLEGES.get(student.getCollege());
+                if (college != null) {
+                    student.setCollege(college);
+                    student.setGraduationYear(BATCH);
+                    studentRepository.save(student);
+                }
+            });
+        }
     }
 
     /** Random placeholder; PasswordAutoEncoderRunner applies the configured password afterwards. */

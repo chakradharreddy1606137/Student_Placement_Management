@@ -90,9 +90,17 @@ Authentication is handled via **JWT (JSON Web Tokens)**, with every API endpoint
 
 ### 🔑 Admin
 - View and manage all students, companies, jobs, and applications
+- Placement office overview: totals, packages, placement rate by branch, and drives and selections month by month, all counted from the stored records
 - Delete student/company/job records
 - Update any application status
 - Full access to all management endpoints
+
+### 📊 The 2027 sample season
+The live demo opens with one full made-up season: **800 students of the 2027 batch, 42 companies, 122 jobs and 1,428 applications**. The students, companies and colleges are invented; any match with a real one is by chance.
+
+- In the browser it is built by `frontend/src/utils/seasonData.js`.
+- The server can load the same season into an empty local database. Set `SAMPLE_SEASON=true` before the first start (`docker-compose` does this for you). It is off by default. Do not set it on a real database.
+- After changing `seasonData.js`, run `npm run export-season` in `frontend` so both sides stay the same.
 
 ---
 
@@ -160,11 +168,11 @@ Authentication is handled via **JWT (JSON Web Tokens)**, with every API endpoint
 | `COMPANY` | Ram | `ram@example.com` | `/login/company` | Quillbanyan (Hyderabad) |
 | `COMPANY` | Venki | `venki@example.com` | `/login/company` | Tamarind Orbit (Nagpur) |
 | `COMPANY` | Prasanna | `prasanna@example.com` | `/login/company` | Monsoonbyte (Bangalore) |
-| `STUDENT` | Swati | `swati@example.com` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
-| `STUDENT` | Praval | `praval@example.com` | `/login/student` | Sample Engineering College (B.Tech ECE) |
-| `STUDENT` | Abhinav | `abhinav@example.com` | `/login/student` | Sample College of Engineering (B.Tech ECE) |
-| `STUDENT` | Srita | `srita@example.com` | `/login/student` | Sample Technical University (B.Tech CSE) |
-| `STUDENT` | Nitya | `nitya@example.com` | `/login/student` | Sample Institute of Technology (B.Tech CSE) |
+| `STUDENT` | Swati | `swati@example.com` | `/login/student` | Neelakurinji Institute of Technology (B.Tech CSE, 2027) |
+| `STUDENT` | Praval | `praval@example.com` | `/login/student` | Vennelapuram Engineering College (B.Tech ECE, 2027) |
+| `STUDENT` | Abhinav | `abhinav@example.com` | `/login/student` | Suryatara College of Engineering (B.Tech ECE, 2027) |
+| `STUDENT` | Srita | `srita@example.com` | `/login/student` | Chandravanka Institute of Engineering (B.Tech CSE, 2027) |
+| `STUDENT` | Nitya | `nitya@example.com` | `/login/student` | Neelakurinji Institute of Technology (B.Tech CSE, 2027) |
 
 > 🛡️ **Passwords are not stored in this repository.** The backend reads them from `ADMIN_PASSWORD` (admin accounts) and `DEMO_PASSWORD` (company and student accounts). Accounts stay locked until these are set.
 
@@ -424,6 +432,7 @@ spring.datasource.password=${DB_PASSWORD:root}
 jwt.secret=${JWT_SECRET:}
 app.admin-password=${ADMIN_PASSWORD:}
 app.demo-password=${DEMO_PASSWORD:}
+app.sample-season=${SAMPLE_SEASON:false}
 cors.allowed-origins=${CORS_ORIGINS:http://localhost:5173,http://localhost:5174}
 ```
 

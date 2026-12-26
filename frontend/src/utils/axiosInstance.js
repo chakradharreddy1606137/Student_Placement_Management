@@ -104,14 +104,14 @@ axiosInstance.interceptors.request.use(async (config) => {
 // Mock Response Handler for Live Demo Mode / Offline Backend
 function handleMockRequest(config) {
   const rawUrl = (config.url || '').toLowerCase()
-  const cleanUrl = rawUrl.split('?')[0].replace(/^https?:\/\/[^\/]+/, '')
+  const cleanUrl = rawUrl.split('?')[0].replace(/^https?:\/\/[^/]+/, '')
   const method = (config.method || 'get').toLowerCase()
   let data = config.data
 
   if (typeof data === 'string') {
     try {
       data = JSON.parse(data)
-    } catch (e) {
+    } catch {
       // keep as string
     }
   }
@@ -285,7 +285,7 @@ function handleMockRequest(config) {
 
   if ((cleanUrl === '/api/companies' || cleanUrl === '/api/companies/') && method === 'post') {
     const companies = MockStore.getCompanies()
-    let updatedCompany = data
+    let updatedCompany
     const existingIndex = companies.findIndex((c) => c.id === data.id || c.companyName === data.companyName)
     if (existingIndex >= 0) {
       companies[existingIndex] = { ...companies[existingIndex], ...data }
@@ -315,7 +315,8 @@ function handleMockRequest(config) {
     const email = currentUser?.email?.toLowerCase()
     const own = MockStore.getCompanies().find((c) => c.user?.email?.toLowerCase() === email)
     const jobs = MockStore.getJobs().filter((j) => isOpen(j) && (isAdmin || (own && j.company?.id === own.id)))
-    return { data: jobs.map((j) => jobReach(j, MockStore.getStudents())), status: 200 }
+    const students = MockStore.getStudents()
+    return { data: jobs.map((j) => jobReach(j, students)), status: 200 }
   }
 
   if (cleanUrl.startsWith('/api/jobs/') && !cleanUrl.includes('/applications') && method === 'get') {
