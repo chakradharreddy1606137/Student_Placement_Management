@@ -121,6 +121,25 @@ export function Bars({ items, max, format = String, empty }) {
   )
 }
 
+/** Upright bars for one measure over time. Every value is written above its bar. */
+export function Columns({ title, items }) {
+  const top = Math.max(1, ...items.map((i) => i.value))
+  return (
+    <figure className="dash-columns">
+      <figcaption>{title}</figcaption>
+      <ol>
+        {items.map((item) => (
+          <li key={item.key} title={`${item.label}: ${item.value}`}>
+            <span className="dash-column-value">{item.value}</span>
+            <span className="dash-column" style={{ height: `${(item.value / top) * 120}px` }} />
+            <span className="dash-column-label">{item.label}</span>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  )
+}
+
 export function StageBadge({ application }) {
   const stage = stageOf(application)
   return <span className={`dash-badge is-${stage.key.toLowerCase()}`}>{stage.label}</span>

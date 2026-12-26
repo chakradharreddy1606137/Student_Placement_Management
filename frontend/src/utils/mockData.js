@@ -1,14 +1,16 @@
 // Interactive Mock Storage for Live GitHub Pages Demo Mode
 import { dateIn } from './placement'
+import { BATCH, buildSeason, COLLEGES } from './seasonData'
 
 // A new sample every month, so that returning visitors do not find only closed jobs
-const PREFIX = `spm_demo_v9_${new Date().toISOString().slice(0, 7)}_`
+const PREFIX = `spm_demo_v10_${new Date().toISOString().slice(0, 7)}_`
 const STORAGE_KEYS = {
   USERS: `${PREFIX}users`,
   STUDENTS: `${PREFIX}students`,
   COMPANIES: `${PREFIX}companies`,
   JOBS: `${PREFIX}jobs`,
   APPLICATIONS: `${PREFIX}applications`,
+  SEASON: `${PREFIX}season_changes`,
 }
 
 // Counted from today, so the sample season never ends
@@ -40,10 +42,10 @@ const DEFAULT_STUDENTS = [
     id: 1,
     userId: 6,
     user: { id: 6, name: 'Swati', email: 'swati@example.com' },
-    college: 'Sample Institute of Technology',
+    college: COLLEGES[0],
     degree: 'B.Tech',
     branch: 'CSE',
-    graduationYear: 2025,
+    graduationYear: BATCH,
     cgpa: 8.50,
     phone: '9000000001',
     resumeUrl: 'https://example.com/resume',
@@ -53,10 +55,10 @@ const DEFAULT_STUDENTS = [
     id: 2,
     userId: 8,
     user: { id: 8, name: 'Praval', email: 'praval@example.com' },
-    college: 'Sample Engineering College',
+    college: COLLEGES[1],
     degree: 'B.Tech',
     branch: 'ECE',
-    graduationYear: 2026,
+    graduationYear: BATCH,
     cgpa: 7.15,
     phone: '9000000002',
     resumeUrl: 'https://example.com/resume',
@@ -66,10 +68,10 @@ const DEFAULT_STUDENTS = [
     id: 3,
     userId: 7,
     user: { id: 7, name: 'Abhinav', email: 'abhinav@example.com' },
-    college: 'Sample College of Engineering',
+    college: COLLEGES[2],
     degree: 'B.Tech',
     branch: 'ECE',
-    graduationYear: 2026,
+    graduationYear: BATCH,
     cgpa: 8.29,
     phone: '9000000003',
     resumeUrl: 'https://example.com/resume',
@@ -79,10 +81,10 @@ const DEFAULT_STUDENTS = [
     id: 4,
     userId: 9,
     user: { id: 9, name: 'Srita', email: 'srita@example.com' },
-    college: 'Sample Technical University',
-    degree: 'BTech',
+    college: COLLEGES[3],
+    degree: 'B.Tech',
     branch: 'CSE',
-    graduationYear: 2026,
+    graduationYear: BATCH,
     cgpa: 7.50,
     phone: '9000000004',
     resumeUrl: 'https://example.com/resume',
@@ -92,10 +94,10 @@ const DEFAULT_STUDENTS = [
     id: 5,
     userId: 5,
     user: { id: 5, name: 'Nitya', email: 'nitya@example.com' },
-    college: 'Sample Institute of Technology',
+    college: COLLEGES[0],
     degree: 'B.Tech',
     branch: 'CSE',
-    graduationYear: 2025,
+    graduationYear: BATCH,
     cgpa: 9.00,
     phone: '9000000005',
     resumeUrl: 'https://example.com/resume',
@@ -113,12 +115,12 @@ const DEFAULT_STUDENTS = [
     id: 6 + i,
     userId: 21 + i,
     user: { id: 21 + i, name, email: `${name.toLowerCase().replace(' ', '.')}@example.com` },
-    college: ['Sample Institute of Technology', 'Sample Engineering College', 'Sample Technical University'][i % 3],
+    college: COLLEGES[i % COLLEGES.length],
     degree: 'B.Tech',
     branch,
-    graduationYear: 2026,
+    graduationYear: BATCH,
     cgpa,
-    phone: `900000000${6 + i}`.slice(0, 10),
+    phone: `90000000${String(6 + i).padStart(2, '0')}`,
     resumeUrl: 'https://example.com/resume',
     skills: skills(...names),
   })),
@@ -516,7 +518,7 @@ function getFromStorage(key, fallback) {
       return fallback
     }
     return JSON.parse(item)
-  } catch (e) {
+  } catch {
     return fallback
   }
 }
@@ -527,6 +529,38 @@ function saveToStorage(key, data) {
   } catch (e) {
     console.error('Failed to save to storage', e)
   }
+}
+
+// The large part of the season stays in memory. Only what a visitor changes or deletes in it is stored.
+const SEASON = buildSeason({
+  first: { students: DEFAULT_STUDENTS, jobs: DEFAULT_JOBS, applications: DEFAULT_APPLICATIONS },
+  sampleSkills: SAMPLE_SKILLS,
+  dateIn,
+})
+const seasonText = Object.fromEntries(
+  Object.entries(SEASON).map(([kind, rows]) => [kind, new Map(rows.map((row) => [row.id, JSON.stringify(row)]))])
+)
+const seasonChanges = () => getFromStorage(STORAGE_KEYS.SEASON, {})
+
+function getRows(kind, key, fallback) {
+  const { deleted = [], changed = {} } = seasonChanges()[kind] || {}
+  const gone = new Set(deleted)
+  const rows = []
+  // A fresh copy every time, as if it came out of storage, so that callers may change it
+  for (const [id, text] of seasonText[kind]) if (!gone.has(id)) rows.push(changed[id] || JSON.parse(text))
+  return [...getFromStorage(key, fallback), ...rows]
+}
+
+function saveRows(kind, key, data) {
+  const original = seasonText[kind]
+  const kept = new Set(data.map((row) => row.id))
+  const changed = {}
+  for (const row of data) if (original.has(row.id) && JSON.stringify(row) !== original.get(row.id)) changed[row.id] = row
+  saveToStorage(STORAGE_KEYS.SEASON, {
+    ...seasonChanges(),
+    [kind]: { deleted: [...original.keys()].filter((id) => !kept.has(id)), changed },
+  })
+  saveToStorage(key, data.filter((row) => !original.has(row.id)))
 }
 
 /** Shown on the page, so people can try the second step of a login without a phone. */
@@ -591,15 +625,16 @@ export const MockStore = {
       .map((s) => ({ id: s.userId, name: s.user?.name, email: s.user?.email || '', role: 'STUDENT', password: DEMO_PASSWORD }))
     return [...merged, ...signedUp]
   },
-  getStudents: () => getFromStorage(STORAGE_KEYS.STUDENTS, DEFAULT_STUDENTS),
-  saveStudents: (data) => saveToStorage(STORAGE_KEYS.STUDENTS, data),
-  getCompanies: () => getFromStorage(STORAGE_KEYS.COMPANIES, DEFAULT_COMPANIES),
-  saveCompanies: (data) => saveToStorage(STORAGE_KEYS.COMPANIES, data),
-  getJobs: () => getFromStorage(STORAGE_KEYS.JOBS, DEFAULT_JOBS),
-  saveJobs: (data) => saveToStorage(STORAGE_KEYS.JOBS, data),
-  getApplications: () => getFromStorage(STORAGE_KEYS.APPLICATIONS, DEFAULT_APPLICATIONS),
-  saveApplications: (data) => saveToStorage(STORAGE_KEYS.APPLICATIONS, data),
+  getStudents: () => getRows('students', STORAGE_KEYS.STUDENTS, DEFAULT_STUDENTS),
+  saveStudents: (data) => saveRows('students', STORAGE_KEYS.STUDENTS, data),
+  getCompanies: () => getRows('companies', STORAGE_KEYS.COMPANIES, DEFAULT_COMPANIES),
+  saveCompanies: (data) => saveRows('companies', STORAGE_KEYS.COMPANIES, data),
+  getJobs: () => getRows('jobs', STORAGE_KEYS.JOBS, DEFAULT_JOBS),
+  saveJobs: (data) => saveRows('jobs', STORAGE_KEYS.JOBS, data),
+  getApplications: () => getRows('applications', STORAGE_KEYS.APPLICATIONS, DEFAULT_APPLICATIONS),
+  saveApplications: (data) => saveRows('applications', STORAGE_KEYS.APPLICATIONS, data),
   resetDemoData: () => {
+    localStorage.removeItem(STORAGE_KEYS.SEASON)
     localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(DEFAULT_USERS))
     localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(DEFAULT_STUDENTS))
     localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(DEFAULT_COMPANIES))

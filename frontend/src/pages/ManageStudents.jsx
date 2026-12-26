@@ -19,7 +19,7 @@ const ManageStudents = () => (
     plural="students"
     urls={URLS}
     nameOf={nameOf}
-    columns={(s) => [['Name', s.user?.name], ['Email', s.user?.email], ['College', s.college], ['Branch', s.branch], ['CGPA', s.cgpa]]}
+    columns={(s) => [['Name', s.user?.name], ['Email', s.user?.email], ['College', s.college], ['Branch', s.branch], ['Batch', s.graduationYear], ['CGPA', s.cgpa]]}
     details={(s) => [
       ['Email', s.user?.email],
       ['Phone', s.phone],

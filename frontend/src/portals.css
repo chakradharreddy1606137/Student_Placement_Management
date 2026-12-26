@@ -736,7 +736,9 @@
 .is-admin .dash-stats dd.dash-hint, .is-admin .dash-hint, .is-admin .dash-rows div span { color: #a3c7b8; }
 .is-admin .dash-rows li { border-color: var(--line); }
 .is-admin .dash-bar-label { color: #cfe9dc; }
-.is-admin .dash-track { border-color: #3b7a67; }
+.is-admin .dash-track, .is-admin .dash-column-label { border-color: #3b7a67; }
+.is-admin .dash-columns, .is-admin .dash-column-label { color: #cfe9dc; }
+.is-admin .dash-column { background: var(--glow); }
 .is-admin .dash-fill, .is-admin .dash-bars li:hover .dash-fill { background: var(--glow); }
 
 .is-admin .next-stop {
@@ -819,7 +821,7 @@
 .log-book { margin-top: 16px; overflow-x: auto; }
 .log-book table { display: table; border-color: var(--line); border-radius: 4px; background: #0c211b; white-space: normal; }
 .log-book th { border-color: var(--line); background: #050d0a !important; color: #a3c7b8; text-transform: none; letter-spacing: 0; }
-.log-book td { padding: 10px 16px; border-color: #173329; color: #dff5ea; overflow-wrap: anywhere; }
+.log-book td { padding: 10px 16px; border-color: #173329; color: #dff5ea; overflow-wrap: break-word; }
 .log-book td:first-child { font-weight: 600; }
 .log-book .log-actions { white-space: nowrap; }
 
