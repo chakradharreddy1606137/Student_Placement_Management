@@ -589,6 +589,29 @@
 .counter-window.is-shut { border-color: #a89c86; background: #e9e1cf; }
 .counter-window.is-shut .counter-plate { background: #6b5f52; }
 
+/* How many people are at each stage, above the lanes */
+.lane-totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane-totals li {
+  padding: 10px 14px;
+  border-left: 8px solid #c78a12;
+  border-radius: 6px;
+  background: #ebdfc1;
+  font-weight: 600;
+}
+
+.lane-totals b { display: block; font: 700 34px/1 var(--sign-font); }
+.lane-totals .is-shortlisted { border-color: #1d6fa5; }
+.lane-totals .is-selected { border-color: #1f7a3d; }
+.lane-totals .is-rejected { border-color: #85766a; }
+
 /* Candidates walk from lane to lane */
 .lanes {
   display: grid;
@@ -908,6 +931,7 @@
 
 @media (max-width: 600px) {
   .lanes { grid-template-columns: minmax(0, 1fr); }
+  .lane-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lane { min-height: 0; }
   .job-ticket { grid-template-columns: minmax(0, 1fr); }
   .job-ticket-stub { border-top: 2px dashed #8a7f63; border-left: 0; }

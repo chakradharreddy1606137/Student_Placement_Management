@@ -79,6 +79,11 @@ const JobApplications = () => {
       </div>
       {message && <p className="form-success" role="status">{message}</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
+      <ul className="lane-totals" aria-label="Applicants at each stage">
+        {lanes.map((lane) => (
+          <li key={lane.key} className={`is-${lane.key.toLowerCase()}`}><b>{lane.items.length}</b> {lane.label}</li>
+        ))}
+      </ul>
       <div className="lanes">
         {lanes.map((lane) => (
           <section key={lane.key} className={`lane is-${lane.key.toLowerCase()}`}>
