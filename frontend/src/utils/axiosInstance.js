@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { jobReach } from './board'
+import { jobReach, ticketStatus } from './board'
 import { MockStore, SAMPLE_CODE, SAMPLE_SKILLS } from './mockData'
 import { daysLeft, isOpen, MAX_OPEN_DAYS } from './placement'
 import { retryDelay } from './retry'
@@ -435,20 +435,12 @@ function handleMockRequest(config) {
     }
 
     // Check CGPA eligibility
-    if (job.minimumCgpa && currentStudent.cgpa < job.minimumCgpa) {
+    if (ticketStatus(job, currentStudent.cgpa).kind === 'regret') {
       const err = new Error(`CGPA requirement not met (Requires: ${job.minimumCgpa}, Your CGPA: ${currentStudent.cgpa})`)
       err.response = {
         status: 400,
         data: { message: `CGPA requirement not met (Requires: ${job.minimumCgpa}, Your CGPA: ${currentStudent.cgpa})` },
       }
-      throw err
-    }
-
-    const has = new Set((currentStudent.skills || []).map((s) => s.id))
-    const missing = (job.skills || []).filter((s) => !has.has(s.id))
-    if (missing.length > 0) {
-      const err = new Error('Skills missing')
-      err.response = { status: 400, data: { error: `This job needs: ${missing.map((s) => s.name).join(', ')}` } }
       throw err
     }
 

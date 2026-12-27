@@ -85,9 +85,7 @@ export const isOpen = (job) => {
 // Same rules the backend applies when a student submits an application
 export const isEligible = (student, job) => {
   if (!isOpen(job)) return false
-  if (job.minimumCgpa != null && (student.cgpa == null || Number(student.cgpa) < Number(job.minimumCgpa))) return false
-  const skills = new Set((student.skills || []).map((s) => s.id))
-  return (job.skills || []).every((s) => skills.has(s.id))
+  return job.minimumCgpa == null || (student.cgpa != null && Number(student.cgpa) >= Number(job.minimumCgpa))
 }
 
 export const formatPackage = (salary) =>

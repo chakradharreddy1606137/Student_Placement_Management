@@ -54,14 +54,17 @@ public class SeasonSeederTest {
         assertTrue(users.stream().allMatch(u -> u.getEmail().equals("swatirajput@gmail.com")
                 || u.getEmail().matches("[a-z]+_\\d+@gmail\\.com")));
         assertEquals(842, users.stream().map(User::getEmail).distinct().count());
-        assertEquals(1431, applications.size());
-        assertEquals(Map.of("PENDING", 6L, "SHORTLISTED", 3L, "SELECTED", 30L, "REJECTED", 1L), applications.stream()
+        assertEquals(5682, applications.size());
+        assertEquals(Map.of("PENDING", 366L, "SHORTLISTED", 77L, "SELECTED", 30L, "REJECTED", 70L), applications.stream()
                 .filter(a -> "Quillbanyan".equals(a.getJob().getCompany().getCompanyName()))
                 .collect(Collectors.groupingBy(Application::getStatus, Collectors.counting())));
         assertTrue(students.stream().allMatch(s -> s.getGraduationYear() == 2027));
         assertEquals(800, students.stream().map(s -> s.getUser().getEmail()).distinct().count());
         assertEquals(applications.size(), applications.stream()
                 .map(a -> a.getStudent().getId() + "/" + a.getJob().getId()).distinct().count());
+        assertEquals(applications.size(), applications.stream()
+                .map(a -> a.getStudent().getId() + "/" + a.getJob().getCompany().getId()).distinct().count(),
+                "a student appears once per company");
         for (Application application : applications) {
             assertTrue(application.getStudent().getCgpa().compareTo(application.getJob().getMinimumCgpa()) >= 0);
             assertFalse(application.getAppliedAt().toLocalDate().isAfter(LocalDate.now()));

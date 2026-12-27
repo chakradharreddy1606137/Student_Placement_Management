@@ -31,7 +31,7 @@ export default function AddSkill({ skills, onAdd }) {
           value={text}
           maxLength={60}
           autoComplete="off"
-          placeholder="For example Go, Tableau or Spring Security"
+          placeholder="For example Java, React or System Design"
           aria-describedby={error ? `${id}-error` : undefined}
           onChange={(e) => {
             setText(e.target.value)

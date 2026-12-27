@@ -143,7 +143,7 @@ export default function StationScene({ platform }) {
       <g>
         <path d="M1130 119V190M1280 119V190" stroke="#475569" strokeWidth="6" />
         <rect x="1096" y="190" width="206" height="132" rx="8" fill="#0a0c10" stroke="#475569" strokeWidth="4" />
-        {[['Developer', 'CNF', '#4ade80'], ['Analyst', 'RAC', '#ffcc1a'], ['Engineer', 'WL 2', '#fb9a5b']].map(([job, code, colour], i) => (
+        {[['SDE', 'CNF', '#4ade80'], ['FDE', 'CNF', '#4ade80'], ['Cloud', 'REGRET', '#fb7185']].map(([job, code, colour], i) => (
           <g key={job} className="scene-sign" fontSize="25">
             <text x="1112" y={226 + i * 36} fill="#e2e8f0">{job}</text>
             <text x="1286" y={226 + i * 36} fill={colour} textAnchor="end">{code}</text>

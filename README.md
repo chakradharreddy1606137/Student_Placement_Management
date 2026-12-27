@@ -1,6 +1,6 @@
 # Platform 1 · Student Placement Management System
 
-**Is your placement confirmed, RAC or waitlisted?**
+**Is your placement confirmed?**
 
 ![The home page with a departure board of campus jobs](frontend/public/share.png)
 
@@ -24,13 +24,11 @@ Students see campus jobs on a railway departure board, with the words of an Indi
 
 | Status | Meaning |
 |---|---|
-| **CNF** | You can apply now |
-| **RAC** | You are one skill away |
-| **WL 2** | Two skills are missing |
+| **CNF** | Your CGPA meets the minimum, so you can apply |
 | **REGRET** | Your CGPA is below the minimum |
 
-- **Next stop** names the one skill that opens the most jobs, and how much they pay.
-- **What if I learned…** flips the board live when a student tries out a skill. Nothing is saved.
+- The board counts how many open jobs a student can apply for, and how many need a higher CGPA.
+- **Skills** are shown to the recruiter. They never open or close a job.
 - **My ticket** is a picture to share. It holds no email address, phone number or CGPA.
 - The result follows fixed rules, the same ones the server applies, so every status can be explained. No AI guesses.
 
@@ -96,7 +94,7 @@ Authentication is handled via **JWT (JSON Web Tokens)**, with every API endpoint
 - Full access to all management endpoints
 
 ### 📊 The 2027 sample season
-The live demo opens with one full made-up season: **800 students of the 2027 batch, 42 companies, 122 jobs and 1,431 applications**. The students, companies and colleges are invented; any match with a real one is by chance.
+The live demo opens with one full made-up season: **800 students of the 2027 batch, 42 companies, 122 jobs and 5,682 applications**. The students, companies and colleges are invented; any match with a real one is by chance.
 
 - In the browser it is built by `frontend/src/utils/seasonData.js`.
 - The server can load the same season into an empty local database. Set `SAMPLE_SEASON=true` before the first start (`docker-compose` does this for you). It is off by default. Do not set it on a real database.

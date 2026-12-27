@@ -178,8 +178,6 @@
 }
 
 .job-ticket-stub.is-cnf { color: #1f6b37; }
-.job-ticket-stub.is-rac { color: #7d5200; }
-.job-ticket-stub.is-wl { color: #a03c10; }
 .job-ticket-stub.is-applied { color: #1d4f91; }
 .job-ticket-stub.is-regret,
 .job-ticket-stub.is-closed { color: #57534a; }
@@ -422,16 +420,6 @@
 }
 
 .is-company .dash-rows li { border-color: #e6d8b4; }
-
-.is-company .next-stop {
-  border: 1px solid #d8c79c;
-  border-top: 12px solid var(--maroon);
-  border-radius: 4px;
-  outline: 0;
-  background: #fffaf0;
-}
-
-.is-company .next-stop h2 { color: var(--maroon); }
 .is-company .board-empty { color: #cbd5e1; }
 
 .is-company .skill-chip { border-color: #9a8763; background: #fffdf7; color: #2a1a14; }
@@ -763,17 +751,6 @@
 .is-admin .dash-columns, .is-admin .dash-column-label { color: #cfe9dc; }
 .is-admin .dash-column { background: var(--glow); }
 .is-admin .dash-fill, .is-admin .dash-bars li:hover .dash-fill { background: var(--glow); }
-
-.is-admin .next-stop {
-  border: 0;
-  border-left: 10px solid var(--amber);
-  border-radius: 4px;
-  outline: 1px solid #7a5514;
-  background: #20180a;
-}
-
-.is-admin .next-stop h2 { color: var(--amber); }
-.is-admin .next-stop p { color: #f3e3c4; }
 .is-admin .line-map li + li::before { background: #3b7a67; }
 .is-admin .line-map b { background: #050d0a; border-color: #3b7a67; }
 .is-admin .line-map .is-busy b { border-color: var(--glow); }
@@ -798,7 +775,6 @@
 }
 
 .network .is-go i { background: #3ddc84; }
-.network .is-wait i { background: #ffb13d; }
 .network .is-stop i { background: #ff6b5e; }
 
 .network-body { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 32px; }
@@ -830,8 +806,6 @@
   font: 700 18px/28px var(--sign-font);
   text-align: center;
 }
-
-.network-lines ol li.is-wait { border-color: #ffb13d; }
 .network-lines ol li.is-stop { border-color: #ff6b5e; }
 
 .network-alerts { padding-left: 24px; border-left: 1px solid var(--line); }

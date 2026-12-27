@@ -106,8 +106,7 @@ export function buildSeason({ first, sampleSkills, dateIn }) {
   const random = seeded(2027)
   const pick = (list) => list[Math.floor(random() * list.length)]
   const named = (names) => sampleSkills.filter((s) => names.includes(s.name))
-  const canApply = (student, job) =>
-    student.cgpa >= job.minimumCgpa && job.skills.every((need) => student.skills.some((own) => own.id === need.id))
+  const canApply = (student, job) => student.cgpa >= job.minimumCgpa
 
   const companies = COMPANIES.map(([companyName, location, description], i) => ({
     id: 101 + i,
@@ -166,7 +165,7 @@ export function buildSeason({ first, sampleSkills, dateIn }) {
     const drives = drivesFor(branch)
     for (let n = 0; n < total - known.length; n++) {
       const offer = n < toSelect ? drives[(n * 5 + Math.floor(n / drives.length)) % drives.length] : null
-      const cgpa = offer ? offer.minimumCgpa + random() * (9.6 - offer.minimumCgpa) : 5.8 + random() * 2.4
+      const cgpa = offer ? offer.minimumCgpa + random() * (9.6 - offer.minimumCgpa) : 6.5 + random() * 1.9
       const skillNames = [...(offer ? offer.skills.map((s) => s.name) : []), pick(EXTRA_SKILLS), pick(EXTRA_SKILLS)]
       const id = 1001 + students.length
       const [firstName, lastName] = names[students.length]
@@ -189,13 +188,44 @@ export function buildSeason({ first, sampleSkills, dateIn }) {
       if (offer) apply(student, offer, 'SELECTED', `${daysBefore(offer.deadline, 1 + Math.floor(random() * 14))}T09:00:00`)
       const other = drives.find((j, i) => j !== offer && (i + n) % 3 === 0 && canApply(student, j))
       if (other) apply(student, other, n % 4 === 0 && !offer ? 'SHORTLISTED' : 'REJECTED', `${daysBefore(other.deadline, 1 + Math.floor(random() * 14))}T09:00:00`)
-      // Students without an offer are still applying to the jobs that are open
-      if (!offer) {
-        const open = openJobs.filter((j) => canApply(student, j))
-        if (open.length) apply(student, open[n % open.length], ['PENDING', 'PENDING', 'SHORTLISTED'][n % 3], `${dateIn(-13 - (n % 15))}T09:00:00`)
-      }
     }
   }
 
+  applyToOpenJobs()
   return { students, companies, jobs, applications }
+
+  /**
+   * Fills every open job with 30 or more applicants. A student applies to one job at each company at most.
+   * Students without an offer go first, to every company that takes their CGPA.
+   * Students with an offer only try a few jobs that pay more.
+   */
+  function applyToOpenJobs() {
+    const chance = seeded(78)
+    const shuffled = (list) => list.map((item) => [chance(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item)
+    const all = [...first.applications, ...applications]
+    const offers = new Map(all.filter((a) => a.status === 'SELECTED').map((a) => [a.studentId, a.job]))
+    const asked = new Set(all.map((a) => `${a.studentId}-${a.job.companyId}`))
+    const wanted = new Map(openJobs.map((j) => [j.id, 34 + Math.floor(chance() * 42)]))
+    all.forEach((a) => wanted.has(a.jobId) && wanted.set(a.jobId, wanted.get(a.jobId) - 1))
+    const hiring = [...new Set(openJobs.map((j) => j.companyId))]
+    const fit = (student, job) => job.skills.filter((k) => student.skills.some((own) => own.id === k.id)).length
+
+    const everyone = shuffled([...first.students.filter((s) => s.id !== 1), ...students])
+    for (const student of [...everyone.filter((s) => !offers.has(s.id)), ...everyone.filter((s) => offers.has(s.id))]) {
+      const offer = offers.get(student.id)
+      let left = offer ? 6 : hiring.length
+      for (const companyId of shuffled(hiring)) {
+        if (!left || asked.has(`${student.id}-${companyId}`)) continue
+        const [job] = openJobs
+          .filter((j) => j.companyId === companyId && wanted.get(j.id) > 0 && canApply(student, j) && (!offer || j.salary > offer.salary))
+          .sort((a, b) => wanted.get(b.id) + 12 * fit(student, b) - wanted.get(a.id) - 12 * fit(student, a))
+        if (!job) continue
+        const result = chance()
+        apply(student, job, result < 0.72 ? 'PENDING' : result < 0.88 ? 'SHORTLISTED' : 'REJECTED',
+          `${dateIn(-1 - Math.floor(chance() * 20))}T09:00:00`)
+        wanted.set(job.id, wanted.get(job.id) - 1)
+        left--
+      }
+    }
+  }
 }

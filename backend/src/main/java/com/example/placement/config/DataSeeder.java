@@ -152,11 +152,11 @@ public class DataSeeder implements CommandLineRunner {
         companyRepository.save(monsoonbyteCompany);
 
         // 3. STUDENTS with made-up phone numbers
-        createStudent("Swati Rajput", "swatirajput@gmail.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
-        createStudent("Praval", "praval_635@gmail.com", "Vennelapuram Engineering College", "B.Tech", "ECE", BATCH, "7.15", "9000000002", "https://example.com/resume", "Python", "Linux");
-        createStudent("Abhinav", "abhinav_789@gmail.com", "Suryatara College of Engineering", "B.Tech", "ECE", BATCH, "8.29", "9000000003", "https://example.com/resume", "Python", "AWS", "Docker");
+        createStudent("Swati Rajput", "swatirajput@gmail.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "7.80", "9000000001", "https://example.com/resume", "Java", "Spring Boot", "SQL", "JavaScript", "React", "Data Structures");
+        createStudent("Praval", "praval_635@gmail.com", "Vennelapuram Engineering College", "B.Tech", "ECE", BATCH, "7.15", "9000000002", "https://example.com/resume", "Python", "SQL", "Linux", "Docker");
+        createStudent("Abhinav", "abhinav_789@gmail.com", "Suryatara College of Engineering", "B.Tech", "ECE", BATCH, "8.29", "9000000003", "https://example.com/resume", "Python", "SQL", "Networking");
         createStudent("Srita", "srita_842@gmail.com", "Chandravanka Institute of Engineering", "B.Tech", "CSE", BATCH, "7.50", "9000000004", "https://example.com/resume", "JavaScript", "Figma");
-        createStudent("Nitya", "nitya_123@gmail.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "9.00", "9000000005", "https://example.com/resume", "Java", "Spring Boot", "React");
+        createStudent("Nitya", "nitya_123@gmail.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "9.00", "9000000005", "https://example.com/resume", "Java", "Spring Boot", "React", "JavaScript", "Data Structures");
 
         // 4. JOBS
         Job job1 = new Job();

@@ -3,7 +3,7 @@ import { dateIn } from './placement'
 import { BATCH, buildSeason, COLLEGES, sampleEmail } from './seasonData'
 
 // A new sample every month, so that returning visitors do not find only closed jobs
-const PREFIX = `spm_demo_v12_${new Date().toISOString().slice(0, 7)}_`
+const PREFIX = `spm_demo_v13_${new Date().toISOString().slice(0, 7)}_`
 const STORAGE_KEYS = {
   USERS: `${PREFIX}users`,
   STUDENTS: `${PREFIX}students`,
@@ -46,10 +46,10 @@ const DEFAULT_STUDENTS = [
     degree: 'B.Tech',
     branch: 'CSE',
     graduationYear: BATCH,
-    cgpa: 8.50,
+    cgpa: 7.80,
     phone: '9000000001',
     resumeUrl: 'https://example.com/resume',
-    skills: skills('Java', 'Spring Boot', 'SQL', 'JavaScript', 'React', 'Networking'),
+    skills: skills('Java', 'Spring Boot', 'SQL', 'JavaScript', 'React', 'Data Structures'),
   },
   {
     id: 2,
@@ -240,7 +240,7 @@ const FIRST_JOBS = [
     id: 5,
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
-    title: 'Software Engineer',
+    title: 'Software Development Engineer (SDE)',
     skills: skills('Java', 'Data Structures'),
     description: 'Write clean, efficient, and maintainable software for high-scale enterprise systems.',
     location: 'Hyderabad',
@@ -255,9 +255,9 @@ const FIRST_JOBS = [
     id: 6,
     companyId: 1,
     company: DEFAULT_COMPANIES[0],
-    title: 'Data Analyst',
-    skills: skills('SQL', 'Power BI'),
-    description: 'Extract, transform, and visualize complex business datasets with SQL and BI dashboards.',
+    title: 'Forward Deployed Engineer (FDE)',
+    skills: skills('Java', 'React', 'SQL'),
+    description: 'Work directly with customers to build, connect and launch our software in their own systems.',
     location: 'Hyderabad',
     salary: 1150000,
     jobType: 'FULL_TIME',
@@ -432,17 +432,17 @@ const FIRST_APPLICATIONS = [
     id: 1,
     studentId: 1,
     student: DEFAULT_STUDENTS[0],
-    jobId: 1,
-    job: DEFAULT_JOBS[0],
-    status: 'SELECTED',
+    jobId: 13,
+    job: DEFAULT_JOBS[12],
+    status: 'PENDING',
     appliedAt: `${dateIn(-6)}T10:30:00`,
   },
   {
     id: 2,
     studentId: 1,
     student: DEFAULT_STUDENTS[0],
-    jobId: 3,
-    job: DEFAULT_JOBS[2],
+    jobId: 10,
+    job: DEFAULT_JOBS[9],
     status: 'SHORTLISTED',
     appliedAt: `${dateIn(-9)}T10:30:00`,
   },
@@ -484,48 +484,43 @@ const FIRST_APPLICATIONS = [
   },
 ]
 
-const RESULTS = { open: ['PENDING', 'PENDING', 'SHORTLISTED', 'PENDING', 'REJECTED'], closed: ['REJECTED', 'SELECTED', 'REJECTED', 'SHORTLISTED'] }
+// How the closed jobs ended for these students. Nobody applies twice at one company or gets two offers.
+// Swati has no application at Quillbanyan, so a visitor can make it. The open jobs fill up in seasonData.js.
 const DEFAULT_APPLICATIONS = [
   ...FIRST_APPLICATIONS,
-  ...DEFAULT_JOBS.flatMap((job) =>
-    DEFAULT_STUDENTS.filter(
-      (s) =>
-        (job.id * 7 + s.id * 3) % 5 < 2 &&
-        s.cgpa >= job.minimumCgpa &&
-        job.skills.every((k) => s.skills.some((own) => own.id === k.id)) &&
-        !FIRST_APPLICATIONS.some((a) => a.jobId === job.id && a.studentId === s.id)
-    ).map((student) => ({ student, job }))
-  ).map(({ student, job }, i) => {
-    const closed = job.deadline < dateIn(0)
-    const results = closed ? RESULTS.closed : RESULTS.open
-    return {
-      id: 7 + i,
-      studentId: student.id,
-      student,
-      jobId: job.id,
-      job,
-      status: results[i % results.length],
-      appliedAt: `${dateIn(closed ? -45 - (i % 9) : -1 - (i % 12))}T09:00:00`,
-    }
-  }),
-]
-// Added last, so that the ids and the results above stay as they are
-for (const [studentId, jobId, status, days] of [
-  [6, 5, 'PENDING', 1],
-  [7, 4, 'PENDING', 2],
-  [12, 6, 'SELECTED', 8],
-]) {
-  DEFAULT_APPLICATIONS.push({
-    id: DEFAULT_APPLICATIONS.length + 1,
+  ...[
+    [6, 5, 'PENDING', 1],
+    [7, 4, 'PENDING', 2],
+    [12, 6, 'SELECTED', 8],
+    [8, 79, 'SELECTED', 40],
+    [10, 79, 'SELECTED', 40],
+  ].map(([studentId, jobId, status, days], i) => ({
+    id: FIRST_APPLICATIONS.length + 1 + i,
     studentId,
     student: DEFAULT_STUDENTS.find((s) => s.id === studentId),
     jobId,
     job: DEFAULT_JOBS.find((j) => j.id === jobId),
     status,
     appliedAt: `${dateIn(-days)}T09:30:00`,
-  })
+  })),
+]
+for (const [i, job] of DEFAULT_JOBS.filter((j) => j.deadline < dateIn(0)).entries()) {
+  for (const student of DEFAULT_STUDENTS) {
+    const own = DEFAULT_APPLICATIONS.filter((a) => a.studentId === student.id)
+    if ((job.id * 7 + student.id * 3) % 5 > 1 || student.cgpa < job.minimumCgpa) continue
+    if (own.some((a) => a.job.companyId === job.companyId) || (student.id === 1 && job.companyId === 1)) continue
+    const free = student.id !== 1 && !own.some((a) => a.status === 'SELECTED')
+    DEFAULT_APPLICATIONS.push({
+      id: DEFAULT_APPLICATIONS.length + 1,
+      studentId: student.id,
+      student,
+      jobId: job.id,
+      job,
+      status: free && (i + student.id) % 2 ? 'SELECTED' : 'REJECTED',
+      appliedAt: `${dateIn(-45 - (i % 9))}T09:00:00`,
+    })
+  }
 }
-
 function getFromStorage(key, fallback) {
   try {
     const item = localStorage.getItem(key)

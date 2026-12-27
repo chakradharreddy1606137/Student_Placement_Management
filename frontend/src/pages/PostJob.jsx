@@ -89,8 +89,8 @@ const PostJob = () => {
           </div>
           {skills.length > 0 && (
             <SkillPicker
-              legend="Skills a student must have"
-              hint="Only students with all of these can apply, so choose the few that really matter."
+              legend="Skills you are looking for"
+              hint="Students see these on the ticket. Only the lowest CGPA decides who can apply."
               skills={skills}
               selected={new Set(skillIds)}
               onToggle={(id) => setSkillIds((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]))}

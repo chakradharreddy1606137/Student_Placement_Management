@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -111,34 +110,6 @@ public class ApplicationService {
             throw new IllegalArgumentException(
                     "Student does not meet the minimum CGPA requirement"
             );
-        }
-
-        Set<Long> studentSkillIds = new HashSet<>();
-        if (student.getSkills() != null) {
-            for (var skill : student.getSkills()) {
-                if (skill != null && skill.getId() != null) {
-                    studentSkillIds.add(skill.getId());
-                }
-            }
-        }
-
-        Set<Long> requiredSkillIds = new HashSet<>();
-        if (job.getSkills() != null) {
-            for (var skill : job.getSkills()) {
-                if (skill != null && skill.getId() != null) {
-                    requiredSkillIds.add(skill.getId());
-                }
-            }
-        }
-
-        if (!requiredSkillIds.isEmpty()) {
-            for (Long requiredSkillId : requiredSkillIds) {
-                if (!studentSkillIds.contains(requiredSkillId)) {
-                    throw new IllegalArgumentException(
-                            "Student does not have the required skills"
-                    );
-                }
-            }
         }
 
         if (application.getAppliedAt() == null) {

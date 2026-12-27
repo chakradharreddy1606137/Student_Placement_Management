@@ -14,7 +14,7 @@ export default function JobTicket({ job, status, action }) {
           <div><dt>CGPA from</dt><dd>{job.minimumCgpa ?? 'Any'}</dd></div>
           <div><dt>Departs</dt><dd>{formatDeadline(job.deadline)}</dd></div>
         </dl>
-        <p className="job-ticket-skills">{skills.length ? `Needs ${skills.join(', ')}` : 'No special skills needed'}</p>
+        <p className="job-ticket-skills">{skills.length ? `Looks for ${skills.join(', ')}` : 'Open to every skill set'}</p>
       </div>
       <div className={`job-ticket-stub is-${status.kind}`}>
         <strong>{status.code}</strong>

@@ -20,9 +20,9 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     @Query("SELECT s FROM Student s LEFT JOIN FETCH s.skills WHERE LOWER(s.user.email) = LOWER(:email)")
     Optional<Student> findByUserEmail(@Param("email") String email);
 
-    /** Everybody with their skills in one query. */
-    @Query("SELECT DISTINCT s FROM Student s LEFT JOIN FETCH s.user LEFT JOIN FETCH s.skills")
-    List<Student> findAllWithSkills();
+    /** Everybody with their user account in one query. */
+    @Query("SELECT s FROM Student s LEFT JOIN FETCH s.user")
+    List<Student> findAllWithUsers();
 
     @Query("SELECT s FROM Student s WHERE s.user.id = :userId")
     Optional<Student> findByUserId(@Param("userId") Long userId);

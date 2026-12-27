@@ -13,7 +13,7 @@ function Home() {
       <main className="station-hero is-3d">
         <Station3D />
         <div className="station-intro">
-          <h1>Is your placement confirmed, RAC or waitlisted?</h1>
+          <h1>Is your placement confirmed?</h1>
           <p>Log in and see which campus jobs you can board today.</p>
         </div>
         <LoginBox />

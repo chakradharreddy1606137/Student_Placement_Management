@@ -2,8 +2,7 @@ import { Link } from 'react-router-dom'
 import ReachBoard, { LineMap } from '../components/ReachBoard'
 import NetworkMap from '../components/NetworkMap'
 import { Bars, Columns, DashboardLayout, Panel, Rows, StageBadge, Stats } from '../components/Dashboard'
-import { bestWorkshop } from '../utils/board'
-import { countByStage, formatPackage, growthByMonth, isOpen, isPlaced, newestFirst, shortList } from '../utils/placement'
+import { countByStage, formatPackage, growthByMonth, isOpen, isPlaced, newestFirst } from '../utils/placement'
 import useDashboardData from '../utils/useDashboardData'
 
 const URLS = ['/api/students', '/api/companies', '/api/jobs', '/api/applications', '/api/jobs/reach']
@@ -14,7 +13,6 @@ const AdminDashboard = () => {
   const state = useDashboardData(URLS)
   const [students, companies, jobs, applications, reach] = state.data || [[], [], [], [], []]
 
-  const [workshop, ...others] = bestWorkshop(reach)
   const offers = applications.filter(isPlaced)
   const placedIds = new Set(offers.map((a) => a.student?.id ?? a.studentId))
   const placed = students.filter((s) => placedIds.has(s.id))
@@ -81,20 +79,6 @@ const AdminDashboard = () => {
       />
       <h2 className="station-heading">Network right now</h2>
       <NetworkMap reach={reach} />
-      {workshop && (
-        <section className="next-stop">
-          <div>
-            <p className="next-stop-label">Next workshop to run</p>
-            <h2>{workshop.skill}</h2>
-            <p>
-              It is the only thing missing in {workshop.chances} {workshop.chances === 1 ? 'case' : 'cases'} where a student cannot apply: {shortList(workshop.jobs)}.
-            </p>
-          </div>
-          {others.length > 0 && (
-            <p className="next-stop-others">After that: {others.slice(0, 3).map((o) => `${o.skill} (${o.chances})`).join(', ')}</p>
-          )}
-        </section>
-      )}
       <h2 className="station-heading">Who can board which job</h2>
       <ReachBoard reach={reach} showCompany allLink={<Link to="/admin/jobs">Search all jobs</Link>} />
       <div className="dash-grid reach-below">

@@ -6,10 +6,9 @@ const FIRST_LINES = 6
 const ALERTS = 4
 const KEY = [
   { key: 'go', text: 'Students can apply' },
-  { key: 'wait', text: 'Some miss only one skill' },
-  { key: 'stop', text: 'Nobody is close' },
+  { key: 'stop', text: 'Nobody has the CGPA yet' },
 ]
-const signalOf = (job) => (job.cnf > 0 ? 'go' : job.rac > 0 ? 'wait' : 'stop')
+const signalOf = (job) => (job.cnf > 0 ? 'go' : 'stop')
 const count = (jobs, signal) => jobs.filter((job) => signalOf(job) === signal).length
 
 /** The whole season at a glance: every company is a line, every open job a signal. Red ones need the office. */

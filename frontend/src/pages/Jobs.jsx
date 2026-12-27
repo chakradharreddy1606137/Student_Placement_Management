@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DashboardLayout, ShowMore } from '../components/Dashboard'
 import JobTicket from '../components/JobTicket'
-import { ticketStatus } from '../utils/board'
+import { countTickets, ticketStatus } from '../utils/board'
 import { companyName, daysLeft, isOpen } from '../utils/placement'
 import useDashboardData from '../utils/useDashboardData'
 
@@ -11,8 +11,7 @@ const PAGE = 20
 const FILTERS = [
   { key: 'all', label: 'All open jobs', match: (kind) => kind !== 'closed' },
   { key: 'cnf', label: 'I can apply', match: (kind) => kind === 'cnf' },
-  { key: 'rac', label: 'One skill away', match: (kind) => kind === 'rac' },
-  { key: 'far', label: 'Further away', match: (kind) => kind === 'wl' || kind === 'regret' },
+  { key: 'regret', label: 'CGPA too low', match: (kind) => kind === 'regret' },
   { key: 'applied', label: 'Applied', match: (kind) => kind === 'applied' },
   { key: 'closed', label: 'Closed', match: (kind) => kind === 'closed' },
 ]
@@ -24,7 +23,6 @@ const Jobs = () => {
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE)
 
-  const ownSkills = new Set((student.skills || []).map((s) => s.id))
   const appliedIds = new Set(applications.map((a) => a.job?.id ?? a.jobId))
   const tickets = jobs
     .sort((a, b) => isOpen(b) - isOpen(a) || (isOpen(a) ? daysLeft(a.deadline) - daysLeft(b.deadline) : daysLeft(b.deadline) - daysLeft(a.deadline)))
@@ -34,17 +32,17 @@ const Jobs = () => {
         ? { code: 'ENDED', kind: 'closed', text: appliedIds.has(job.id) ? 'Closed. You had applied' : 'Applications are closed' }
         : appliedIds.has(job.id)
           ? { code: 'BOOKED', kind: 'applied', text: 'You have applied' }
-          : ticketStatus(job, ownSkills, student.cgpa),
+          : ticketStatus(job, student.cgpa),
     }))
   const words = search.trim().toLowerCase()
   const matching = tickets.filter(({ job }) =>
     [job.title, companyName(job), job.location, ...(job.skills || []).map((s) => s.name)].join(' ').toLowerCase().includes(words)
   )
   const shown = matching.filter(({ status }) => FILTERS.find((f) => f.key === filter).match(status.kind))
-  const open = jobs.filter(isOpen).length
+  const { cnf, regret } = countTickets(jobs, student.cgpa)
 
   return (
-    <DashboardLayout role="student" title="Find your train" subtitle={`${open} jobs are open, ${jobs.length - open} have closed`} state={state}>
+    <DashboardLayout role="student" title="Find your train" subtitle={`${cnf + regret} jobs are open. Your CGPA fits ${cnf} of them${regret ? `, ${regret} ask for a higher one` : ''}.`} state={state}>
       <div className="list-tools">
         <input type="search" aria-label="Search jobs" placeholder="Search a job, company, city or skill" value={search} onChange={(e) => setSearch(e.target.value)} />
         <div className="skill-chips" role="group" aria-label="Which jobs to show">
