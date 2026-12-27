@@ -45,3 +45,10 @@ application-prod.properties
 placement-frontend/
 Student-Placement-Management/
 k8s/secrets.env
+
+# =========================
+# Student lists stay private
+# =========================
+*.xls
+*.xlsx
+*.csv

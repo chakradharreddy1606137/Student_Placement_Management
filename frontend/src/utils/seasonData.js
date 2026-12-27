@@ -31,8 +31,8 @@ const FIRST_NAMES = [
   'Sai', 'Sandeep', 'Shreya', 'Sneha', 'Sravan', 'Tanvi', 'Tarun', 'Varun', 'Vidya', 'Zoya',
 ]
 const LAST_NAMES = [
-  'Agarwal', 'Bhat', 'Chandra', 'Das', 'Goud', 'Gupta', 'Iyer', 'Joshi', 'Khan', 'Kulkarni',
-  'Kumar', 'Menon', 'Naidu', 'Nair', 'Patel', 'Rao', 'Sharma', 'Shetty', 'Varma', 'Yadav',
+  'Acharya', 'Bhandari', 'Bose', 'Chopra', 'Desai', 'Dutta', 'Ghosh', 'Gowda', 'Hegde', 'Kamath',
+  'Kapoor', 'Krishnan', 'Malhotra', 'Murthy', 'Naik', 'Pawar', 'Prasad', 'Raju', 'Sinha', 'Tiwari',
 ]
 
 // Each of these companies has held one drive that is over
@@ -151,6 +151,8 @@ export function buildSeason({ first, sampleSkills, dateIn }) {
     const j = Math.floor(random() * (i + 1))
     ;[names[i], names[j]] = [names[j], names[i]]
   }
+  // A few students share a first name, as in any college, so a search has something to narrow down
+  LAST_NAMES.slice(0, 17).forEach((lastName, i) => (names[20 + i * 45] = ['Swathi', lastName]))
 
   const alreadySelected = new Set(first.applications.filter((a) => a.status === 'SELECTED').map((a) => a.studentId))
   const students = []

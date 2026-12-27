@@ -152,7 +152,7 @@ public class DataSeeder implements CommandLineRunner {
         companyRepository.save(monsoonbyteCompany);
 
         // 3. STUDENTS with made-up phone numbers
-        createStudent("Swati", "swatirajput@gmail.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
+        createStudent("Swati Rajput", "swatirajput@gmail.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
         createStudent("Praval", "praval_635@gmail.com", "Vennelapuram Engineering College", "B.Tech", "ECE", BATCH, "7.15", "9000000002", "https://example.com/resume", "Python", "Linux");
         createStudent("Abhinav", "abhinav_789@gmail.com", "Suryatara College of Engineering", "B.Tech", "ECE", BATCH, "8.29", "9000000003", "https://example.com/resume", "Python", "AWS", "Docker");
         createStudent("Srita", "srita_842@gmail.com", "Chandravanka Institute of Engineering", "B.Tech", "CSE", BATCH, "7.50", "9000000004", "https://example.com/resume", "JavaScript", "Figma");
@@ -206,7 +206,7 @@ public class DataSeeder implements CommandLineRunner {
             addStarterApplications(job1, job2, job3);
         }
 
-        System.out.println("[DataSeeder] Successfully initialized database with Chakri, Ram, Venki, Prasanna, Nitya, Swati, Abhinav, Praval, and Srita!");
+        System.out.println("[DataSeeder] Successfully initialized database with Chakri, Ram, Venki, Prasanna, Nitya, Swati Rajput, Abhinav, Praval, and Srita!");
     }
 
     private void addStarterApplications(Job job1, Job job2, Job job3) {

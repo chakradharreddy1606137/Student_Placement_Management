@@ -5,7 +5,6 @@ import com.example.placement.model.*;
 import com.example.placement.repository.CompanyRepository;
 import com.example.placement.repository.StudentRepository;
 import com.example.placement.repository.UserRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -22,13 +21,13 @@ public class SampleAccountCleanupTest {
     private int saved;
 
     private final SampleAccountCleanup cleanup = new SampleAccountCleanup(userRepository(),
-            unused(StudentRepository.class), unused(CompanyRepository.class), new BCryptPasswordEncoder(4), new ObjectMapper());
+            unused(StudentRepository.class), unused(CompanyRepository.class), new BCryptPasswordEncoder(4));
 
     @Test
     @DisplayName("Sample accounts get their new email and keep everything else, other accounts are not touched")
     void movesOnlySampleAccounts() throws Exception {
         User ram = add("Ram", "ram@example.com");
-        User season = add("Lakshmi Gupta", "lakshmi.gupta@example.com");
+        User season = add("Lakshmi Kamath", "lakshmi.kamath@example.com");
         User recruiter = add("Recruiter", "jobs101@example.com");
         User other = add("Someone", "someone.else@example.com");
         User admin = add("Chakri", "chakri@gmail.com");
@@ -36,13 +35,13 @@ public class SampleAccountCleanupTest {
         cleanup.run();
 
         assertEquals("ram_214@gmail.com", ram.getEmail());
-        assertTrue(season.getEmail().matches("lakshmigupta_\\d{3}@gmail\\.com"), season.getEmail());
+        assertTrue(season.getEmail().matches("lakshmikamath_\\d{3}@gmail\\.com"), season.getEmail());
         assertEquals("jobs_101@gmail.com", recruiter.getEmail());
         assertEquals("someone.else@example.com", other.getEmail());
         assertEquals("chakri@gmail.com", admin.getEmail());
         assertEquals(3, saved);
         assertTrue(users.stream().allMatch(user -> "kept".equals(user.getPassword())));
-        assertEquals("Lakshmi Gupta", season.getName());
+        assertEquals("Lakshmi Kamath", season.getName());
 
         cleanup.run();
         assertEquals(3, saved);
@@ -52,12 +51,12 @@ public class SampleAccountCleanupTest {
     @DisplayName("Without the season only the built-in sample accounts move")
     void leavesSeasonNamesAloneWithoutTheSeason() throws Exception {
         User swati = add("Swati", "Swati@Example.com");
-        User sameName = add("Lakshmi Gupta", "lakshmi.gupta@example.com");
+        User sameName = add("Lakshmi Kamath", "lakshmi.kamath@example.com");
 
         cleanup.run();
 
         assertEquals("swatirajput@gmail.com", swati.getEmail());
-        assertEquals("lakshmi.gupta@example.com", sameName.getEmail());
+        assertEquals("lakshmi.kamath@example.com", sameName.getEmail());
     }
 
     @Test

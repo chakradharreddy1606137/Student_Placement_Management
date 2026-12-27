@@ -32,7 +32,7 @@ public class PasswordAutoEncoderRunner implements CommandLineRunner {
         "venki_387@gmail.com", new String[]{"Venki", "COMPANY"},
         "prasanna_562@gmail.com", new String[]{"Prasanna", "COMPANY"},
         "nitya_123@gmail.com", new String[]{"Nitya", "STUDENT"},
-        "swatirajput@gmail.com", new String[]{"Swati", "STUDENT"},
+        "swatirajput@gmail.com", new String[]{"Swati Rajput", "STUDENT"},
         "abhinav_789@gmail.com", new String[]{"Abhinav", "STUDENT"},
         "praval_635@gmail.com", new String[]{"Praval", "STUDENT"},
         "srita_842@gmail.com", new String[]{"Srita", "STUDENT"}
@@ -106,7 +106,7 @@ public class PasswordAutoEncoderRunner implements CommandLineRunner {
 
     /** Earlier versions published these passwords in the repository, so they must never keep working. */
     private boolean isPublished(String email, String name, String current) {
-        String nameBased = name.toLowerCase(Locale.ROOT) + "123";
+        String nameBased = name.split(" ")[0].toLowerCase(Locale.ROOT) + "123";
         String emailBased = email.substring(0, email.indexOf('@')) + "123";
         return List.of(nameBased, emailBased, "chakri123").stream().anyMatch(old -> matches(old, current));
     }

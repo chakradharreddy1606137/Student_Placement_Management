@@ -3,7 +3,7 @@ import { dateIn } from './placement'
 import { BATCH, buildSeason, COLLEGES, sampleEmail } from './seasonData'
 
 // A new sample every month, so that returning visitors do not find only closed jobs
-const PREFIX = `spm_demo_v11_${new Date().toISOString().slice(0, 7)}_`
+const PREFIX = `spm_demo_v12_${new Date().toISOString().slice(0, 7)}_`
 const STORAGE_KEYS = {
   USERS: `${PREFIX}users`,
   STUDENTS: `${PREFIX}students`,
@@ -30,7 +30,7 @@ const DEFAULT_USERS = [
   { id: 3, name: 'Venki (Tamarind Orbit)', email: 'venki_387@gmail.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-venki-jwt-token' },
   { id: 4, name: 'Prasanna (Monsoonbyte)', email: 'prasanna_562@gmail.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-prasanna-jwt-token' },
   { id: 5, name: 'Nitya (Student)', email: 'nitya_123@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-nitya-jwt-token' },
-  { id: 6, name: 'Swati (Student)', email: 'swatirajput@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-swati-jwt-token' },
+  { id: 6, name: 'Swati Rajput (Student)', email: 'swatirajput@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-swati-jwt-token' },
   { id: 7, name: 'Abhinav (Student)', email: 'abhinav_789@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-abhinav-jwt-token' },
   { id: 8, name: 'Praval (Student)', email: 'praval_635@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-praval-jwt-token' },
   { id: 9, name: 'Srita (Student)', email: 'srita_842@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-srita-jwt-token' },
@@ -41,7 +41,7 @@ const DEFAULT_STUDENTS = [
   {
     id: 1,
     userId: 6,
-    user: { id: 6, name: 'Swati', email: 'swatirajput@gmail.com' },
+    user: { id: 6, name: 'Swati Rajput', email: 'swatirajput@gmail.com' },
     college: COLLEGES[0],
     degree: 'B.Tech',
     branch: 'CSE',
@@ -583,7 +583,7 @@ function saveRows(kind, key, data) {
 export const SAMPLE_CODE = '246810'
 
 /** A sample student for visitors who want to look around without an account. */
-export const SAMPLE_STUDENT_SESSION = { id: 6, name: 'Swati (Student)', email: 'swatirajput@gmail.com', role: 'STUDENT', token: 'demo-6' }
+export const SAMPLE_STUDENT_SESSION = { id: 6, name: 'Swati Rajput (Student)', email: 'swatirajput@gmail.com', role: 'STUDENT', token: 'demo-6' }
 
 /** One sample account for every login page. */
 export const SAMPLE_SESSIONS = {

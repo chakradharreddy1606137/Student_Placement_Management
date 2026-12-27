@@ -44,7 +44,15 @@ export default function RecordSheet({ title, noun, plural, urls, nameOf, columns
 
   const all = (state.data?.[0] || []).filter((row) => !removed.has(row.id))
   const words = search.trim().toLowerCase()
-  const rows = all.filter((row) => !filters[filter] || filters[filter].match(row)).filter((row) => columns(row).map(([, value]) => value).join(' ').toLowerCase().includes(words))
+  // While typing, names that start with the letters come first, then later words of a name, then other matches
+  const rank = (row) => {
+    const name = String(nameOf(row) || '').toLowerCase()
+    return name.startsWith(words) ? 0 : name.includes(` ${words}`) ? 1 : 2
+  }
+  const matches = all
+    .filter((row) => !filters[filter] || filters[filter].match(row))
+    .filter((row) => columns(row).map(([, value]) => value).join(' ').toLowerCase().includes(words))
+  const rows = words ? matches.sort((a, b) => rank(a) - rank(b)) : matches
   const labels = columns({}).map(([label]) => label)
 
   const run = async (question, action, done) => {

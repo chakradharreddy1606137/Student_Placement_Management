@@ -168,7 +168,7 @@ The live demo opens with one full made-up season: **800 students of the 2027 bat
 | `COMPANY` | Ram | `ram_214@gmail.com` | `/login/company` | Quillbanyan (Hyderabad) |
 | `COMPANY` | Venki | `venki_387@gmail.com` | `/login/company` | Tamarind Orbit (Nagpur) |
 | `COMPANY` | Prasanna | `prasanna_562@gmail.com` | `/login/company` | Monsoonbyte (Bangalore) |
-| `STUDENT` | Swati | `swatirajput@gmail.com` | `/login/student` | Neelakurinji Institute of Technology (B.Tech CSE, 2027) |
+| `STUDENT` | Swati Rajput | `swatirajput@gmail.com` | `/login/student` | Neelakurinji Institute of Technology (B.Tech CSE, 2027) |
 | `STUDENT` | Praval | `praval_635@gmail.com` | `/login/student` | Vennelapuram Engineering College (B.Tech ECE, 2027) |
 | `STUDENT` | Abhinav | `abhinav_789@gmail.com` | `/login/student` | Suryatara College of Engineering (B.Tech ECE, 2027) |
 | `STUDENT` | Srita | `srita_842@gmail.com` | `/login/student` | Chandravanka Institute of Engineering (B.Tech CSE, 2027) |
