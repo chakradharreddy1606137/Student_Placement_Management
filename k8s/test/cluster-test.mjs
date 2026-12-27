@@ -175,10 +175,15 @@ report(results.every((r) => r.status === 200), 'Visitors during the crash', summ
 stop = visitors()
 await sleep(3000)
 await kubectl('set', 'image', 'deployment/placement-backend', 'backend=placement-backend:2')
-await kubectl('rollout', 'status', 'deployment/placement-backend', '--timeout=8m')
+const updateStarted = Date.now()
+const finished = await kubectl('rollout', 'status', 'deployment/placement-backend', '--timeout=8m').then(() => true, () => false)
+const updateSeconds = Math.round((Date.now() - updateStarted) / 1000)
 await sleep(15000)
 results = await stop()
-report(results.every((r) => r.status === 200) && (await pods()).filter(isReady).every((p) => p.spec.containers[0].image.endsWith(':2')), 'Live update of every copy', summary(results))
+const running = (await pods()).filter(isReady)
+const updated = running.filter((p) => p.spec.containers[0].image.endsWith(':2')).length
+report(finished && running.length > 0 && updated === running.length, 'Live update of every copy', `${finished ? 'finished' : 'not finished'} after ${updateSeconds}s, ${updated} of ${running.length} ready copies updated`)
+report(results.every((r) => r.status === 200), 'Visitors during the update', summary(results))
 
 // ---- growth ----
 let busy = true

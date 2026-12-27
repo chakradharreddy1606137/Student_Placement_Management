@@ -22,7 +22,7 @@ spec:
     type: RollingUpdate
     rollingUpdate:
       maxUnavailable: 0 # never remove an old copy before a new one is ready
-      maxSurge: 1
+      maxSurge: 2 # two new copies at a time, so a full set of 8 is replaced in 4 rounds
   template:
     metadata:
       labels:
