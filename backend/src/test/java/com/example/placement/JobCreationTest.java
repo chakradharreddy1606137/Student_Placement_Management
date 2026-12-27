@@ -50,14 +50,14 @@ public class JobCreationTest {
 
         // 1. Authenticated Company: Ram (Microsoft)
         companyAuth = new UsernamePasswordAuthenticationToken(
-                "ram@example.com",
+                "ram_214@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
 
         // 2. Authenticated Student: Swati
         studentAuth = new UsernamePasswordAuthenticationToken(
-                "swati@example.com",
+                "swatirajput@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );
@@ -65,7 +65,7 @@ public class JobCreationTest {
         User ramUser = new User();
         ramUser.setId(3L);
         ramUser.setName("Ram");
-        ramUser.setEmail("ram@example.com");
+        ramUser.setEmail("ram_214@gmail.com");
         ramUser.setRole("COMPANY");
 
         microsoftCompany = new Company();
@@ -80,7 +80,7 @@ public class JobCreationTest {
                 (proxy, method, args) -> {
                     if ("findByUserEmail".equals(method.getName())) {
                         String email = (String) args[0];
-                        if ("ram@example.com".equalsIgnoreCase(email)) {
+                        if ("ram_214@gmail.com".equalsIgnoreCase(email)) {
                             return Optional.of(microsoftCompany);
                         }
                         return Optional.empty();

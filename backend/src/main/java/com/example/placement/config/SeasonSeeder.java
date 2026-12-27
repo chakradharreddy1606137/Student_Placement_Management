@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -30,7 +31,7 @@ import java.util.stream.Collectors;
 public class SeasonSeeder implements CommandLineRunner {
 
     /** Only this seeder creates this account, so it tells whether the season is already loaded. */
-    static final String MARKER = "jobs101@example.com";
+    static final String MARKER = "jobs_101@gmail.com";
 
     record Season(List<StudentRow> students, List<CompanyRow> companies, List<JobRow> jobs,
                   List<ApplicationRow> applications) {}
@@ -76,10 +77,7 @@ public class SeasonSeeder implements CommandLineRunner {
         if (userRepository.findByEmail(MARKER).isPresent()) {
             return;
         }
-        Season season;
-        try (InputStream file = new ClassPathResource("season-2027.json").getInputStream()) {
-            season = objectMapper.readValue(file, Season.class);
-        }
+        Season season = read(objectMapper);
 
         // Everything already stored is read once here and reused, never duplicated or overwritten.
         Map<String, User> users = byKey(userRepository.findAll(), User::getEmail);
@@ -166,6 +164,12 @@ public class SeasonSeeder implements CommandLineRunner {
         }
         System.out.println("[SeasonSeeder] Sample season loaded: " + students.size() + " students, "
                 + companies.size() + " companies.");
+    }
+
+    static Season read(ObjectMapper objectMapper) throws IOException {
+        try (InputStream file = new ClassPathResource("season-2027.json").getInputStream()) {
+            return objectMapper.readValue(file, Season.class);
+        }
     }
 
     private User user(Map<String, User> users, String name, String email, String role, String password) {

@@ -39,14 +39,14 @@ public class CompanyProfileIsolationTest {
 
         // 1. Authenticated Company: Ram (Microsoft)
         companyRamAuth = new UsernamePasswordAuthenticationToken(
-                "ram@example.com",
+                "ram_214@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
 
         // 2. Authenticated Student: Swati
         studentSwatiAuth = new UsernamePasswordAuthenticationToken(
-                "swati@example.com",
+                "swatirajput@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );
@@ -54,7 +54,7 @@ public class CompanyProfileIsolationTest {
         User ramUser = new User();
         ramUser.setId(3L);
         ramUser.setName("Ram");
-        ramUser.setEmail("ram@example.com");
+        ramUser.setEmail("ram_214@gmail.com");
         ramUser.setRole("COMPANY");
 
         microsoftCompany = new Company();
@@ -68,7 +68,7 @@ public class CompanyProfileIsolationTest {
         User venkiUser = new User();
         venkiUser.setId(2L);
         venkiUser.setName("Venki");
-        venkiUser.setEmail("venki@example.com");
+        venkiUser.setEmail("venki_387@gmail.com");
         venkiUser.setRole("COMPANY");
 
         perficientCompany = new Company();
@@ -82,10 +82,10 @@ public class CompanyProfileIsolationTest {
         companyService = new CompanyService(null, null, null) {
             @Override
             public Optional<Company> getCompanyByEmail(String email) {
-                if ("ram@example.com".equalsIgnoreCase(email)) {
+                if ("ram_214@gmail.com".equalsIgnoreCase(email)) {
                     return Optional.of(microsoftCompany);
                 }
-                if ("venki@example.com".equalsIgnoreCase(email)) {
+                if ("venki_387@gmail.com".equalsIgnoreCase(email)) {
                     return Optional.of(perficientCompany);
                 }
                 return Optional.empty();
@@ -115,7 +115,7 @@ public class CompanyProfileIsolationTest {
         assertNotNull(response.getBody());
         assertEquals("Microsoft", response.getBody().getCompanyName());
         assertEquals("Hyderabad", response.getBody().getLocation());
-        assertEquals("ram@example.com", response.getBody().getUser().getEmail());
+        assertEquals("ram_214@gmail.com", response.getBody().getUser().getEmail());
     }
 
     @Test

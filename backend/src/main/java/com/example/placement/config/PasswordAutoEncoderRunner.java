@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -27,14 +28,14 @@ public class PasswordAutoEncoderRunner implements CommandLineRunner {
     private static final Map<String, String[]> BUILT_IN_USERS = Map.of(
         "chakri@gmail.com", new String[]{"Chakri (Admin)", "ADMIN"},
         "kcr1606137@gmail.com", new String[]{"Chakri (Admin)", "ADMIN"},
-        "ram@example.com", new String[]{"Ram", "COMPANY"},
-        "venki@example.com", new String[]{"Venki", "COMPANY"},
-        "prasanna@example.com", new String[]{"Prasanna", "COMPANY"},
-        "nitya@example.com", new String[]{"Nitya", "STUDENT"},
-        "swati@example.com", new String[]{"Swati", "STUDENT"},
-        "abhinav@example.com", new String[]{"Abhinav", "STUDENT"},
-        "praval@example.com", new String[]{"Praval", "STUDENT"},
-        "srita@example.com", new String[]{"Srita", "STUDENT"}
+        "ram_214@gmail.com", new String[]{"Ram", "COMPANY"},
+        "venki_387@gmail.com", new String[]{"Venki", "COMPANY"},
+        "prasanna_562@gmail.com", new String[]{"Prasanna", "COMPANY"},
+        "nitya_123@gmail.com", new String[]{"Nitya", "STUDENT"},
+        "swatirajput@gmail.com", new String[]{"Swati", "STUDENT"},
+        "abhinav_789@gmail.com", new String[]{"Abhinav", "STUDENT"},
+        "praval_635@gmail.com", new String[]{"Praval", "STUDENT"},
+        "srita_842@gmail.com", new String[]{"Srita", "STUDENT"}
     );
 
     private final UserRepository userRepository;
@@ -93,7 +94,7 @@ public class PasswordAutoEncoderRunner implements CommandLineRunner {
                 user.setPassword(passwordEncoder.encode(configured));
                 changed = true;
             }
-        } else if (current == null || isPublished(email, current)) {
+        } else if (current == null || isPublished(email, name, current)) {
             user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
             changed = true;
             logger.warn("{} is locked: set {} to choose its password", email, isAdmin ? "ADMIN_PASSWORD" : "DEMO_PASSWORD");
@@ -104,9 +105,10 @@ public class PasswordAutoEncoderRunner implements CommandLineRunner {
     }
 
     /** Earlier versions published these passwords in the repository, so they must never keep working. */
-    private boolean isPublished(String email, String current) {
-        String nameBased = email.substring(0, email.indexOf('@')) + "123";
-        return List.of(nameBased, "chakri123").stream().anyMatch(old -> matches(old, current));
+    private boolean isPublished(String email, String name, String current) {
+        String nameBased = name.toLowerCase(Locale.ROOT) + "123";
+        String emailBased = email.substring(0, email.indexOf('@')) + "123";
+        return List.of(nameBased, emailBased, "chakri123").stream().anyMatch(old -> matches(old, current));
     }
 
     private boolean matches(String raw, String stored) {

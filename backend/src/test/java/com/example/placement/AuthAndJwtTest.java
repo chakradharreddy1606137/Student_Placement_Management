@@ -73,14 +73,14 @@ public class AuthAndJwtTest {
         // Seed all 10 authoritative users
         seedUser(1L, "Chakri", "chakri@gmail.com", "chakri-test-password", "ADMIN");
         seedUser(10L, "Chakri (Admin)", "kcr1606137@gmail.com", "chakri-test-password", "ADMIN");
-        seedUser(2L, "Ram", "ram@example.com", "ram-test-password", "COMPANY");
-        seedUser(3L, "Venki", "venki@example.com", "venki-test-password", "COMPANY");
-        seedUser(4L, "Prasanna", "prasanna@example.com", "prasanna-test-password", "COMPANY");
-        seedUser(5L, "Nitya", "nitya@example.com", "nitya-test-password", "STUDENT");
-        seedUser(6L, "Swati", "swati@example.com", "swati-test-password", "STUDENT");
-        seedUser(7L, "Abhinav", "abhinav@example.com", "abhinav-test-password", "STUDENT");
-        seedUser(8L, "Praval", "praval@example.com", "praval-test-password", "STUDENT");
-        seedUser(9L, "Srita", "srita@example.com", "srita-test-password", "STUDENT");
+        seedUser(2L, "Ram", "ram_214@gmail.com", "ram-test-password", "COMPANY");
+        seedUser(3L, "Venki", "venki_387@gmail.com", "venki-test-password", "COMPANY");
+        seedUser(4L, "Prasanna", "prasanna_562@gmail.com", "prasanna-test-password", "COMPANY");
+        seedUser(5L, "Nitya", "nitya_123@gmail.com", "nitya-test-password", "STUDENT");
+        seedUser(6L, "Swati", "swatirajput@gmail.com", "swati-test-password", "STUDENT");
+        seedUser(7L, "Abhinav", "abhinav_789@gmail.com", "abhinav-test-password", "STUDENT");
+        seedUser(8L, "Praval", "praval_635@gmail.com", "praval-test-password", "STUDENT");
+        seedUser(9L, "Srita", "srita_842@gmail.com", "srita-test-password", "STUDENT");
     }
 
     private void seedUser(Long id, String name, String email, String rawPwd, String role) {
@@ -98,7 +98,7 @@ public class AuthAndJwtTest {
     void test1_LoginWithCorrectStudentEmailPassword() {
 
         LoginRequest req = new LoginRequest();
-        req.setEmail("swati@example.com");
+        req.setEmail("swatirajput@gmail.com");
         req.setPassword("swati-test-password");
 
         LoginResponse response = authService.login(req);
@@ -106,10 +106,10 @@ public class AuthAndJwtTest {
         assertNotNull(response);
         assertEquals("Login successful", response.getMessage());
         assertEquals("STUDENT", response.getRole());
-        assertEquals("swati@example.com", response.getEmail());
+        assertEquals("swatirajput@gmail.com", response.getEmail());
         assertNotNull(response.getToken());
         assertTrue(jwtService.isTokenValid(response.getToken()));
-        assertEquals("swati@example.com", jwtService.extractEmail(response.getToken()));
+        assertEquals("swatirajput@gmail.com", jwtService.extractEmail(response.getToken()));
         assertEquals("STUDENT", jwtService.extractRole(response.getToken()));
     }
 
@@ -117,7 +117,7 @@ public class AuthAndJwtTest {
     @DisplayName("2. Login with correct company credentials -> 200 + JWT")
     void test2_LoginWithCorrectCompanyCredentials() {
         LoginRequest req = new LoginRequest();
-        req.setEmail("ram@example.com");
+        req.setEmail("ram_214@gmail.com");
         req.setPassword("ram-test-password");
 
         LoginResponse response = authService.login(req);
@@ -125,10 +125,10 @@ public class AuthAndJwtTest {
         assertNotNull(response);
         assertEquals("Login successful", response.getMessage());
         assertEquals("COMPANY", response.getRole());
-        assertEquals("ram@example.com", response.getEmail());
+        assertEquals("ram_214@gmail.com", response.getEmail());
         assertNotNull(response.getToken());
         assertTrue(jwtService.isTokenValid(response.getToken()));
-        assertEquals("ram@example.com", jwtService.extractEmail(response.getToken()));
+        assertEquals("ram_214@gmail.com", jwtService.extractEmail(response.getToken()));
         assertEquals("COMPANY", jwtService.extractRole(response.getToken()));
     }
 
@@ -174,7 +174,7 @@ public class AuthAndJwtTest {
     @DisplayName("4. Login with wrong password -> throws RuntimeException (Mapped to 401)")
     void test4_LoginWithWrongPassword() {
         LoginRequest req = new LoginRequest();
-        req.setEmail("swati@example.com");
+        req.setEmail("swatirajput@gmail.com");
         req.setPassword("wrongPassword123");
 
         RuntimeException ex = assertThrows(RuntimeException.class, () -> authService.login(req));
@@ -207,7 +207,7 @@ public class AuthAndJwtTest {
     @DisplayName("7. Login with empty password -> throws IllegalArgumentException (Mapped to 400)")
     void test7_LoginWithEmptyPassword() {
         LoginRequest req = new LoginRequest();
-        req.setEmail("swati@example.com");
+        req.setEmail("swatirajput@gmail.com");
         req.setPassword("");
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> authService.login(req));
@@ -232,7 +232,7 @@ public class AuthAndJwtTest {
     @Test
     @DisplayName("10. Request with tampered JWT -> isTokenValid is false (401/403)")
     void test10_RequestWithTamperedJwt() {
-        String validToken = jwtService.generateToken(10L, "swati@example.com", "STUDENT");
+        String validToken = jwtService.generateToken(10L, "swatirajput@gmail.com", "STUDENT");
         assertTrue(jwtService.isTokenValid(validToken));
 
         // Tamper signature / payload
@@ -245,7 +245,7 @@ public class AuthAndJwtTest {
     @DisplayName("11. Request with expired JWT -> isTokenValid is false (401/403)")
     void test11_RequestWithExpiredJwt() {
         String expiredToken = Jwts.builder()
-                .subject("swati@example.com")
+                .subject("swatirajput@gmail.com")
                 .claim("userId", 10L)
                 .claim("role", "STUDENT")
                 .issuedAt(new Date(System.currentTimeMillis() - 7200000))

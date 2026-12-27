@@ -45,7 +45,7 @@ public class StudentValidationTest {
         validUser = new User();
         validUser.setId(10L);
         validUser.setName("Swati");
-        validUser.setEmail("swati@example.com");
+        validUser.setEmail("swatirajput@gmail.com");
         validUser.setRole("STUDENT");
         userDb.put(10L, validUser);
 

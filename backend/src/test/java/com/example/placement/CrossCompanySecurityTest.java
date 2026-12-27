@@ -68,7 +68,7 @@ public class CrossCompanySecurityTest {
         companyStore.clear();
         studentStore.clear();
 
-        // 1. Company A: Microsoft (ram@example.com)
+        // 1. Company A: Microsoft (ram_214@gmail.com)
         companyAAuth = new UsernamePasswordAuthenticationToken(
                 "companyA@gmail.com",
                 null,
@@ -87,7 +87,7 @@ public class CrossCompanySecurityTest {
         companyA.setUser(userA);
         companyStore.put(1L, companyA);
 
-        // 2. Company B: Perficient (venki@example.com)
+        // 2. Company B: Perficient (venki_387@gmail.com)
         companyBAuth = new UsernamePasswordAuthenticationToken(
                 "companyB@gmail.com",
                 null,

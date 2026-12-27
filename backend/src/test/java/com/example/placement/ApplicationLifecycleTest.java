@@ -61,21 +61,21 @@ public class ApplicationLifecycleTest {
 
         // 1. Authenticated Student: Swati
         studentSwatiAuth = new UsernamePasswordAuthenticationToken(
-                "swati@example.com",
+                "swatirajput@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );
 
         // 2. Authenticated Company: Ram (Microsoft)
         companyMicrosoftAuth = new UsernamePasswordAuthenticationToken(
-                "ram@example.com",
+                "ram_214@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
 
         // 3. Authenticated Company: Venki (Perficient)
         companyPerficientAuth = new UsernamePasswordAuthenticationToken(
-                "venki@example.com",
+                "venki_387@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
@@ -84,7 +84,7 @@ public class ApplicationLifecycleTest {
         User studentUser = new User();
         studentUser.setId(10L);
         studentUser.setName("Swati");
-        studentUser.setEmail("swati@example.com");
+        studentUser.setEmail("swatirajput@gmail.com");
         studentUser.setRole("STUDENT");
 
         swatiStudent = new Student();
@@ -98,7 +98,7 @@ public class ApplicationLifecycleTest {
         User microsoftUser = new User();
         microsoftUser.setId(3L);
         microsoftUser.setName("Ram");
-        microsoftUser.setEmail("ram@example.com");
+        microsoftUser.setEmail("ram_214@gmail.com");
         microsoftUser.setRole("COMPANY");
 
         microsoftCompany = new Company();
@@ -110,7 +110,7 @@ public class ApplicationLifecycleTest {
         User perficientUser = new User();
         perficientUser.setId(2L);
         perficientUser.setName("Venki");
-        perficientUser.setEmail("venki@example.com");
+        perficientUser.setEmail("venki_387@gmail.com");
         perficientUser.setRole("COMPANY");
 
         perficientCompany = new Company();
@@ -165,7 +165,7 @@ public class ApplicationLifecycleTest {
                     }
                     if ("findByUserEmail".equals(method.getName())) {
                         String email = (String) args[0];
-                        if ("swati@example.com".equalsIgnoreCase(email)) {
+                        if ("swatirajput@gmail.com".equalsIgnoreCase(email)) {
                             return Optional.of(swatiStudent);
                         }
                         return Optional.empty();

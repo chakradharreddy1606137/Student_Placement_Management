@@ -60,7 +60,7 @@ public class AdminAuthorizationTest {
         User studentUser = new User();
         studentUser.setId(10L);
         studentUser.setName("Swati");
-        studentUser.setEmail("swati@example.com");
+        studentUser.setEmail("swatirajput@gmail.com");
         studentUser.setRole("STUDENT");
         userStore.put(10L, studentUser);
 
@@ -75,7 +75,7 @@ public class AdminAuthorizationTest {
         User companyUser = new User();
         companyUser.setId(3L);
         companyUser.setName("Ram");
-        companyUser.setEmail("ram@example.com");
+        companyUser.setEmail("ram_214@gmail.com");
         companyUser.setRole("COMPANY");
         userStore.put(3L, companyUser);
 

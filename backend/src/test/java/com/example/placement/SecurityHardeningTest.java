@@ -26,7 +26,7 @@ public class SecurityHardeningTest {
     void recruiterEmailStaysPrivate() throws Exception {
         User user = new User();
         user.setName("Ram");
-        user.setEmail("ram@example.com");
+        user.setEmail("ram_214@gmail.com");
         Company company = new Company();
         company.setCompanyName("Quillbanyan");
         company.setUser(user);
@@ -37,8 +37,8 @@ public class SecurityHardeningTest {
 
         String text = json.writeValueAsString(job);
         assertTrue(text.contains("Quillbanyan"), text);
-        assertFalse(text.contains("ram@example.com"), text);
-        assertTrue(json.writeValueAsString(company).contains("ram@example.com"));
+        assertFalse(text.contains("ram_214@gmail.com"), text);
+        assertTrue(json.writeValueAsString(company).contains("ram_214@gmail.com"));
     }
 
     @Test

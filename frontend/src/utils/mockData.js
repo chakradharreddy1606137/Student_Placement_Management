@@ -1,9 +1,9 @@
 // Interactive Mock Storage for Live GitHub Pages Demo Mode
 import { dateIn } from './placement'
-import { BATCH, buildSeason, COLLEGES } from './seasonData'
+import { BATCH, buildSeason, COLLEGES, sampleEmail } from './seasonData'
 
 // A new sample every month, so that returning visitors do not find only closed jobs
-const PREFIX = `spm_demo_v10_${new Date().toISOString().slice(0, 7)}_`
+const PREFIX = `spm_demo_v11_${new Date().toISOString().slice(0, 7)}_`
 const STORAGE_KEYS = {
   USERS: `${PREFIX}users`,
   STUDENTS: `${PREFIX}students`,
@@ -26,14 +26,14 @@ const skills = (...names) => SAMPLE_SKILLS.filter((s) => names.includes(s.name))
 
 const DEFAULT_USERS = [
   { id: 1, name: 'Chakri (Admin)', email: 'chakri@gmail.com', password: DEMO_PASSWORD, role: 'ADMIN', token: 'demo-admin-jwt-token' },
-  { id: 2, name: 'Ram (Quillbanyan)', email: 'ram@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-ram-jwt-token' },
-  { id: 3, name: 'Venki (Tamarind Orbit)', email: 'venki@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-venki-jwt-token' },
-  { id: 4, name: 'Prasanna (Monsoonbyte)', email: 'prasanna@example.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-prasanna-jwt-token' },
-  { id: 5, name: 'Nitya (Student)', email: 'nitya@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-nitya-jwt-token' },
-  { id: 6, name: 'Swati (Student)', email: 'swati@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-swati-jwt-token' },
-  { id: 7, name: 'Abhinav (Student)', email: 'abhinav@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-abhinav-jwt-token' },
-  { id: 8, name: 'Praval (Student)', email: 'praval@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-praval-jwt-token' },
-  { id: 9, name: 'Srita (Student)', email: 'srita@example.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-srita-jwt-token' },
+  { id: 2, name: 'Ram (Quillbanyan)', email: 'ram_214@gmail.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-ram-jwt-token' },
+  { id: 3, name: 'Venki (Tamarind Orbit)', email: 'venki_387@gmail.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-venki-jwt-token' },
+  { id: 4, name: 'Prasanna (Monsoonbyte)', email: 'prasanna_562@gmail.com', password: DEMO_PASSWORD, role: 'COMPANY', token: 'demo-prasanna-jwt-token' },
+  { id: 5, name: 'Nitya (Student)', email: 'nitya_123@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-nitya-jwt-token' },
+  { id: 6, name: 'Swati (Student)', email: 'swatirajput@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-swati-jwt-token' },
+  { id: 7, name: 'Abhinav (Student)', email: 'abhinav_789@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-abhinav-jwt-token' },
+  { id: 8, name: 'Praval (Student)', email: 'praval_635@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-praval-jwt-token' },
+  { id: 9, name: 'Srita (Student)', email: 'srita_842@gmail.com', password: DEMO_PASSWORD, role: 'STUDENT', token: 'demo-srita-jwt-token' },
   { id: 10, name: 'Chakri (Admin)', email: 'kcr1606137@gmail.com', password: DEMO_PASSWORD, role: 'ADMIN', token: 'demo-admin-token-2' },
 ]
 
@@ -41,7 +41,7 @@ const DEFAULT_STUDENTS = [
   {
     id: 1,
     userId: 6,
-    user: { id: 6, name: 'Swati', email: 'swati@example.com' },
+    user: { id: 6, name: 'Swati', email: 'swatirajput@gmail.com' },
     college: COLLEGES[0],
     degree: 'B.Tech',
     branch: 'CSE',
@@ -54,7 +54,7 @@ const DEFAULT_STUDENTS = [
   {
     id: 2,
     userId: 8,
-    user: { id: 8, name: 'Praval', email: 'praval@example.com' },
+    user: { id: 8, name: 'Praval', email: 'praval_635@gmail.com' },
     college: COLLEGES[1],
     degree: 'B.Tech',
     branch: 'ECE',
@@ -67,7 +67,7 @@ const DEFAULT_STUDENTS = [
   {
     id: 3,
     userId: 7,
-    user: { id: 7, name: 'Abhinav', email: 'abhinav@example.com' },
+    user: { id: 7, name: 'Abhinav', email: 'abhinav_789@gmail.com' },
     college: COLLEGES[2],
     degree: 'B.Tech',
     branch: 'ECE',
@@ -80,7 +80,7 @@ const DEFAULT_STUDENTS = [
   {
     id: 4,
     userId: 9,
-    user: { id: 9, name: 'Srita', email: 'srita@example.com' },
+    user: { id: 9, name: 'Srita', email: 'srita_842@gmail.com' },
     college: COLLEGES[3],
     degree: 'B.Tech',
     branch: 'CSE',
@@ -93,7 +93,7 @@ const DEFAULT_STUDENTS = [
   {
     id: 5,
     userId: 5,
-    user: { id: 5, name: 'Nitya', email: 'nitya@example.com' },
+    user: { id: 5, name: 'Nitya', email: 'nitya_123@gmail.com' },
     college: COLLEGES[0],
     degree: 'B.Tech',
     branch: 'CSE',
@@ -114,7 +114,7 @@ const DEFAULT_STUDENTS = [
   ].map(([name, branch, cgpa, names], i) => ({
     id: 6 + i,
     userId: 21 + i,
-    user: { id: 21 + i, name, email: `${name.toLowerCase().replace(' ', '.')}@example.com` },
+    user: { id: 21 + i, name, email: sampleEmail(name, 21 + i) },
     college: COLLEGES[i % COLLEGES.length],
     degree: 'B.Tech',
     branch,
@@ -130,7 +130,7 @@ const DEFAULT_COMPANIES = [
   {
     id: 1,
     userId: 2,
-    user: { id: 2, name: 'Ram', email: 'ram@example.com' },
+    user: { id: 2, name: 'Ram', email: 'ram_214@gmail.com' },
     companyName: 'Quillbanyan',
     location: 'Hyderabad',
     website: 'https://example.com',
@@ -139,7 +139,7 @@ const DEFAULT_COMPANIES = [
   {
     id: 2,
     userId: 3,
-    user: { id: 3, name: 'Venki', email: 'venki@example.com' },
+    user: { id: 3, name: 'Venki', email: 'venki_387@gmail.com' },
     companyName: 'Tamarind Orbit',
     location: 'Nagpur',
     website: 'https://example.com',
@@ -148,7 +148,7 @@ const DEFAULT_COMPANIES = [
   {
     id: 3,
     userId: 4,
-    user: { id: 4, name: 'Prasanna', email: 'prasanna@example.com' },
+    user: { id: 4, name: 'Prasanna', email: 'prasanna_562@gmail.com' },
     companyName: 'Monsoonbyte',
     location: 'Bangalore',
     website: 'https://example.com',
@@ -167,7 +167,7 @@ const DEFAULT_COMPANIES = [
   ].map(([companyName, location, description], i) => ({
     id: 4 + i,
     userId: 41 + i,
-    user: { id: 41 + i, name: `${companyName} hiring team`, email: `jobs${4 + i}@example.com` },
+    user: { id: 41 + i, name: `${companyName} hiring team`, email: `jobs_${4 + i}@gmail.com` },
     companyName,
     location,
     website: 'https://example.com',
@@ -509,6 +509,22 @@ const DEFAULT_APPLICATIONS = [
     }
   }),
 ]
+// Added last, so that the ids and the results above stay as they are
+for (const [studentId, jobId, status, days] of [
+  [6, 5, 'PENDING', 1],
+  [7, 4, 'PENDING', 2],
+  [12, 6, 'SELECTED', 8],
+]) {
+  DEFAULT_APPLICATIONS.push({
+    id: DEFAULT_APPLICATIONS.length + 1,
+    studentId,
+    student: DEFAULT_STUDENTS.find((s) => s.id === studentId),
+    jobId,
+    job: DEFAULT_JOBS.find((j) => j.id === jobId),
+    status,
+    appliedAt: `${dateIn(-days)}T09:30:00`,
+  })
+}
 
 function getFromStorage(key, fallback) {
   try {
@@ -567,12 +583,12 @@ function saveRows(kind, key, data) {
 export const SAMPLE_CODE = '246810'
 
 /** A sample student for visitors who want to look around without an account. */
-export const SAMPLE_STUDENT_SESSION = { id: 6, name: 'Swati (Student)', email: 'swati@example.com', role: 'STUDENT', token: 'demo-6' }
+export const SAMPLE_STUDENT_SESSION = { id: 6, name: 'Swati (Student)', email: 'swatirajput@gmail.com', role: 'STUDENT', token: 'demo-6' }
 
 /** One sample account for every login page. */
 export const SAMPLE_SESSIONS = {
   Student: SAMPLE_STUDENT_SESSION,
-  Company: { id: 2, name: 'Ram (Quillbanyan)', email: 'ram@example.com', role: 'COMPANY', token: 'demo-2' },
+  Company: { id: 2, name: 'Ram (Quillbanyan)', email: 'ram_214@gmail.com', role: 'COMPANY', token: 'demo-2' },
   Admin: { id: 1, name: 'Chakri (Admin)', email: 'chakri@gmail.com', role: 'ADMIN', token: 'demo-1' },
 }
 

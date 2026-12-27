@@ -2,6 +2,7 @@ package com.example.placement.config;
 
 import com.example.placement.model.*;
 import com.example.placement.repository.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,8 +36,8 @@ public class DataSeeder implements CommandLineRunner {
             "Sample College of Engineering", "Suryatara College of Engineering",
             "Sample Technical University", "Chandravanka Institute of Engineering");
 
-    private static final List<String> SAMPLE_STUDENTS = List.of("swati@example.com", "praval@example.com",
-            "abhinav@example.com", "srita@example.com", "nitya@example.com");
+    private static final List<String> SAMPLE_STUDENTS = List.of("swatirajput@gmail.com", "praval_635@gmail.com",
+            "abhinav_789@gmail.com", "srita_842@gmail.com", "nitya_123@gmail.com");
 
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
@@ -45,6 +46,7 @@ public class DataSeeder implements CommandLineRunner {
     private final ApplicationRepository applicationRepository;
     private final PasswordEncoder passwordEncoder;
     private final SkillRepository skillRepository;
+    private final boolean sampleSeason;
 
     public DataSeeder(UserRepository userRepository,
                       StudentRepository studentRepository,
@@ -52,7 +54,8 @@ public class DataSeeder implements CommandLineRunner {
                       JobRepository jobRepository,
                       ApplicationRepository applicationRepository,
                       PasswordEncoder passwordEncoder,
-                      SkillRepository skillRepository) {
+                      SkillRepository skillRepository,
+                      @Value("${app.sample-season:false}") boolean sampleSeason) {
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.companyRepository = companyRepository;
@@ -60,6 +63,7 @@ public class DataSeeder implements CommandLineRunner {
         this.applicationRepository = applicationRepository;
         this.passwordEncoder = passwordEncoder;
         this.skillRepository = skillRepository;
+        this.sampleSeason = sampleSeason;
     }
 
     @Override
@@ -95,16 +99,16 @@ public class DataSeeder implements CommandLineRunner {
 
         moveSampleStudentsToThisSeason();
 
-        if (companyRepository.findByUserEmail("ram@example.com").isPresent()) {
+        if (companyRepository.findByUserEmail("ram_214@gmail.com").isPresent()) {
             return; // Already initialized with main dataset
         }
 
         System.out.println("[DataSeeder] Initializing MySQL database with primary placement dataset...");
 
         // 2. COMPANY RECRUITERS (Ram, Venki, Prasanna)
-        User ramUser = userRepository.findByEmail("ram@example.com").orElseGet(User::new);
+        User ramUser = userRepository.findByEmail("ram_214@gmail.com").orElseGet(User::new);
         ramUser.setName("Ram (Quillbanyan Recruiter)");
-        ramUser.setEmail("ram@example.com");
+        ramUser.setEmail("ram_214@gmail.com");
         ramUser.setPassword(unusablePassword());
         ramUser.setRole("COMPANY");
         userRepository.save(ramUser);
@@ -117,9 +121,9 @@ public class DataSeeder implements CommandLineRunner {
         quillbanyanCompany.setWebsite("https://example.com");
         companyRepository.save(quillbanyanCompany);
 
-        User venkiUser = userRepository.findByEmail("venki@example.com").orElseGet(User::new);
+        User venkiUser = userRepository.findByEmail("venki_387@gmail.com").orElseGet(User::new);
         venkiUser.setName("Venki (Tamarind Orbit Recruiter)");
-        venkiUser.setEmail("venki@example.com");
+        venkiUser.setEmail("venki_387@gmail.com");
         venkiUser.setPassword(unusablePassword());
         venkiUser.setRole("COMPANY");
         userRepository.save(venkiUser);
@@ -132,9 +136,9 @@ public class DataSeeder implements CommandLineRunner {
         tamarindOrbitCompany.setWebsite("https://example.com");
         companyRepository.save(tamarindOrbitCompany);
 
-        User prasannaUser = userRepository.findByEmail("prasanna@example.com").orElseGet(User::new);
+        User prasannaUser = userRepository.findByEmail("prasanna_562@gmail.com").orElseGet(User::new);
         prasannaUser.setName("Prasanna (Monsoonbyte Recruiter)");
-        prasannaUser.setEmail("prasanna@example.com");
+        prasannaUser.setEmail("prasanna_562@gmail.com");
         prasannaUser.setPassword(unusablePassword());
         prasannaUser.setRole("COMPANY");
         userRepository.save(prasannaUser);
@@ -148,11 +152,11 @@ public class DataSeeder implements CommandLineRunner {
         companyRepository.save(monsoonbyteCompany);
 
         // 3. STUDENTS with made-up phone numbers
-        createStudent("Swati", "swati@example.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
-        createStudent("Praval", "praval@example.com", "Vennelapuram Engineering College", "B.Tech", "ECE", BATCH, "7.15", "9000000002", "https://example.com/resume", "Python", "Linux");
-        createStudent("Abhinav", "abhinav@example.com", "Suryatara College of Engineering", "B.Tech", "ECE", BATCH, "8.29", "9000000003", "https://example.com/resume", "Python", "AWS", "Docker");
-        createStudent("Srita", "srita@example.com", "Chandravanka Institute of Engineering", "B.Tech", "CSE", BATCH, "7.50", "9000000004", "https://example.com/resume", "JavaScript", "Figma");
-        createStudent("Nitya", "nitya@example.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "9.00", "9000000005", "https://example.com/resume", "Java", "Spring Boot", "React");
+        createStudent("Swati", "swatirajput@gmail.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "8.50", "9000000001", "https://example.com/resume", "Java", "SQL", "Azure", "Networking");
+        createStudent("Praval", "praval_635@gmail.com", "Vennelapuram Engineering College", "B.Tech", "ECE", BATCH, "7.15", "9000000002", "https://example.com/resume", "Python", "Linux");
+        createStudent("Abhinav", "abhinav_789@gmail.com", "Suryatara College of Engineering", "B.Tech", "ECE", BATCH, "8.29", "9000000003", "https://example.com/resume", "Python", "AWS", "Docker");
+        createStudent("Srita", "srita_842@gmail.com", "Chandravanka Institute of Engineering", "B.Tech", "CSE", BATCH, "7.50", "9000000004", "https://example.com/resume", "JavaScript", "Figma");
+        createStudent("Nitya", "nitya_123@gmail.com", "Neelakurinji Institute of Technology", "B.Tech", "CSE", BATCH, "9.00", "9000000005", "https://example.com/resume", "Java", "Spring Boot", "React");
 
         // 4. JOBS
         Job job1 = new Job();
@@ -197,10 +201,18 @@ public class DataSeeder implements CommandLineRunner {
         job3.setSkills(skills("AWS", "Docker"));
         jobRepository.save(job3);
 
-        // 5. APPLICATIONS
-        Student nityaStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("nitya@example.com")).findFirst().orElse(null);
-        Student swatiStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("swati@example.com")).findFirst().orElse(null);
-        Student abhinavStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("abhinav@example.com")).findFirst().orElse(null);
+        // 5. APPLICATIONS. The full season brings its own, so these three would be extra there.
+        if (!sampleSeason) {
+            addStarterApplications(job1, job2, job3);
+        }
+
+        System.out.println("[DataSeeder] Successfully initialized database with Chakri, Ram, Venki, Prasanna, Nitya, Swati, Abhinav, Praval, and Srita!");
+    }
+
+    private void addStarterApplications(Job job1, Job job2, Job job3) {
+        Student nityaStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("nitya_123@gmail.com")).findFirst().orElse(null);
+        Student swatiStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("swatirajput@gmail.com")).findFirst().orElse(null);
+        Student abhinavStudent = studentRepository.findAll().stream().filter(s -> s.getUser().getEmail().equals("abhinav_789@gmail.com")).findFirst().orElse(null);
 
         if (nityaStudent != null) {
             Application app1 = new Application();
@@ -228,8 +240,6 @@ public class DataSeeder implements CommandLineRunner {
             app3.setAppliedAt(LocalDateTime.now().minusDays(1));
             applicationRepository.save(app3);
         }
-
-        System.out.println("[DataSeeder] Successfully initialized database with Chakri, Ram, Venki, Prasanna, Nitya, Swati, Abhinav, Praval, and Srita!");
     }
 
     /** For databases filled by an earlier version. A sample profile that somebody edited is left alone. */

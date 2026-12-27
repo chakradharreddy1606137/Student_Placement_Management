@@ -45,7 +45,7 @@ public class StudentAuthorizationTest {
     void setUp() {
         // Authenticated Student (Swati)
         studentAuth = new UsernamePasswordAuthenticationToken(
-                "swati@example.com",
+                "swatirajput@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );

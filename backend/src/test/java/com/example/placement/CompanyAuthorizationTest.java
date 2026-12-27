@@ -55,7 +55,7 @@ public class CompanyAuthorizationTest {
 
         // 1. Authenticated Company: Ram (Microsoft)
         companyAuth = new UsernamePasswordAuthenticationToken(
-                "ram@example.com",
+                "ram_214@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
@@ -64,7 +64,7 @@ public class CompanyAuthorizationTest {
         User ramUser = new User();
         ramUser.setId(3L);
         ramUser.setName("Ram");
-        ramUser.setEmail("ram@example.com");
+        ramUser.setEmail("ram_214@gmail.com");
 
         microsoftCompany = new Company();
         microsoftCompany.setId(1L);
@@ -74,7 +74,7 @@ public class CompanyAuthorizationTest {
         User venkiUser = new User();
         venkiUser.setId(2L);
         venkiUser.setName("Venki");
-        venkiUser.setEmail("venki@example.com");
+        venkiUser.setEmail("venki_387@gmail.com");
 
         perficientCompany = new Company();
         perficientCompany.setId(2L);
@@ -98,7 +98,7 @@ public class CompanyAuthorizationTest {
         companyService = new CompanyService(null, null, null) {
             @Override
             public Optional<Company> getCompanyByEmail(String email) {
-                if ("ram@example.com".equalsIgnoreCase(email)) {
+                if ("ram_214@gmail.com".equalsIgnoreCase(email)) {
                     return Optional.of(microsoftCompany);
                 }
                 return Optional.empty();
@@ -108,7 +108,7 @@ public class CompanyAuthorizationTest {
         jobService = new JobService(null, null, null, null) {
             @Override
             public Job saveJob(Job job, String callerEmail) {
-                if (job.getCompany() == null && "ram@example.com".equalsIgnoreCase(callerEmail)) {
+                if (job.getCompany() == null && "ram_214@gmail.com".equalsIgnoreCase(callerEmail)) {
                     job.setCompany(microsoftCompany);
                 }
                 long newId = jobStore.size() + 100L;

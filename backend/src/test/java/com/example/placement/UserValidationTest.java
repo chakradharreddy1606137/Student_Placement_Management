@@ -81,10 +81,10 @@ public class UserValidationTest {
         User existingUser = new User();
         existingUser.setId(10L);
         existingUser.setName("Swati");
-        existingUser.setEmail("swati@example.com");
+        existingUser.setEmail("swatirajput@gmail.com");
         existingUser.setPassword(passwordEncoder.encode("swati-test-password"));
         existingUser.setRole("STUDENT");
-        userDb.put("swati@example.com", existingUser);
+        userDb.put("swatirajput@gmail.com", existingUser);
     }
 
     @Test
@@ -108,7 +108,7 @@ public class UserValidationTest {
     void test97_DuplicateEmail_Throws400() {
         User duplicate = new User();
         duplicate.setName("Duplicate Swati");
-        duplicate.setEmail("swati@example.com"); // Already exists
+        duplicate.setEmail("swatirajput@gmail.com"); // Already exists
         duplicate.setPassword("pass123");
         duplicate.setRole("STUDENT");
 
@@ -179,7 +179,7 @@ public class UserValidationTest {
     @DisplayName("101. Wrong password login -> throws RuntimeException (Mapped to 401)")
     void test101_WrongPasswordLogin_Fails() {
         LoginRequest req = new LoginRequest();
-        req.setEmail("swati@example.com");
+        req.setEmail("swatirajput@gmail.com");
         req.setPassword("incorrectPassword");
 
         RuntimeException ex = assertThrows(RuntimeException.class, () -> {
@@ -195,16 +195,16 @@ public class UserValidationTest {
     @DisplayName("102. Correct password login -> 200 OK + JWT Token returned")
     void test102_CorrectPasswordLogin_Success() {
         LoginRequest req = new LoginRequest();
-        req.setEmail("swati@example.com");
+        req.setEmail("swatirajput@gmail.com");
         req.setPassword("swati-test-password");
 
         LoginResponse response = authService.login(req);
         assertNotNull(response);
         assertEquals("Login successful", response.getMessage());
         assertEquals("STUDENT", response.getRole());
-        assertEquals("swati@example.com", response.getEmail());
+        assertEquals("swatirajput@gmail.com", response.getEmail());
         assertNotNull(response.getToken());
         assertTrue(jwtService.isTokenValid(response.getToken()));
-        assertEquals("swati@example.com", jwtService.extractEmail(response.getToken()));
+        assertEquals("swatirajput@gmail.com", jwtService.extractEmail(response.getToken()));
     }
 }

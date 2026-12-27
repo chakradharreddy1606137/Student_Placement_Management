@@ -40,14 +40,14 @@ public class StudentProfileIsolationTest {
 
         // 1. Authenticated Student: Swati
         studentSwatiAuth = new UsernamePasswordAuthenticationToken(
-                "swati@example.com",
+                "swatirajput@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );
 
         // 2. Authenticated Company: Ram (Microsoft)
         companyRamAuth = new UsernamePasswordAuthenticationToken(
-                "ram@example.com",
+                "ram_214@gmail.com",
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY"))
         );
@@ -55,7 +55,7 @@ public class StudentProfileIsolationTest {
         User swatiUser = new User();
         swatiUser.setId(10L);
         swatiUser.setName("Swati");
-        swatiUser.setEmail("swati@example.com");
+        swatiUser.setEmail("swatirajput@gmail.com");
         swatiUser.setRole("STUDENT");
 
         swatiStudent = new Student();
@@ -68,7 +68,7 @@ public class StudentProfileIsolationTest {
         User pravalUser = new User();
         pravalUser.setId(6L);
         pravalUser.setName("Praval");
-        pravalUser.setEmail("praval@example.com");
+        pravalUser.setEmail("praval_635@gmail.com");
         pravalUser.setRole("STUDENT");
 
         pravalStudent = new Student();
@@ -81,10 +81,10 @@ public class StudentProfileIsolationTest {
         studentService = new StudentService(null, null) {
             @Override
             public Optional<Student> getStudentByEmail(String email) {
-                if ("swati@example.com".equalsIgnoreCase(email)) {
+                if ("swatirajput@gmail.com".equalsIgnoreCase(email)) {
                     return Optional.of(swatiStudent);
                 }
-                if ("praval@example.com".equalsIgnoreCase(email)) {
+                if ("praval_635@gmail.com".equalsIgnoreCase(email)) {
                     return Optional.of(pravalStudent);
                 }
                 return Optional.empty();
@@ -113,7 +113,7 @@ public class StudentProfileIsolationTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("Swati", response.getBody().getUser().getName());
-        assertEquals("swati@example.com", response.getBody().getUser().getEmail());
+        assertEquals("swatirajput@gmail.com", response.getBody().getUser().getEmail());
         assertEquals("Sample Institute of Technology", response.getBody().getCollege());
         assertEquals(new BigDecimal("8.50"), response.getBody().getCgpa());
     }

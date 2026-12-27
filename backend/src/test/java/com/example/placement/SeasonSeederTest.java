@@ -1,5 +1,6 @@
 package com.example.placement;
 
+import com.example.placement.config.DataSeeder;
 import com.example.placement.config.SeasonSeeder;
 import com.example.placement.model.*;
 import com.example.placement.repository.*;
@@ -50,6 +51,13 @@ public class SeasonSeederTest {
         assertEquals(42, companies.size());
         assertEquals(122, jobs.size());
         assertEquals(842, users.size());
+        assertTrue(users.stream().allMatch(u -> u.getEmail().equals("swatirajput@gmail.com")
+                || u.getEmail().matches("[a-z]+_\\d+@gmail\\.com")));
+        assertEquals(842, users.stream().map(User::getEmail).distinct().count());
+        assertEquals(1431, applications.size());
+        assertEquals(Map.of("PENDING", 6L, "SHORTLISTED", 3L, "SELECTED", 30L, "REJECTED", 1L), applications.stream()
+                .filter(a -> "Quillbanyan".equals(a.getJob().getCompany().getCompanyName()))
+                .collect(Collectors.groupingBy(Application::getStatus, Collectors.counting())));
         assertTrue(students.stream().allMatch(s -> s.getGraduationYear() == 2027));
         assertEquals(800, students.stream().map(s -> s.getUser().getEmail()).distinct().count());
         assertEquals(applications.size(), applications.stream()
@@ -86,7 +94,7 @@ public class SeasonSeederTest {
         User user = new User();
         user.setId(9001L);
         user.setName("Swati");
-        user.setEmail("swati@example.com");
+        user.setEmail("swatirajput@gmail.com");
         user.setRole("STUDENT");
         user.setPassword("kept");
         users.add(user);
@@ -112,11 +120,31 @@ public class SeasonSeederTest {
         Set<String> hashes = users.stream().map(User::getPassword).collect(Collectors.toSet());
         for (String hash : hashes) {
             assertTrue(hash.startsWith("$2"));
-            for (String guess : List.of("", "password", "demo", "123456", "jobs101@example.com")) {
+            for (String guess : List.of("", "password", "demo", "123456", "jobs_101@gmail.com")) {
                 assertFalse(encoder.matches(guess, hash));
             }
         }
         assertTrue(users.stream().noneMatch(u -> "ADMIN".equals(u.getRole())));
+    }
+
+    @Test
+    @DisplayName("The three starter applications are left out when the full season is on")
+    void starterApplicationsOnlyWithoutTheSeason() throws Exception {
+        starter(true).run();
+        assertEquals(0, applications.size());
+
+        List.of(users, students, companies, jobs, skills).forEach(List::clear);
+        starter(false).run();
+        assertEquals(List.of("SELECTED", "SHORTLISTED", "PENDING"),
+                applications.stream().map(Application::getStatus).toList());
+    }
+
+    private DataSeeder starter(boolean sampleSeason) {
+        return new DataSeeder(
+                repository(UserRepository.class, users), repository(StudentRepository.class, students),
+                repository(CompanyRepository.class, companies), repository(JobRepository.class, jobs),
+                repository(ApplicationRepository.class, applications), new BCryptPasswordEncoder(4),
+                repository(SkillRepository.class, skills), sampleSeason);
     }
 
     @SuppressWarnings("unchecked")
@@ -126,6 +154,13 @@ public class SeasonSeederTest {
                     case "findAll" -> new ArrayList<>(rows);
                     case "findByEmail" -> rows.stream()
                             .filter(row -> args[0].equals(((User) row).getEmail())).findFirst();
+                    case "findByUserEmail" -> rows.stream().filter(row -> args[0].equals(
+                            (row instanceof Student s ? s.getUser() : ((Company) row).getUser()).getEmail())).findFirst();
+                    case "count" -> (long) rows.size();
+                    case "saveAll" -> {
+                        ((Iterable<T>) args[0]).forEach(rows::add);
+                        yield args[0];
+                    }
                     case "save" -> {
                         ReflectionTestUtils.setField(args[0], "id", rows.size() + 1L);
                         rows.add((T) args[0]);

@@ -98,6 +98,9 @@ const daysBefore = (date, days) => {
   return d.toISOString().slice(0, 10)
 }
 
+/** Gmail does not allow "_" in an address, so a sample email never belongs to a real person. */
+export const sampleEmail = (name, id) => `${name.toLowerCase().replaceAll(' ', '')}_${100 + ((id * 137) % 900)}@gmail.com`
+
 /** Everything the small, editable sample does not hold. `first` is that small sample. */
 export function buildSeason({ first, sampleSkills, dateIn }) {
   const random = seeded(2027)
@@ -109,7 +112,7 @@ export function buildSeason({ first, sampleSkills, dateIn }) {
   const companies = COMPANIES.map(([companyName, location, description], i) => ({
     id: 101 + i,
     userId: 501 + i,
-    user: { id: 501 + i, name: `${companyName} hiring team`, email: `jobs${101 + i}@example.com` },
+    user: { id: 501 + i, name: `${companyName} hiring team`, email: `jobs_${101 + i}@gmail.com` },
     companyName,
     location,
     website: 'https://example.com',
@@ -169,7 +172,7 @@ export function buildSeason({ first, sampleSkills, dateIn }) {
       const student = {
         id,
         userId: 9000 + id,
-        user: { id: 9000 + id, name, email: `${firstName}.${lastName}@example.com`.toLowerCase() },
+        user: { id: 9000 + id, name, email: sampleEmail(name, id) },
         college: COLLEGES[Math.floor(random() * COLLEGES.length)],
         degree,
         branch,

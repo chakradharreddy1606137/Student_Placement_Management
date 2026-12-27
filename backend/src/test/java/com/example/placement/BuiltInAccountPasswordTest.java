@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class BuiltInAccountPasswordTest {
 
     private static final String ADMIN = "chakri@gmail.com";
-    private static final String STUDENT = "swati@example.com";
+    private static final String STUDENT = "swatirajput@gmail.com";
 
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
     private final Map<String, User> users = new LinkedHashMap<>();

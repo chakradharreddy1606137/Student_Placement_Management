@@ -96,7 +96,7 @@ Authentication is handled via **JWT (JSON Web Tokens)**, with every API endpoint
 - Full access to all management endpoints
 
 ### 📊 The 2027 sample season
-The live demo opens with one full made-up season: **800 students of the 2027 batch, 42 companies, 122 jobs and 1,428 applications**. The students, companies and colleges are invented; any match with a real one is by chance.
+The live demo opens with one full made-up season: **800 students of the 2027 batch, 42 companies, 122 jobs and 1,431 applications**. The students, companies and colleges are invented; any match with a real one is by chance.
 
 - In the browser it is built by `frontend/src/utils/seasonData.js`.
 - The server can load the same season into an empty local database. Set `SAMPLE_SEASON=true` before the first start (`docker-compose` does this for you). It is off by default. Do not set it on a real database.
@@ -165,14 +165,14 @@ The live demo opens with one full made-up season: **800 students of the 2027 bat
 |------|------|-------|--------------|-----------------------|
 | `ADMIN` | Chakri (Admin) | `chakri@gmail.com` | `/login/admin` | System Administrator |
 | `ADMIN` | Chakri (Admin) | `kcr1606137@gmail.com` | `/login/admin` | System Administrator |
-| `COMPANY` | Ram | `ram@example.com` | `/login/company` | Quillbanyan (Hyderabad) |
-| `COMPANY` | Venki | `venki@example.com` | `/login/company` | Tamarind Orbit (Nagpur) |
-| `COMPANY` | Prasanna | `prasanna@example.com` | `/login/company` | Monsoonbyte (Bangalore) |
-| `STUDENT` | Swati | `swati@example.com` | `/login/student` | Neelakurinji Institute of Technology (B.Tech CSE, 2027) |
-| `STUDENT` | Praval | `praval@example.com` | `/login/student` | Vennelapuram Engineering College (B.Tech ECE, 2027) |
-| `STUDENT` | Abhinav | `abhinav@example.com` | `/login/student` | Suryatara College of Engineering (B.Tech ECE, 2027) |
-| `STUDENT` | Srita | `srita@example.com` | `/login/student` | Chandravanka Institute of Engineering (B.Tech CSE, 2027) |
-| `STUDENT` | Nitya | `nitya@example.com` | `/login/student` | Neelakurinji Institute of Technology (B.Tech CSE, 2027) |
+| `COMPANY` | Ram | `ram_214@gmail.com` | `/login/company` | Quillbanyan (Hyderabad) |
+| `COMPANY` | Venki | `venki_387@gmail.com` | `/login/company` | Tamarind Orbit (Nagpur) |
+| `COMPANY` | Prasanna | `prasanna_562@gmail.com` | `/login/company` | Monsoonbyte (Bangalore) |
+| `STUDENT` | Swati | `swatirajput@gmail.com` | `/login/student` | Neelakurinji Institute of Technology (B.Tech CSE, 2027) |
+| `STUDENT` | Praval | `praval_635@gmail.com` | `/login/student` | Vennelapuram Engineering College (B.Tech ECE, 2027) |
+| `STUDENT` | Abhinav | `abhinav_789@gmail.com` | `/login/student` | Suryatara College of Engineering (B.Tech ECE, 2027) |
+| `STUDENT` | Srita | `srita_842@gmail.com` | `/login/student` | Chandravanka Institute of Engineering (B.Tech CSE, 2027) |
+| `STUDENT` | Nitya | `nitya_123@gmail.com` | `/login/student` | Neelakurinji Institute of Technology (B.Tech CSE, 2027) |
 
 > 🛡️ **Passwords are not stored in this repository.** The backend reads them from `ADMIN_PASSWORD` (admin accounts) and `DEMO_PASSWORD` (company and student accounts). Accounts stay locked until these are set.
 
